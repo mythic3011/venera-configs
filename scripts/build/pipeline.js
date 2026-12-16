@@ -15,7 +15,7 @@ const BUILD = [
   ["Write legacy catalog", "scripts/build/generate-legacy-index.js"],
 ];
 const TEST = [
-  ["Run tests", null, ["--test"]],
+  ["Run tests", null, ["--test", "tests", "scripts"]],
   ["Run runtime tests", "scripts/runtime/run-runtime-tests.js"],
   ["Check unsafe runtime code", "scripts/audit/unsafe-runtime-code.js"],
 ];
@@ -40,6 +40,10 @@ function runStep([label, script, extraArgs = []]) {
   const result = spawnSync(process.execPath, args, {
     cwd: REPO_ROOT,
     stdio: "inherit",
+    env: {
+      ...process.env,
+      BROWSERSLIST_CONFIG: `${REPO_ROOT}/package.json`,
+    },
   });
   if (result.error) throw result.error;
   if (result.status !== 0) {

@@ -5,7 +5,7 @@ const path = require("node:path");
 const { REPO_ROOT, loadPluginConfigs } = require("./lib");
 const { resolveSupportSpecifierPath } = require("./support-boundaries");
 
-function main() {
+function validatePluginConfigs(options = {}) {
   const configs = loadPluginConfigs();
   if (configs.length === 0) {
     throw new Error(
@@ -63,7 +63,16 @@ function main() {
     }
   }
 
-  console.log(`Validated ${configs.length} plugin config(s)`);
+  if (!options.silent) {
+    console.log(`Validated ${configs.length} plugin config(s)`);
+  }
+  return configs;
 }
 
-main();
+if (require.main === module) {
+  validatePluginConfigs();
+}
+
+module.exports = {
+  validatePluginConfigs,
+};

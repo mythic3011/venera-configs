@@ -22,11 +22,12 @@ const securityRedactionApi = {
   redactSecretValue,
 };
 
-const securitySupportApi = {
-  ...securitySecretsApi,
-  ...securityCookiesApi,
-  ...securityRedactionApi,
-};
+const securitySupportApi = /* @__PURE__ */ Object.assign(
+  {},
+  securitySecretsApi,
+  securityCookiesApi,
+  securityRedactionApi,
+);
 
 export {
   withAuthorization,

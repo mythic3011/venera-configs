@@ -237,12 +237,13 @@ const pluginFeaturePicacgApi = {
   resolvePicacgTagAction,
 };
 
-const pluginFeatureContractApi = {
-  ...pluginFeatureGenericApi,
-  ...pluginFeatureCopyLikeApi,
-  ...pluginFeatureMhLikeApi,
-  ...pluginFeaturePicacgApi,
-};
+const pluginFeatureContractApi = /* @__PURE__ */ Object.assign(
+  {},
+  pluginFeatureGenericApi,
+  pluginFeatureCopyLikeApi,
+  pluginFeatureMhLikeApi,
+  pluginFeaturePicacgApi,
+);
 
 export {
   resolveMappedCategoryTagAction,

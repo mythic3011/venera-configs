@@ -18,6 +18,7 @@ import {
   defaultRequestKey,
   createDomainQueue,
   markCooldown,
+  mapWithConcurrency,
 } from "./cooldown.js";
 
 const httpRequestApi = {
@@ -42,13 +43,15 @@ const httpCooldownApi = {
   defaultRequestKey,
   createDomainQueue,
   markCooldown,
+  mapWithConcurrency,
 };
 
-const httpSupportApi = {
-  ...httpRequestApi,
-  ...httpResponseApi,
-  ...httpCooldownApi,
-};
+const httpSupportApi = /* @__PURE__ */ Object.assign(
+  {},
+  httpRequestApi,
+  httpResponseApi,
+  httpCooldownApi,
+);
 
 export {
   joinRawQueryEntries,
@@ -66,6 +69,7 @@ export {
   defaultRequestKey,
   createDomainQueue,
   markCooldown,
+  mapWithConcurrency,
   httpRequestApi,
   httpResponseApi,
   httpCooldownApi,

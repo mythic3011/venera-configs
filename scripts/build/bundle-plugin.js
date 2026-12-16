@@ -88,10 +88,28 @@ function parseNamedImports(importClause, sourcePath) {
     });
 }
 
+const moduleCache = new Map();
+const preludeCache = new Map();
+
 function collectModuleAndImports(filePath, pluginId, options = {}) {
+  const allowTesting = options.allowTesting === true;
+  const cacheKey = `${path.resolve(filePath)}::${allowTesting}`;
+  const stat = fs.statSync(filePath);
+  const cached = moduleCache.get(cacheKey);
+  if (cached && cached.mtimeMs === stat.mtimeMs) {
+    return cached.value;
+  }
+
+  let value;
   if (filePath.endsWith(".json")) {
-    const value = JSON.parse(fs.readFileSync(filePath, "utf8"));
-    return { code: `const ${jsonModuleName(filePath)} = JSON.parse(${JSON.stringify(JSON.stringify(value))});`, imports: [], aliasPairs: [] };
+    const parsedJson = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    value = {
+      code: `const ${jsonModuleName(filePath)} = /* @__PURE__ */ JSON.parse(${JSON.stringify(JSON.stringify(parsedJson))});`,
+      imports: [],
+      aliasPairs: [],
+    };
+    moduleCache.set(cacheKey, { mtimeMs: stat.mtimeMs, value });
+    return value;
   }
   const source = fs.readFileSync(filePath, "utf8").trimEnd();
   const imports = [];
@@ -102,10 +120,8 @@ function collectModuleAndImports(filePath, pluginId, options = {}) {
   const strippedSource = source.replace(
     importRegex,
     (_, importClause, specifier) => {
-      const allowTesting =
-        options.allowTesting === true && !isSupportFile(filePath);
       const resolved = resolveModuleImport(filePath, specifier, pluginId, {
-        allowTesting,
+        allowTesting: allowTesting && !isSupportFile(filePath),
       });
       imports.push(resolved);
       const named = resolved.endsWith(".json")
@@ -124,11 +140,13 @@ function collectModuleAndImports(filePath, pluginId, options = {}) {
     .replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, "")
     .trimEnd();
 
-  return {
+  value = {
     code: normalized,
     imports,
     aliasPairs,
   };
+  moduleCache.set(cacheKey, { mtimeMs: stat.mtimeMs, value });
+  return value;
 }
 
 function jsonModuleName(filePath) {
@@ -218,12 +236,16 @@ function readConcatSourceFromModuleOrder(moduleOrder, pluginId, options = {}) {
   return finalizeFlattenedModules(appendedModules, aliasPairs);
 }
 
-async function bundlePlugin(plugin) {
+function resolveRuntimePreludeCode(plugin) {
   const injectRuntimeReleaseAuthority =
     !plugin.pipeline || plugin.pipeline.injectRuntimeReleaseAuthority !== false;
   const runtimeSharedFiles = Array.isArray(plugin.runtimeShared)
     ? plugin.runtimeShared.slice()
     : [];
+  const cacheKey = JSON.stringify([runtimeSharedFiles, injectRuntimeReleaseAuthority]);
+  if (preludeCache.has(cacheKey)) {
+    return preludeCache.get(cacheKey);
+  }
   const runtimeSharedFlattened = collectRuntimeSharedModules(
     runtimeSharedFiles,
     plugin.id,
@@ -251,6 +273,12 @@ async function bundlePlugin(plugin) {
   const runtimePreludeCode = [runtimeSharedCode, runtimeReleaseAuthorityCode]
     .filter((part) => part && part.trim() !== "")
     .join("\n\n");
+  preludeCache.set(cacheKey, runtimePreludeCode);
+  return runtimePreludeCode;
+}
+
+async function bundlePlugin(plugin, options = {}) {
+  const runtimePreludeCode = resolveRuntimePreludeCode(plugin);
 
   if (plugin.source.type === "single") {
     const sourcePath = path.join(REPO_ROOT, plugin.source.entry);
@@ -275,14 +303,16 @@ async function bundlePlugin(plugin) {
     ? `${baseJoined}\n${runtimePreludeCode}\n`
     : baseJoined;
 
-  // Compile-time syntax validation in esbuild for deterministic bundling path.
-  await esbuild.transform(joined, {
-    loader: "js",
-    target: "es2018",
-    format: "iife",
-    minify: false,
-    sourcemap: false,
-  });
+  if (!options.skipSyntaxCheck) {
+    // Compile-time syntax validation in esbuild for deterministic bundling path.
+    await esbuild.transform(joined, {
+      loader: "js",
+      target: "es2018",
+      format: "iife",
+      minify: false,
+      sourcemap: false,
+    });
+  }
 
   return {
     stage: "concat",

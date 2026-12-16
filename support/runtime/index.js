@@ -22,11 +22,12 @@ const runtimeDebugApi = {
   debugRuntimeLog,
 };
 
-const runtimeSupportApi = {
-  ...runtimeErrorApi,
-  ...runtimeSettingsApi,
-  ...runtimeDebugApi,
-};
+const runtimeSupportApi = /* @__PURE__ */ Object.assign(
+  {},
+  runtimeErrorApi,
+  runtimeSettingsApi,
+  runtimeDebugApi,
+);
 
 export {
   createRuntimeInvalidStatusError,

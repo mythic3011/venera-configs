@@ -26,10 +26,11 @@ const parserHtmlApi = {
   createHtmlDocument,
 };
 
-const parserSupportApi = {
-  ...parserCopyLikeApi,
-  ...parserHtmlApi,
-};
+const parserSupportApi = /* @__PURE__ */ Object.assign(
+  {},
+  parserCopyLikeApi,
+  parserHtmlApi,
+);
 
 function createCopyLikeComicParser(options) {
   const settings = options || {};

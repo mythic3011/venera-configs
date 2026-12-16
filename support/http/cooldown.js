@@ -36,11 +36,37 @@ function markCooldown(requestState, domainKey, cooldownMs) {
   requestState.cooldownUntil.set(domainKey, Date.now() + cooldownMs);
 }
 
+async function mapWithConcurrency(items, limit, worker) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length === 0) {
+    return [];
+  }
+  const concurrency = Math.max(1, Math.min(Number(limit) || 1, list.length));
+  const results = new Array(list.length);
+  let nextIndex = 0;
+
+  async function runWorker() {
+    while (nextIndex < list.length) {
+      const current = nextIndex;
+      nextIndex += 1;
+      results[current] = await worker(list[current], current);
+    }
+  }
+
+  const workers = [];
+  for (let i = 0; i < concurrency; i += 1) {
+    workers.push(runWorker());
+  }
+  await Promise.all(workers);
+  return results;
+}
+
 export {
   hasNonWhitespaceText,
   defaultRequestKey,
   createDomainQueue,
   markCooldown,
+  mapWithConcurrency,
 };
 
 if (typeof module !== "undefined" && module && module.exports) {
@@ -49,5 +75,6 @@ if (typeof module !== "undefined" && module && module.exports) {
     defaultRequestKey,
     createDomainQueue,
     markCooldown,
+    mapWithConcurrency,
   };
 }

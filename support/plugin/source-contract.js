@@ -77,12 +77,13 @@ const pluginSourceSelfHostedRouteApi = {
   updateSelfHostedOffset,
 };
 
-const pluginSourceContractApi = {
-  ...pluginSourcePagingApi,
-  ...pluginSourceWebApi,
-  ...pluginSourceSelfHostedPathApi,
-  ...pluginSourceSelfHostedRouteApi,
-};
+const pluginSourceContractApi = /* @__PURE__ */ Object.assign(
+  {},
+  pluginSourcePagingApi,
+  pluginSourceWebApi,
+  pluginSourceSelfHostedPathApi,
+  pluginSourceSelfHostedRouteApi,
+);
 
 export {
   buildOffsetByPage,

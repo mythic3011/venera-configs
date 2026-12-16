@@ -11,7 +11,7 @@ test("shared facade CommonJS and named exports expose the same contract", () => 
     "support/plugin/source-contract.js", "support/plugin/feature-contracts.js",
   ]) {
     const ast = babel.parseSync(fs.readFileSync(file, "utf8"), {
-      babelrc: false, configFile: false, sourceType: "module",
+      babelrc: false, configFile: false, browserslistConfigFile: false, sourceType: "module",
     });
     const named = ast.program.body
       .filter((node) => node.type === "ExportNamedDeclaration")

@@ -11,12 +11,10 @@ const {
   sha256Hex,
 } = require("./lib");
 const { bundlePlugin } = require("./bundle-plugin");
-const { compatTransform } = require("./compat-transform");
-const { finalMinify } = require("./final-minify");
+const { compilePluginArtifact } = require("./final-minify");
 const { buildManifest } = require("./write-build-manifest");
 const { indexFromManifest } = require("./write-public-index");
-
-const { runNodeScript } = require("./run-node-script");
+const { validatePluginConfigs } = require("./validate-plugin-config");
 
 function parseArgs(argv) {
   const args = {
@@ -32,10 +30,29 @@ function parseArgs(argv) {
   return args;
 }
 
+async function generatePlugins(plugins) {
+  return Promise.all(
+    plugins.map(async (plugin) => {
+      const bundled = await bundlePlugin(plugin, { skipSyntaxCheck: true });
+      const finalCode = await compilePluginArtifact(bundled.code, plugin);
+
+      const outputPath = path.join(REPO_ROOT, plugin.outputPath);
+      ensureDir(path.dirname(outputPath));
+      fs.writeFileSync(outputPath, finalCode, "utf8");
+
+      plugin.checksums = {
+        sha256: sha256Hex(finalCode),
+        bytes: Buffer.byteLength(finalCode, "utf8"),
+      };
+      return plugin;
+    }),
+  );
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
 
-  runNodeScript(path.join("scripts", "build", "validate-plugin-config.js"));
+  validatePluginConfigs();
 
   const manifest = buildManifest();
   const plugins = manifest.plugins.filter((plugin) => {
@@ -47,20 +64,7 @@ async function main() {
     throw new Error(args.pluginId ? `Unknown plugin id: ${args.pluginId}` : "No plugins to generate");
   }
 
-  for (const plugin of plugins) {
-    const bundled = await bundlePlugin(plugin);
-    const compat = compatTransform(bundled.code, plugin);
-    const finalCode = await finalMinify(compat, plugin);
-
-    const outputPath = path.join(REPO_ROOT, plugin.outputPath);
-    ensureDir(path.dirname(outputPath));
-    fs.writeFileSync(outputPath, finalCode, "utf8");
-
-    plugin.checksums = {
-      sha256: sha256Hex(finalCode),
-      bytes: Buffer.byteLength(finalCode, "utf8"),
-    };
-  }
+  await generatePlugins(plugins);
 
   manifest.generatedAt = new Date().toISOString();
   manifest.publicIndex = indexFromManifest(manifest);
@@ -75,7 +79,13 @@ async function main() {
   );
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  generatePlugins,
+};

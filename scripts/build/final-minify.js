@@ -1,5 +1,6 @@
-const terser = require("terser");
+const esbuild = require("esbuild");
 const { normalizeOutputCode } = require("./lib");
+const { compatTransformAsync } = require("./compat-transform");
 
 function enforceClassFirst(sourceCode, pluginId) {
   const code = String(sourceCode || "");
@@ -30,27 +31,28 @@ async function finalMinify(sourceCode, plugin) {
     return enforceClassFirst(String(sourceCode), pluginId);
   }
 
-  const minified = await terser.minify(sourceCode, {
-    ecma: 2018,
-    compress: {
-      ecma: 2018,
-      passes: 2,
-    },
-    mangle: true,
-    output: {
-      ecma: 2018,
-      beautify: true,
-      comments: /^!/,
-    },
+  const ordered = enforceClassFirst(sourceCode, pluginId);
+  const minified = await esbuild.transform(ordered, {
+    loader: "js",
+    sourcefile: plugin && plugin.artifact ? plugin.artifact : "plugin.js",
+    target: "chrome63",
+    charset: "utf8",
+    minifyWhitespace: true,
+    minifyIdentifiers: true,
+    minifySyntax: true,
+    legalComments: "inline",
   });
-
-  if (minified.error) {
-    throw minified.error;
-  }
 
   return enforceClassFirst(minified.code || "", pluginId);
 }
 
+async function compilePluginArtifact(sourceCode, plugin) {
+  const compat = await compatTransformAsync(sourceCode, plugin);
+  return finalMinify(compat, plugin);
+}
+
 module.exports = {
+  enforceClassFirst,
   finalMinify,
+  compilePluginArtifact,
 };

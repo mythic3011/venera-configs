@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { runNodeScript } = require("./run-node-script");
+const { validatePluginConfigs } = require("./validate-plugin-config");
 const {
   REPO_ROOT,
   BUILD_MANIFEST_PATH,
@@ -66,7 +67,7 @@ function checkPublicIndexFile(manifest) {
 }
 
 function main() {
-  runNodeScript(path.join("scripts", "build", "validate-plugin-config.js"));
+  validatePluginConfigs();
   runNodeScript(path.join("scripts", "build", "write-build-manifest.js"), ["--check"]);
 
   const manifest = readJson(BUILD_MANIFEST_PATH);
