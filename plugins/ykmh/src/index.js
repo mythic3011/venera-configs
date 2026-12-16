@@ -349,7 +349,7 @@ class YKMHSource extends ComicSource {
   categoryComics = {
     load: async (category, param, options, page) => {
       let sort = "";
-      temp = options[1].split("-")[0];
+      const temp = options[1].split("-")[0];
       if (temp == 0) {
         sort = "";
       } else {
@@ -480,10 +480,8 @@ class YKMHSource extends ComicSource {
       let targetUrl = toYkmhMobileComicUrl(id);
 
       let res = await Network.get(targetUrl, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36 Edg/139.0.0.0",
-        },
+        "User-Agent":
+          "Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Mobile Safari/537.36 Edg/139.0.0.0",
       });
       if (res.status !== 200) {
         throw `请求失败，状态码: ${res.status}，URL: ${targetUrl}`;
@@ -846,10 +844,8 @@ class YKMHSource extends ComicSource {
         replaceWebSourceBaseUrl(epId, YKMH_DESKTOP_BASE_URL, YKMH_MOBILE_BASE_URL),
       );
       let res = await Network.get(chapterUrl, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
-        },
+        "User-Agent":
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 14_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/14.0 Mobile/15E148 Safari/604.1",
       });
       if (res.status !== 200) {
         throw `请求章节失败，状态码: ${res.status}`;

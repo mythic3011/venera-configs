@@ -57,7 +57,7 @@ class Nhentai extends ComicSource {
 
   async deleteWithFallback(url, headers) {
     if (typeof Network.delete === "function") {
-      return await Network.delete(url, headers, null);
+      return await Network.delete(url, headers);
     }
     if (typeof Network.request === "function") {
       return await Network.request(url, "DELETE", headers, null);

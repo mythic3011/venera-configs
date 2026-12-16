@@ -582,8 +582,7 @@ class CopyManga extends ComicSource {
       );
 
       if (res.status === 401) {
-        error(COPY_LIKE_LOGIN_EXPIRED);
-        return;
+        throw COPY_LIKE_LOGIN_EXPIRED;
       }
 
       if (res.status !== 200) {
@@ -758,24 +757,34 @@ class CopyManga extends ComicSource {
 
 
   async refreshSearchApi() {
-    let url = "https://www.copy20.com/search";
-    let res = await fetch(url);
-    let searchApi = "";
-    if (res.status === 200) {
-      let text = await res.text();
-      let match = text.match(/const countApi = "([^"]+)"/);
-      if (match && match[1]) {
-        CopyManga.searchApi = match[1];
+    try {
+      let url = "https://www.copy20.com/search";
+      let res = await fetch(url);
+      if (res.status === 200) {
+        let text = await res.text();
+        let match = text.match(/const countApi = "([^"]+)"/);
+        if (match && match[1]) {
+          CopyManga.searchApi = match[1];
+        }
       }
-    }
+    } catch (_) {}
   }
 
   async refreshAppApi() {
-    const url = "https://api.copy-manga.com/api/v3/system/network2?platform=3";
-    const res = await fetch(url, { headers: this.headers });
-    if (res.status === 200) {
-      let data = await res.json();
-      this.settings.base_url = data.results.api[0][0];
-    }
+    try {
+      const url = "https://api.copy-manga.com/api/v3/system/network2?platform=3";
+      const res = await fetch(url, { headers: this.headers });
+      if (res.status === 200) {
+        let data = await res.json();
+        const apiHost = data?.results?.api?.[0]?.[0];
+        if (
+          apiHost &&
+          this.settings?.base_url &&
+          typeof this.settings.base_url === "object"
+        ) {
+          this.settings.base_url.default = apiHost;
+        }
+      }
+    } catch (_) {}
   }
 }

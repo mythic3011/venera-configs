@@ -79,9 +79,10 @@ class Wnacg extends ComicSource {
     registerWebsite: null,
   };
 
-  async init() {
-    if (this.loadSetting("refreshDomainsOnStart"))
-      await this.refreshDomains(false);
+  init() {
+    if (this.loadSetting("refreshDomainsOnStart")) {
+      this.refreshDomains(false).catch(() => {});
+    }
   }
 
   /**

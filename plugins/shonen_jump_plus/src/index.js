@@ -33,15 +33,18 @@ class ShonenJumpPlus extends ComicSource {
   async init() {
     const url = "https://apps.apple.com/jp/app/id875750302";
 
-    const resp = await Network.get(url);
+    try {
+      const resp = await Network.get(url);
 
-    const match = resp.body.match(
-      /whats-new__latest__version">[^<]*?([\d.]+)</,
-    );
+      const match =
+        resp &&
+        typeof resp.body === "string" &&
+        resp.body.match(/whats-new__latest__version">[^<]*?([\d.]+)</);
 
-    if (match && match[1]) {
-      this.latestVersion = match[1];
-    }
+      if (match && match[1]) {
+        this.latestVersion = match[1];
+      }
+    } catch (_) {}
   }
 
   explore = [
@@ -171,22 +174,19 @@ class ShonenJumpPlus extends ComicSource {
   comic = {
     loadInfo: async (id) => {
       await this.ensureAuth();
-      const seriesData = await this.fetchSeriesDetail(id);
-      const episodes = await this.fetchEpisodes(id);
+      const [seriesData, episodes] = await Promise.all([
+        this.fetchSeriesDetail(id),
+        this.fetchEpisodes(id),
+      ]);
 
-      const { chapters, latestPublishAt } = episodes.reduce(
-        (acc, ep) => ({
-          chapters: {
-            ...acc.chapters,
-            [ep.databaseId]: ep.title || "",
-          },
-          latestPublishAt:
-            ep.publishedAt && ep.publishedAt > acc.latestPublishAt
-              ? ep.publishedAt
-              : acc.latestPublishAt,
-        }),
-        { chapters: {}, latestPublishAt: "" },
-      );
+      const chapters = {};
+      let latestPublishAt = "";
+      for (const ep of episodes) {
+        chapters[ep.databaseId] = ep.title || "";
+        if (ep.publishedAt && ep.publishedAt > latestPublishAt) {
+          latestPublishAt = ep.publishedAt;
+        }
+      }
 
       const maxDate =
         latestPublishAt > seriesData.openAt
@@ -211,14 +211,17 @@ class ShonenJumpPlus extends ComicSource {
       });
     },
 
-    loadEp: async (comicId, epId) => {
+    loadEp: async (comicId, epId, _retried = false) => {
       await this.ensureAuth();
       const episodeId = this.normalizeEpisodeId(epId);
       const episodeData = await this.fetchEpisodePages(episodeId);
 
       if (!this.isEpisodeAccessible(episodeData)) {
+        if (_retried) {
+          throw "Episode is not accessible";
+        }
         await this.handleEpisodePurchase(episodeData);
-        return this.comic.loadEp(comicId, epId);
+        return this.comic.loadEp(comicId, epId, true);
       }
 
       return this.buildImageUrls(episodeData);

@@ -1,4 +1,4 @@
-import { getRuntimeJson, joinRawQueryEntries } from "../../http/index.js";
+import { getRuntimeJson, joinRawQueryEntries, mapWithConcurrency } from "../../http/index.js";
 import { readCopyLikePath, computeCopyLikeMaxPage } from "../../parser/index.js";
 import { buildOffsetByPage } from "../source/paging.js";
 
@@ -64,8 +64,10 @@ const COPY_LIKE_LOGIN_EXPIRED = "Login expired";
 const COPY_LIKE_RETRY_ERROR = "Retry";
 const COPY_LIKE_CHAPTER_RETRY_LIMIT = 5;
 const COPY_LIKE_CHAPTER_RATE_LIMIT_STATUS = 210;
-const COPY_LIKE_CHAPTER_DEFAULT_WAIT_MS = 40000;
+const COPY_LIKE_CHAPTER_DEFAULT_WAIT_MS = 2000;
+const COPY_LIKE_CHAPTER_MAX_WAIT_MS = 2000;
 const COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE = 100;
+const COPY_LIKE_GROUP_CHAPTER_CONCURRENCY = 6;
 
 function isCopyLikeAppVersionAfter(current, target) {
   const currentArr = current.split(".");
@@ -163,25 +165,43 @@ async function loadCopyLikeGroupChapters(config) {
         rows.forEach((episode) => eps.set(episode.uuid, episode.name));
       };
       append(data.results.list);
-      const maxChapter = data.results.total;
-      let offset = COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE;
-      while (offset < maxChapter) {
-        res = await Network.get(
-          buildCopyLikeGroupChaptersUrl({
-            apiUrl: options.apiUrl,
-            id: options.id,
-            groupPath,
-            limit: COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE,
-            offset,
-          }),
-          getHeaders(),
+      const maxChapter = Number(data.results.total) || 0;
+      const offsets = [];
+      for (
+        let offset = COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE;
+        offset < maxChapter;
+        offset += COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE
+      ) {
+        offsets.push(offset);
+      }
+      if (offsets.length > 0) {
+        const pages = await mapWithConcurrency(
+          offsets,
+          COPY_LIKE_GROUP_CHAPTER_CONCURRENCY,
+          async (offset) => {
+            const pageRes = await Network.get(
+              buildCopyLikeGroupChaptersUrl({
+                apiUrl: options.apiUrl,
+                id: options.id,
+                groupPath,
+                limit: COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE,
+                offset,
+              }),
+              getHeaders(),
+            );
+            if (pageRes.status !== 200) {
+              throw copyLikeStatusError(pageRes.status);
+            }
+            return JSON.parse(pageRes.body);
+          },
         );
-        if (res.status !== 200) {
-          throw copyLikeStatusError(res.status);
+        for (const pageData of pages) {
+          const list = pageData && pageData.results && pageData.results.list;
+          if (!Array.isArray(list) || list.length === 0) {
+            break;
+          }
+          append(list);
         }
-        data = JSON.parse(res.body);
-        append(data.results.list);
-        offset += COPY_LIKE_GROUP_CHAPTER_PAGE_SIZE;
       }
       result[group] = eps;
     }),
@@ -241,10 +261,14 @@ async function loadCopyLikeChapterData(config) {
         } catch (_) {
           console.log("Unable to parse wait time, using default wait time 40s");
         }
-        console.log(
-          `Chapter${options.chapterId} access too frequent, waiting ${waitTime / 1000}s`,
+        const boundedWaitMs = Math.min(
+          Math.max(0, Number(waitTime) || 0),
+          COPY_LIKE_CHAPTER_MAX_WAIT_MS,
         );
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
+        console.log(
+          `Chapter${options.chapterId} access too frequent, waiting ${boundedWaitMs / 1000}s`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, boundedWaitMs));
         throw COPY_LIKE_RETRY_ERROR;
       }
       if (res.status !== 200) {

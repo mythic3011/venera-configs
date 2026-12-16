@@ -11,7 +11,7 @@ export function parseComments(document) {
     let time = _afterBy && _afterBy.trim ? _afterBy.trim() : "unknown";
     let content = "";
     let contentNode = c.querySelector("div.c6");
-    if (typeof appVersion !== "undefined") {
+    if ((typeof APP !== "undefined" && APP && APP.version) || typeof appVersion !== "undefined") {
       content = contentNode && typeof contentNode.innerHTML === "string" ? contentNode.innerHTML : "";
     } else {
       content = ehSafeText(contentNode, "");

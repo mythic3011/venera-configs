@@ -118,9 +118,10 @@ class JM extends ComicSource {
     return `${this.imageUrl}/media/users/${imageName}`;
   }
 
-  async init() {
-    if (this.loadSetting("refreshDomainsOnStart"))
-      await this.refreshApiDomains(false);
+  init() {
+    if (this.loadSetting("refreshDomainsOnStart")) {
+      this.refreshApiDomains(false).catch(() => {});
+    }
     this.refreshImgUrl(false);
   }
 

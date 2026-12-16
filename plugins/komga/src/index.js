@@ -166,28 +166,38 @@ class Komga extends ComicSource {
       load: async () => {
         await this.refreshReferenceData(false);
         const feeds = {};
-        const latest = await this.fetchSeriesList(KOMGA_ROUTES.latestSeriesPath(), {
-          size: 12,
-          page: 0,
-        });
-        if (latest.comics.length) feeds["最新上架"] = latest.comics;
-        const updated = await this.fetchSeriesList(KOMGA_ROUTES.updatedSeriesPath(), {
-          size: 12,
-          page: 0,
-        });
-        if (updated.comics.length) feeds["最近更新"] = updated.comics;
         const libraries = this.loadData("komga_libraries");
-        if (Array.isArray(libraries)) {
-          for (const library of libraries.slice(0, 4)) {
-            const list = await this.fetchSeriesList(KOMGA_ROUTES.seriesPath(), {
-              page: 0,
-              size: 12,
-              sort: ["metadata.lastModified,desc"],
-              library_id: [library.id],
-            });
-            if (list.comics.length) feeds[`书库 ${library.name}`] = list.comics;
+        const selectedLibraries = Array.isArray(libraries)
+          ? libraries.slice(0, 4)
+          : [];
+        const [latest, updated, libraryLists] = await Promise.all([
+          this.fetchSeriesList(KOMGA_ROUTES.latestSeriesPath(), {
+            size: 12,
+            page: 0,
+          }),
+          this.fetchSeriesList(KOMGA_ROUTES.updatedSeriesPath(), {
+            size: 12,
+            page: 0,
+          }),
+          Promise.all(
+            selectedLibraries.map((library) =>
+              this.fetchSeriesList(KOMGA_ROUTES.seriesPath(), {
+                page: 0,
+                size: 12,
+                sort: ["metadata.lastModified,desc"],
+                library_id: [library.id],
+              }),
+            ),
+          ),
+        ]);
+        if (latest.comics.length) feeds["最新上架"] = latest.comics;
+        if (updated.comics.length) feeds["最近更新"] = updated.comics;
+        selectedLibraries.forEach((library, idx) => {
+          const list = libraryLists[idx];
+          if (list && list.comics.length) {
+            feeds[`书库 ${library.name}`] = list.comics;
           }
-        }
+        });
         if (!Object.keys(feeds).length) {
           throw "未找到可展示的数据，请确认已登录且服务器可用";
         }

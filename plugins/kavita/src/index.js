@@ -447,13 +447,15 @@ class Kavita extends ComicSource {
      * @returns {Promise<ComicDetails>}
      */
     loadInfo: async (id) => {
-      const data = await this.getJson(KAVITA_ROUTES.seriesDetailsPath(id));
-      const metadata = await this.getJson(KAVITA_ROUTES.seriesMetadataPath(), {
-        seriesId: id,
-      });
-      const volume = await this.getJson(KAVITA_ROUTES.seriesVolumesPath(), {
-        seriesId: id,
-      });
+      const [data, metadata, volume] = await Promise.all([
+        this.getJson(KAVITA_ROUTES.seriesDetailsPath(id)),
+        this.getJson(KAVITA_ROUTES.seriesMetadataPath(), {
+          seriesId: id,
+        }),
+        this.getJson(KAVITA_ROUTES.seriesVolumesPath(), {
+          seriesId: id,
+        }),
+      ]);
       const chapters = volume
         .flatMap((item) => item.chapters || [])
         .reduce((map, { id, titleName, files }) => {

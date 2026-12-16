@@ -151,7 +151,6 @@ class ManHuaGui extends ComicSource {
       cover: simple.cover,
       description: simple.description,
       tags,
-      author,
     });
   }
   /**
@@ -1288,8 +1287,7 @@ class ManHuaGui extends ComicSource {
       let res = await Network.post(url, headers, bodyParams);
 
       if (res.status === 401) {
-        error(`Login expired`);
-        return;
+        throw "Login expired";
       }
       if (res.status !== 200) {
         throw `发送评论失败，状态码: ${res.status}`;

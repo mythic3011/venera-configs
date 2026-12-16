@@ -57,11 +57,9 @@ function createNhentaiComicFeature(source) {
       }
 
       const res = await Network.get(buildNhentaiGalleryPageUrl(source, normalizedId, 1), {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-          Referer: "https://nhentai.net/",
-        },
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+        Referer: "https://nhentai.net/",
       });
       if (res.status !== 200) {
         throw "Invalid Status Code: " + res.status;

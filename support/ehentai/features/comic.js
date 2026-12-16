@@ -9,9 +9,7 @@ export function createComicFeature(source) {
       if (source.galleryInfoCache.has(id)) {
         return source.galleryInfoCache.get(id);
       }
-      try {
-        await source.checkEHEvent();
-      } catch (_) {}
+      source.checkEHEvent().catch(() => {});
       let res = await source.requestClient.get(
         id,
         {},

@@ -367,20 +367,38 @@ class Picacg extends ComicSource {
       };
       let epsLoader = async () => {
         let eps = new Map();
-        let i = 1;
         let j = 1;
         let allEps = [];
-        while (true) {
-          const request = this.routes.comicEpsRequest({
+        const firstData = await this.requestJson(
+          this.routes.comicEpsRequest({
             comicId: id,
-            page: i,
-          });
-          let data = await this.requestJson(request);
-          allEps.push(...data.data.eps.docs);
-          if (data.data.eps.pages === i) {
-            break;
+            page: 1,
+          }),
+        );
+        const firstDocs = firstData?.data?.eps?.docs;
+        if (Array.isArray(firstDocs)) {
+          allEps.push(...firstDocs);
+        }
+        const totalPages = Number(firstData?.data?.eps?.pages) || 0;
+        if (totalPages > 1) {
+          const restPages = [];
+          for (let page = 2; page <= totalPages; page += 1) {
+            restPages.push(page);
           }
-          i++;
+          const responses = await mapWithConcurrency(restPages, 6, (page) =>
+            this.requestJson(
+              this.routes.comicEpsRequest({
+                comicId: id,
+                page,
+              }),
+            ),
+          );
+          for (const pageData of responses) {
+            const docs = pageData?.data?.eps?.docs;
+            if (Array.isArray(docs)) {
+              allEps.push(...docs);
+            }
+          }
         }
         allEps.sort((a, b) => a.order - b.order);
         allEps.forEach((e) => {
@@ -410,8 +428,9 @@ class Picacg extends ComicSource {
             epsLoader(),
             relatedLoader(),
           ]);
+        } else {
+          throw e;
         }
-        throw e;
       }
       let tags = {};
       if (info.author) {
@@ -450,21 +469,39 @@ class Picacg extends ComicSource {
     // 获取章节图片
     loadEp: async (comicId, epId) => {
       let images = [];
-      let i = 1;
-      while (true) {
-        const request = this.routes.comicEpPagesRequest({
+      const firstData = await this.requestJson(
+        this.routes.comicEpPagesRequest({
           comicId,
           epId,
-          page: i,
-        });
-        let data = await this.requestJson(request);
-        data.data.pages.docs.forEach((p) => {
+          page: 1,
+        }),
+      );
+      const appendPages = (data) => {
+        const docs = data?.data?.pages?.docs;
+        if (!Array.isArray(docs)) return;
+        docs.forEach((p) => {
           images.push(p.media.fileServer + "/static/" + p.media.path);
         });
-        if (data.data.pages.pages === i) {
-          break;
+      };
+      appendPages(firstData);
+      const totalPages = Number(firstData?.data?.pages?.pages) || 0;
+      if (totalPages > 1) {
+        const restPages = [];
+        for (let page = 2; page <= totalPages; page += 1) {
+          restPages.push(page);
         }
-        i++;
+        const responses = await mapWithConcurrency(restPages, 6, (page) =>
+          this.requestJson(
+            this.routes.comicEpPagesRequest({
+              comicId,
+              epId,
+              page,
+            }),
+          ),
+        );
+        for (const pageData of responses) {
+          appendPages(pageData);
+        }
       }
       return {
         images: images,

@@ -427,31 +427,33 @@ class Ikm extends ComicSource {
   // 漫画详情
   comic = {
     loadInfo: async (id) => {
-      // 加载收藏页并判断是否收藏
-      let isFavorite = false;
-      try {
-        let favorites = await this.favorites.loadComics(1, null);
-        isFavorite = favorites.comics.some((comic) => comic.id === id);
-      } catch (error) {
-        console.error("加载收藏页失败:", error);
-      }
-      let res = await Network.get(id, Ikm.webHeaders);
-
-      if (needPassValidator(res.body)) {
-        // rePost
-        res = await Network.get(id, Ikm.webHeaders);
-      }
-
-      let document = new HtmlDocument(res.body);
       let comicId = id.match(/\d+/)[0];
-      // 获取章节数据
-      let epRes = await Network.get(
-        `${Ikm.baseUrl}/api/comic/zyz/chapterlink?id=${comicId}`,
-        {
+      const loadFavoriteStatus = async () => {
+        try {
+          let favorites = await this.favorites.loadComics(1, null);
+          return favorites.comics.some((comic) => comic.id === id);
+        } catch (error) {
+          console.error("加载收藏页失败:", error);
+          return false;
+        }
+      };
+      const loadDetailPage = async () => {
+        let pageRes = await Network.get(id, Ikm.webHeaders);
+        if (needPassValidator(pageRes.body)) {
+          pageRes = await Network.get(id, Ikm.webHeaders);
+        }
+        return pageRes;
+      };
+      const [isFavorite, res, epRes] = await Promise.all([
+        loadFavoriteStatus(),
+        loadDetailPage(),
+        Network.get(`${Ikm.baseUrl}/api/comic/zyz/chapterlink?id=${comicId}`, {
           ...Ikm.jsonHead,
           referer: id,
-        },
-      );
+        }),
+      ]);
+
+      let document = new HtmlDocument(res.body);
       let epData = JSON.parse(epRes.body);
       let eps = new Map();
       if (epData.data && epData.data.length > 0 && epData.data[0].list) {

@@ -170,6 +170,10 @@ export async function ehentaiCheckEvent(source) {
   if (!source.loadSetting("ehevent")) {
     return;
   }
+  if (source._checkingEhEvent) {
+    return;
+  }
+  source._checkingEhEvent = true;
   try {
     const lastEvent = source.loadData("lastEventTime");
     const newTime = new Date().toISOString().split("T")[0];
@@ -182,6 +186,7 @@ export async function ehentaiCheckEvent(source) {
       {
         action: "Failed to load event news",
         requestKey: "event-news",
+        maxRetries: 0,
       },
     );
     if (res.status !== 200 || source.isAbuseResponseBody(res.body)) {
@@ -199,7 +204,10 @@ export async function ehentaiCheckEvent(source) {
       }
       UI.showMessage(dawnInfo.text);
     });
-  } catch (_) {}
+  } catch (_) {
+  } finally {
+    source._checkingEhEvent = false;
+  }
 }
 
 export function ehentaiResolveBaseUrl(source) {
@@ -272,9 +280,7 @@ export async function ehentaiOnLoadFailed(source, reason) {
 }
 
 export async function ehentaiGetGalleries(source, url, isLeaderBoard) {
-  try {
-    await source.checkEHEvent();
-  } catch (_) {}
+  source.checkEHEvent().catch(() => {});
 
   let res;
   try {

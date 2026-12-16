@@ -1,3 +1,5 @@
+import { mapWithConcurrency } from "support/http/index.js";
+
 class ComicWalker extends ComicSource {
   name = "カドコミ";
   key = "comic_walker";
@@ -74,14 +76,23 @@ class ComicWalker extends ComicSource {
     const itunes_api =
       "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";
 
-    const resp = await Network.get(itunes_api);
+    try {
+      const resp = await Network.get(itunes_api);
 
-    if (resp.status == 200) {
-      response = JSON.parse(resp.body);
-      this.latestVersion = response.version;
+      if (resp && resp.status == 200) {
+        const parsed = JSON.parse(resp.body);
+        const ver = parsed?.results?.[0]?.version || parsed?.version;
+        if (ver) {
+          this.latestVersion = ver;
+        }
+      }
+    } catch (_) {}
+
+    if (!this.loadData("token")) {
+      try {
+        await this.refreshToken();
+      } catch (_) {}
     }
-
-    await this.refreshToken();
   }
 
   explore = [
@@ -162,12 +173,18 @@ class ComicWalker extends ComicSource {
       const detail = res.resources.detail;
 
       const totalCount = res.resources.episode_total_count || 0;
-      let episodes = { resources: [] };
+      const offsets = [];
       for (let offset = 0; offset < totalCount; offset += 100) {
-        const chunk = await this.request(
+        offsets.push(offset);
+      }
+      const chunks = await mapWithConcurrency(offsets, 6, (offset) =>
+        this.request(
           `${this.api_base}/v1/comics/${id}/episodes?offset=${offset}&limit=100&sort=asc`,
           this.headers,
-        );
+        ),
+      );
+      const episodes = { resources: [] };
+      for (const chunk of chunks) {
         episodes.resources.push(...(chunk.resources || []));
       }
 

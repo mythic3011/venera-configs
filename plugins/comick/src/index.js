@@ -1,3 +1,5 @@
+import { mapWithConcurrency } from "support/http/index.js";
+
 class Comick extends ComicSource {
   name = "comick";
   key = "comick";
@@ -532,42 +534,43 @@ class Comick extends ComicSource {
         };
 
         console.log(`开始加载章节列表，漫画slug: ${slug}`);
-        while (page <= lastPage) {
-          let url = `https://comick.art/api/comics/${slug}/chapter-list?page=${page}`;
-          let resCh = await Network.get(
-            (url = url),
-            (headers = Comick.getRandomHeaders()),
-          );
-          console.log(`请求章节列表页面 ${page}，URL: ${resCh}`);
+        const fetchChapterPage = async (pageNum) => {
+          const url = `https://comick.art/api/comics/${slug}/chapter-list?page=${pageNum}`;
+          const resCh = await Network.get(url, Comick.getRandomHeaders());
+          console.log(`请求章节列表页面 ${pageNum}，URL: ${resCh}`);
           if (resCh.status !== 200) {
             throw `Invalid status code: ${resCh.status}`;
           }
-
-          let payload;
           try {
-            payload = JSON.parse(resCh.body);
+            return JSON.parse(resCh.body);
           } catch (err) {
             throw "Invalid chapter list response";
           }
+        };
 
-          let data = Array.isArray(payload?.data) ? payload.data : [];
-          if (page === 1 && data.length > 0) {
-            latestTimestamp =
-              data[0].updated_at ||
-              data[0].publish_at ||
-              data[0].created_at ||
-              null;
-          }
-          collectChapters(data);
+        const firstPayload = await fetchChapterPage(1);
+        const firstData = Array.isArray(firstPayload?.data) ? firstPayload.data : [];
+        if (firstData.length > 0) {
+          latestTimestamp =
+            firstData[0].updated_at ||
+            firstData[0].publish_at ||
+            firstData[0].created_at ||
+            null;
+        }
+        collectChapters(firstData);
 
-          let pagination = payload?.pagination;
-          if (pagination && pagination.last_page != null) {
-            let parsed = parseInt(pagination.last_page, 10);
-            if (!Number.isNaN(parsed) && parsed > 0) {
-              lastPage = parsed;
-            }
+        const parsedLastPage = parseInt(firstPayload?.pagination?.last_page, 10);
+        if (!Number.isNaN(parsedLastPage) && parsedLastPage > 1) {
+          lastPage = parsedLastPage;
+          const restPages = [];
+          for (let pageNum = 2; pageNum <= lastPage; pageNum += 1) {
+            restPages.push(pageNum);
           }
-          page += 1;
+          const payloads = await mapWithConcurrency(restPages, 6, fetchChapterPage);
+          for (const payload of payloads) {
+            const data = Array.isArray(payload?.data) ? payload.data : [];
+            collectChapters(data);
+          }
         }
 
         let result = new Map();
@@ -761,7 +764,7 @@ class Comick extends ComicSource {
         let nextLink = document.querySelector("a#next-chapter");
         if (nextLink?.text?.match(/下一页|下一頁/)) {
           let nextUrl = nextLink.attributes?.["href"];
-          if (nextUrl) {
+          if (nextUrl && nextUrl !== url) {
             url = nextUrl;
           } else {
             break;
