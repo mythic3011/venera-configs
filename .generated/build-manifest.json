@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T20:55:31.371Z",
+  "generatedAt": "2026-12-16T21:34:19.449Z",
   "releaseAuthorityPath": "scripts/config/release-authority.json",
   "releaseAuthority": {
     "provider": "jsdelivr",
@@ -143,7 +143,7 @@
       "name": "Lanraragi",
       "fileName": "lanraragi.js",
       "key": "lanraragi",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "url": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/lanraragi.js"
     },
     {
@@ -864,7 +864,7 @@
       "id": "lanraragi",
       "artifact": "lanraragi.js",
       "name": "Lanraragi",
-      "version": "1.2.11",
+      "version": "1.2.12",
       "minAppVersion": "1.4.0",
       "description": null,
       "aliases": [],
@@ -893,8 +893,8 @@
       "outputPath": "dist/plugins/lanraragi.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/lanraragi.js",
       "checksums": {
-        "sha256": "ea54dde34d7709fd35999a8744ba9e3d3439e410851700e292ac567599a9e95b",
-        "bytes": 39538
+        "sha256": "0169120e72b6f83785d496ca30670f035dd125d4ee945f4a5753a00fe579f511",
+        "bytes": 40539
       }
     },
     {

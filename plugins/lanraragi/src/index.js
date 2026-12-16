@@ -18,6 +18,7 @@ const LRR_TANK_INDEX_PAGES = 100;
 const LRR_TANK_INDEX_INCOMPLETE = "LANraragi tank index is incomplete.";
 const LRR_TANK_PAGE_FETCHES = 16;
 const LRR_EXPLORE_RANDOM_COUNT = 20;
+const LRR_MAX_ARCHIVE_PAGES = 10000;
 const LRR_CATEGORY_TTL_MS = 60000;
 
 // Venera-Next may pass a select value as a JSON string ("false"). LANraragi
@@ -60,12 +61,52 @@ function lrrChoice(value, fallback, allowed) {
   return allowed.indexOf(token) >= 0 ? token : fallback;
 }
 
+function lrrSearchQuery(keyword, options) {
+  const raw = (index) => options && options[index];
+  return {
+    filter: String(keyword || "").trim(),
+    sortby: lrrChoice(raw(0), "title", LRR_SORT_KEYS),
+    order: lrrChoice(raw(1), "asc", LRR_ORDERS),
+    newonly: lrrChoice(raw(2), "false", LRR_BOOLS),
+    untaggedonly: lrrChoice(raw(3), "false", LRR_BOOLS),
+    groupby_tanks: lrrChoice(raw(4), "true", LRR_BOOLS),
+  };
+}
+
+function lrrWriteResult(response) {
+  if (response.status === 204) return "ok";
+  if (response.status !== 200) throw `Invalid status code: ${response.status}`;
+  let result;
+  try {
+    result = JSON.parse(response.body);
+  } catch (_) {
+    throw "Invalid LANraragi operation response.";
+  }
+  if (!result || (result.success !== 1 && result.success !== true)) {
+    throw "LANraragi operation failed.";
+  }
+  return "ok";
+}
+
 function isLrrTankId(value) {
   return /^TANK_[0-9]{10}$/.test(String(value || ""));
 }
 
 function isLrrArchiveId(value) {
   return /^[a-f0-9]{40}$/i.test(String(value || ""));
+}
+
+function isLrrCategoryId(value) {
+  return typeof value === "string" && /^SET_[0-9]{10}$/.test(value);
+}
+
+function lrrPageCount(value) {
+  if (value == null || value === "") return null;
+  const count = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
+  if (!Number.isInteger(count) || count < 0 || count > LRR_MAX_ARCHIVE_PAGES) {
+    throw "Invalid LANraragi page count.";
+  }
+  return count;
 }
 
 function isLrrObject(value) {
@@ -216,7 +257,7 @@ function resolveLrrBaseUrl(rawValue, fallbackValue) {
 class Lanraragi extends ComicSource {
   name = "Lanraragi";
   key = "lanraragi";
-  version = "1.2.11";
+  version = "1.2.12";
   minAppVersion = "1.4.0";
   url = resolvePluginUpdateUrl("lanraragi.js");
 
@@ -326,19 +367,16 @@ class Lanraragi extends ComicSource {
     return Array.isArray(data) && data.length > 0;
   }
 
-  // 临时的折中手段，app 尚不支持 api token 形式的授权判断（isLogged）
+  // The app owns login state. Requests always use the key in source settings.
   account = {
     loginWithCookies: {
       fields: ["apiKey"],
-      validate: function (cookies) {
-        var provided = cookies && cookies.length > 0 ? cookies[0] : "";
-        if (provided && provided.length > 0) {
-          return true;
-        }
-        return false;
+      validate: (values) => {
+        const key = this._apiKey();
+        return !!key && Array.isArray(values) && values[0] === key;
       },
     },
-    logout: function () {
+    logout: () => {
       this.deleteData("account");
     },
   };
@@ -747,31 +785,23 @@ class Lanraragi extends ComicSource {
       LRR_ROUTES.searchPath,
       Object.assign({}, query, { start: String(start) }),
     );
-    let data = await this._fetchSearchJson(url);
-    if (!isLrrObject(data)) data = {};
-    const list = Array.isArray(data.data) ? data.data : [];
-    const total =
-      typeof data.recordsFiltered === "number" && data.recordsFiltered >= 0
-        ? data.recordsFiltered
-        : null;
-    return { data, list, total };
-  }
-
-  async _packArchivePage(fetched, collapse, maxPage) {
-    if (!collapse) {
-      const comics = fetched.list.map((item) => this._mapArchiveComic(item, this.baseUrl));
-      return {
-        comics: await this._decorateListedComics(comics),
-        maxPage,
-      };
+    const data = await this._fetchSearchJson(url);
+    if (!isLrrObject(data) || !Array.isArray(data.data)) {
+      throw "Invalid LANraragi search response.";
     }
-    return {
-      comics: await this._collapseTankItems(fetched.list),
-      maxPage,
-    };
+    const total = data.recordsFiltered ?? null;
+    if (total !== null && (!Number.isSafeInteger(total) || total < 0)) {
+      throw "Invalid LANraragi search total.";
+    }
+    return { list: data.data, total };
   }
 
-  async _loadArchivePage(page, offsetKey, query, collapse) {
+  _listArchiveComics(list) {
+    const base = this.baseUrl;
+    return this._decorateListedComics(list.map((item) => this._mapArchiveComic(item, base)));
+  }
+
+  async _loadArchivePage(page, query, collapse) {
     const parsed = Number(page);
     const requested = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
     let size = this._readLrrPageSize();
@@ -780,16 +810,12 @@ class Lanraragi extends ComicSource {
       const probe = await this._fetchLrrSearch(query, 0);
       const learned = this._fullLrrPageSize(0, probe.list.length, probe.total);
       if (!learned) {
-        return this._packArchivePage({ data: probe.data, list: [] }, collapse, 1);
+        return { comics: [], maxPage: 1 };
       }
       this._storeLrrPageSize(learned);
       size = learned;
       if ((requested - 1) * size >= probe.total) {
-        return this._packArchivePage(
-          { data: probe.data, list: [] },
-          collapse,
-          Math.max(1, Math.ceil(probe.total / size)),
-        );
+        return { comics: [], maxPage: Math.max(1, Math.ceil(probe.total / size)) };
       }
     }
 
@@ -816,11 +842,13 @@ class Lanraragi extends ComicSource {
       size = learned;
     }
 
-    return this._packArchivePage(
-      fetched,
-      collapse,
-      this._lrrMaxPage(requested, fetched.list.length, fetched.total, size),
-    );
+    const comics = collapse
+      ? await this._collapseTankItems(fetched.list)
+      : await this._listArchiveComics(fetched.list);
+    return {
+      comics,
+      maxPage: this._lrrMaxPage(requested, fetched.list.length, fetched.total, size),
+    };
   }
 
   // Parse various rating string/number formats and convert to 0-5 scale with 0.5 step
@@ -828,6 +856,9 @@ class Lanraragi extends ComicSource {
     if (v === null || v === undefined) return null;
     const s = String(v).trim();
     if (s.length === 0) return null;
+    const toStars = (value) => Number.isFinite(value)
+      ? Math.min(5, Math.max(0, Math.round(value * 2) / 2))
+      : null;
 
     // Support emoji star formats like '⭐⭐⭐' or '★★★' used by some Lanraragi setups
     if (s.includes("⭐") || s.includes("★")) {
@@ -842,7 +873,7 @@ class Lanraragi extends ComicSource {
       const den = parseFloat(parts[1]) || 10;
       if (!isNaN(num) && !isNaN(den) && den > 0) {
         const scaled = (num / den) * 5;
-        return Math.round(scaled * 2) / 2;
+        return toStars(scaled);
       }
     }
 
@@ -851,7 +882,7 @@ class Lanraragi extends ComicSource {
       const num = parseFloat(s.replace("%", ""));
       if (!isNaN(num)) {
         const scaled = (num / 100) * 5;
-        return Math.round(scaled * 2) / 2;
+        return toStars(scaled);
       }
     }
 
@@ -859,12 +890,7 @@ class Lanraragi extends ComicSource {
     const n = parseFloat(s);
     if (isNaN(n)) return null;
     // if number > 5 assume 10-point scale
-    if (n > 5) {
-      const scaled = n / 2;
-      return Math.round(scaled * 2) / 2;
-    }
-    // else already 5-point or smaller
-    return Math.round(n * 2) / 2;
+    return toStars(n > 5 ? n / 2 : n);
   }
 
   // Extract rating value from tags (tags can be comma-separated string or array)
@@ -947,7 +973,6 @@ class Lanraragi extends ComicSource {
       load: (page) =>
         this._loadArchivePage(
           page,
-          "explore_start",
           {
             sortby: "date_added",
             order: "desc",
@@ -962,7 +987,6 @@ class Lanraragi extends ComicSource {
       load: (page) =>
         this._loadArchivePage(
           page,
-          "explore_new",
           {
             sortby: "date_added",
             order: "desc",
@@ -978,7 +1002,6 @@ class Lanraragi extends ComicSource {
       load: (page) =>
         this._loadArchivePage(
           page,
-          "explore_read",
           {
             sortby: "lastread",
             order: "desc",
@@ -1008,24 +1031,11 @@ class Lanraragi extends ComicSource {
           for (const cat of data) {
             if (!cat) continue;
             const id = cat.id ?? cat._id ?? cat.name;
-            const label = cat.name ?? String(id);
-            try {
-              items.push({
-                label,
-                target: new PageJumpTarget({
-                  page: "category",
-                  attributes: { category: id, param: null },
-                }),
-              });
-            } catch (_) {
-              items.push({
-                label,
-                target: {
-                  page: "category",
-                  attributes: { category: id, param: null },
-                },
-              });
-            }
+            if (typeof id !== "string" || !id) throw "Invalid LANraragi category ID.";
+            items.push({
+              label: String(cat.name ?? id),
+              target: { page: "category", attributes: { category: id, param: null } },
+            });
           }
           return items;
         },
@@ -1040,7 +1050,6 @@ class Lanraragi extends ComicSource {
       // them, so collapse unique members onto their tank after the search.
       return await this._loadArchivePage(
         page,
-        `category_start_${String(category || "")}`,
         {
           category: category || "",
           sortby: "date_added",
@@ -1053,25 +1062,22 @@ class Lanraragi extends ComicSource {
   };
 
   search = {
-    load: async (keyword, options, page = 1) => {
-      const raw = (key) => options && options[key];
-      return await this._loadArchivePage(
-        page,
-        "search",
-        {
-          filter: String(keyword || "").trim(),
-          sortby: lrrChoice(raw(0), "title", LRR_SORT_KEYS),
-          order: lrrChoice(raw(1), "asc", LRR_ORDERS),
-          newonly: lrrChoice(raw(2), "false", LRR_BOOLS),
-          untaggedonly: lrrChoice(raw(3), "false", LRR_BOOLS),
-          groupby_tanks: lrrChoice(raw(4), "true", LRR_BOOLS),
-        },
-        false,
-      );
-    },
+    load: (keyword, options, page = 1) =>
+      this._loadArchivePage(page, lrrSearchQuery(keyword, options), false),
     loadNext: async (keyword, options, next) => {
-      const page = typeof next === "number" && next > 0 ? next : 1;
-      return await this.search.load(keyword, options, page);
+      // A cursor is the next server offset, independent of numbered page state.
+      if (next != null && (typeof next !== "string" || !/^(0|[1-9]\d*)$/.test(next))) {
+        throw "Invalid LANraragi search cursor.";
+      }
+      const start = next == null ? 0 : Number(next);
+      if (!Number.isSafeInteger(start)) throw "Invalid LANraragi search cursor.";
+      const { list, total } = await this._fetchLrrSearch(lrrSearchQuery(keyword, options), start);
+      const end = start + list.length;
+      if (!Number.isSafeInteger(end)) throw "Invalid LANraragi search offset.";
+      return {
+        comics: await this._listArchiveComics(list),
+        next: list.length && (total === null || end < total) ? String(end) : null,
+      };
     },
     optionList: [
       {
@@ -1108,109 +1114,66 @@ class Lanraragi extends ComicSource {
     enableTagsSuggestions: false,
   };
 
+  async _archiveFolderIds(id) {
+    if (!isLrrArchiveId(id)) throw "Invalid LANraragi archive ID.";
+    const url = buildSelfHostedUrlFromSource(this, LRR_ROUTES.archiveCategoriesPath(id));
+    const response = await Network.get(url, { ...this.headers, "cache-time": "no" });
+    if (response.status !== 200) throw `Invalid status code: ${response.status}`;
+    const data = JSON.parse(response.body);
+    const categories = Array.isArray(data) ? data : data?.categories ?? data?.data;
+    if (!Array.isArray(categories)) throw "Invalid LANraragi archive categories.";
+    const ids = new Set();
+    for (const category of categories) {
+      const folderId = category?.id ?? category?._id;
+      if (!isLrrCategoryId(folderId)) throw "Invalid LANraragi category ID.";
+      if (category.search) continue;
+      if (Array.isArray(category.archives) && !category.archives.includes(id)) continue;
+      ids.add(folderId);
+    }
+    return Array.from(ids);
+  }
+
   favorites = {
     multiFolder: true,
     singleFolderForSingleComic: false,
 
-    addOrDelFavorite: async (comicId, folderId, isAdding, favoriteId) => {
+    addOrDelFavorite: async (comicId, folderId, isAdding) => {
       if (isLrrTankId(comicId)) throw "Cannot favorite a LANraragi tankoubon";
-      const hdrs = this.headers || {};
-      if (!hdrs || Object.keys(hdrs).length === 0) {
-        throw "API token required to modify favorites";
-      }
-
-      if (!folderId || String(folderId) === "-1") {
-        throw "Invalid folder id";
-      }
+      const hdrs = this.headers;
+      if (!hdrs.Authorization) throw "API token required to modify favorites";
+      if (!isLrrArchiveId(comicId)) throw "Invalid LANraragi archive ID.";
+      if (!isLrrCategoryId(folderId)) throw "Invalid folder id";
+      if (typeof isAdding !== "boolean") throw "Invalid LANraragi favorite action.";
 
       const url = buildSelfHostedUrlFromSource(
         this,
         LRR_ROUTES.categoryArchivePath(folderId, comicId),
       );
 
-      let res;
-      if (isAdding) {
-        res = await Network.put(url, hdrs);
-      } else {
-        // remove
-        res = await Network.delete(url, hdrs);
-      }
-
-      if (res.status !== 200 && res.status !== 204)
-        throw `Invalid status code: ${res.status}`;
-      return "ok";
+      const res = isAdding ? await Network.put(url, hdrs) : await Network.delete(url, hdrs);
+      return lrrWriteResult(res);
     },
 
     loadFolders: async (comicId) => {
-      const data = this._loadScopedList("favorites");
       const folders = {};
-      if (Array.isArray(data)) {
-        for (const cat of data) {
-          if (!cat) continue;
-          const id = cat.id ?? cat._id ?? cat.name;
-          const label = cat.name ?? String(id);
-          folders[String(id)] = label;
-        }
+      for (const cat of this._loadScopedList("favorites")) {
+        const id = cat?.id ?? cat?._id;
+        if (!isLrrCategoryId(id)) throw "Invalid LANraragi category ID.";
+        folders[id] = String(cat.name ?? id);
       }
 
-      const favorited = [];
-      if (comicId) {
-        try {
-          const info = await this.comic.loadInfo(comicId);
-
-          try {
-            if (
-              info &&
-              (info.isFavorite === true || info.isFavorite === "true")
-            ) {
-              // Prefer explicit folders array if provided by loadInfo
-              const infoFolders = Array.isArray(info.folders)
-                ? info.folders.map((f) => String(f))
-                : null;
-              const added = new Set(favorited);
-              if (infoFolders && infoFolders.length > 0) {
-                for (const f of infoFolders) {
-                  for (const [fid, fname] of Object.entries(folders)) {
-                    if (f === fid || f === fname) {
-                      added.add(fid);
-                    }
-                  }
-                }
-              }
-              // assign deduped results back to favorited
-              favorited.length = 0;
-              for (const v of added) favorited.push(v);
-            }
-          } catch (_) {}
-
-          const tags = info.tags || {};
-          const possibleKeys = Object.keys(tags);
-          for (const k of possibleKeys) {
-            if (String(k).toLowerCase() === "category") {
-              const vals = tags[k];
-              if (Array.isArray(vals)) {
-                for (const v of vals) {
-                  // try to match category id or name
-                  for (const [fid, fname] of Object.entries(folders)) {
-                    if (String(v) === fid || String(v) === fname) {
-                      if (!favorited.includes(fid)) favorited.push(fid);
-                    }
-                  }
-                }
-              }
-            }
-          }
-        } catch (_) {}
-      }
-
-      return { folders: folders, favorited: favorited };
+      // loadInfo may promote a member archive to its parent tankoubon.
+      const membership = comicId && !isLrrTankId(comicId)
+        ? await this._archiveFolderIds(comicId)
+        : [];
+      const favorited = membership.filter((id) => Object.prototype.hasOwnProperty.call(folders, id));
+      return { folders, favorited };
     },
 
     loadComics: async (page, folder) => {
       const n = typeof page === "number" && page > 0 ? page : 1;
       return await this._loadArchivePage(
         n,
-        `favorites_start_${String(folder || "")}`,
         {
           category: folder || "",
           sortby: "date_added",
@@ -1366,8 +1329,10 @@ class Lanraragi extends ComicSource {
         LRR_ROUTES.archiveThumbnailPath(id),
       );
       let flatTags = toSelfHostedTagArray(data.tags);
-      const rating = extractSelfHostedTagValue(flatTags, LRR_TAG_PREFIXES.rating);
-      flatTags = removeSelfHostedTagsByPrefix(flatTags, [LRR_TAG_PREFIXES.rating]);
+      const rating = this._extractRatingFromTags(flatTags);
+      flatTags = removeSelfHostedTagsByPrefix(flatTags, [LRR_TAG_PREFIXES.rating], {
+        caseSensitive: false,
+      });
 
       let uploadTime = null;
       const dateTag = extractSelfHostedTagValue(flatTags, LRR_TAG_PREFIXES.dateAdded);
@@ -1400,10 +1365,13 @@ class Lanraragi extends ComicSource {
         }
         tagsObj[k] = v;
       }
-      tagsObj["Tags"] = nonNs;
-      // Preserve special metadata fields
-      tagsObj["Pages"] = [String(data.pagecount)];
-      tagsObj["Extension"] = [data.extension];
+      tagsObj.Tags = (tagsObj.Tags || []).concat(nonNs);
+      // Venera rejects the entire detail response if any tag is not a string.
+      const pageCount = lrrPageCount(data.pagecount);
+      if (pageCount != null) tagsObj.Pages = [String(pageCount)];
+      if (typeof data.extension === "string" && data.extension) {
+        tagsObj.Extension = [data.extension];
+      }
 
       const urlEntries = extractSelfHostedUrlEntriesFromTagMap(tagsObj, {
         sourceNamespace: "source",
@@ -1417,52 +1385,12 @@ class Lanraragi extends ComicSource {
         summary += "关联：" + urlEntries.join(", ");
       }
 
-      let isFavorite = false;
-      let folders = [];
+      let folders = null;
       try {
-        const catUrl = buildSelfHostedUrlFromSource(
-          this,
-          LRR_ROUTES.archiveCategoriesPath(id),
-        );
-        const catRes = await this._get(catUrl);
-        if (catRes.status === 200) {
-          let catData = [];
-          try {
-            catData = JSON.parse(catRes.body);
-          } catch (_) {
-            catData = [];
-          }
-
-          // Normalize common response shapes. Prefer explicit `categories` array.
-          if (catData && typeof catData === "object") {
-            if (Array.isArray(catData.categories)) catData = catData.categories;
-            else if (Array.isArray(catData.data)) catData = catData.data;
-            else if (!Array.isArray(catData)) catData = [];
-          }
-
-          if (Array.isArray(catData) && catData.length > 0) {
-            // Find categories that actually contain this archive id in their `archives` list
-            const matched = [];
-            for (const c of catData) {
-              const archives = Array.isArray(c.archives) ? c.archives : [];
-              if (
-                Array.isArray(archives) &&
-                archives.some((a) => String(a) === String(id))
-              ) {
-                matched.push(c);
-              }
-            }
-
-            if (matched.length > 0) {
-              isFavorite = true;
-              folders = matched.map((c) =>
-                String(c.id ?? c._id ?? c.name ?? c),
-              );
-            }
-          }
-        }
+        folders = await this._archiveFolderIds(id);
       } catch (_) {
-        /* ignore category detection errors */
+        // Favorite status is optional when the server only permits reading.
+        console.warn("LANraragi favorite status unavailable.");
       }
 
       const chapters = {};
@@ -1479,8 +1407,8 @@ class Lanraragi extends ComicSource {
         tags: tagsObj,
         stars,
         chapters,
-        isFavorite: isFavorite,
-        folders: folders,
+        isFavorite: folders === null ? null : folders.length > 0,
+        folders: folders ?? [],
       };
     },
     loadThumbnails: async (id, next) => {
@@ -1501,38 +1429,41 @@ class Lanraragi extends ComicSource {
       const res = await this._get(metaUrl);
       if (res.status !== 200) throw `Invalid status code: ${res.status}`;
       const data = JSON.parse(res.body);
-      const pagecount = data.pagecount || 1;
+      const pagecount = lrrPageCount(data.pagecount) ?? 1;
+      const base = this.baseUrl;
+      const path = LRR_ROUTES.archiveThumbnailPath(id);
       const thumbnails = [];
-      for (let i = 1; i <= pagecount; i++)
-        thumbnails.push(
-          buildSelfHostedUrlFromSource(this, LRR_ROUTES.archiveThumbnailPath(id), {
-            page: i,
-          }),
-        );
+      for (let page = 1; page <= pagecount; page++) {
+        thumbnails.push(buildSelfHostedUrl(base, path, { page }));
+      }
       return { thumbnails, next: null };
     },
     starRating: async (id, rating) => {
       if (isLrrTankId(id)) throw "Cannot rate a LANraragi tankoubon";
-      // Only allow when API token (headers) is provided
-      const hdrs = this.headers || {};
-      if (!hdrs || Object.keys(hdrs).length === 0) {
-        throw "API token required to submit rating";
+      if (!isLrrArchiveId(id)) throw "Invalid LANraragi archive ID.";
+      if (!Number.isInteger(rating) || rating < 0 || rating > 10) {
+        throw "Invalid LANraragi rating.";
       }
+      const identity = this._identity();
+      if (!identity.key) throw "API token required to submit rating";
 
-      // Fetch current metadata to preserve other tags
-      const metaUrl = buildSelfHostedUrlFromSource(
-        this,
-        LRR_ROUTES.archiveMetadataPath(id),
-      );
-      const getRes = await this._get(metaUrl);
+      // This write replaces all tags. Bypass cached reads and keep the same server and key.
+      const metaUrl = buildSelfHostedUrl(identity.baseUrl, LRR_ROUTES.archiveMetadataPath(id));
+      const getRes = await Network.get(metaUrl, { ...identity.headers, "cache-time": "no" });
       if (getRes.status !== 200) throw `Invalid status code: ${getRes.status}`;
+      if (this._identity() !== identity) throw "LANraragi connection changed during rating.";
       let data;
       try {
         data = JSON.parse(getRes.body);
       } catch (_) {
         throw "Invalid LANraragi metadata.";
       }
-      if (!isLrrObject(data)) {
+      if (
+        !isLrrObject(data) ||
+        (data.arcid != null && data.arcid !== id) ||
+        !(typeof data.tags === "string" ||
+          (Array.isArray(data.tags) && data.tags.every((tag) => typeof tag === "string")))
+      ) {
         throw "Invalid LANraragi metadata.";
       }
 
@@ -1541,30 +1472,24 @@ class Lanraragi extends ComicSource {
         caseSensitive: false,
       });
 
-      // if rating > 0, add emoji rating tag
+      // Venera submits 0–10. Whole stars keep the existing emoji format.
       if (rating > 0) {
-        tagsArr.push(buildSelfHostedEmojiRatingTag(rating, {
-          prefix: LRR_TAG_PREFIXES.rating,
-          symbol: "⭐",
-        }));
+        tagsArr.push(rating % 2
+          ? LRR_TAG_PREFIXES.rating + String(rating / 2)
+          : buildSelfHostedEmojiRatingTag(rating, { prefix: LRR_TAG_PREFIXES.rating }));
       }
 
       const tagsStr = tagsArr.join(", ");
       const body = `tags=${encodeURIComponent(tagsStr)}`;
-      const putUrl = buildSelfHostedUrlFromSource(
-        this,
-        LRR_ROUTES.archiveMetadataPath(id),
-      );
       const putRes = await Network.put(
-        putUrl,
-        Object.assign({}, hdrs, {
+        metaUrl,
+        {
+          ...identity.headers,
           "Content-Type": "application/x-www-form-urlencoded",
-        }),
+        },
         body,
       );
-      if (putRes.status !== 200 && putRes.status !== 204)
-        throw `Invalid status code: ${putRes.status}`;
-      return "ok";
+      return lrrWriteResult(putRes);
     },
     loadEp: async (comicId, epId) => {
       const comic = String(comicId || "");
@@ -1595,7 +1520,7 @@ class Lanraragi extends ComicSource {
       const data = JSON.parse(res.body);
       const pages = data && Array.isArray(data.pages) ? data.pages : null;
       if (!pages || pages.length === 0) throw "LANraragi archive has no pages yet.";
-      if (pages.length > 10000) throw "Invalid LANraragi page list.";
+      if (pages.length > LRR_MAX_ARCHIVE_PAGES) throw "Invalid LANraragi page list.";
       const images = [];
       for (const page of pages) {
         if (typeof page !== "string") throw "Invalid LANraragi page URL.";
