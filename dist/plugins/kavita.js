@@ -1,1 +1,949 @@
-class Kavita extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","Kavita"),__publicField(this,"key","kavita"),__publicField(this,"version","1.0.0"),__publicField(this,"minAppVersion","1.4.0"),__publicField(this,"url",resolvePluginUpdateUrl("kavita.js")),__publicField(this,"settings",{base_url:{title:"服务器地址",type:"input",default:"https://demo.kavita.org",validator:"^(https?:\\/\\/).+$"}}),__publicField(this,"FilterComparison",{Equals:0,GreaterThan:1,GreaterThanEqual:2,LessThan:3,LessThanEqual:4,Contains:5,MustContains:6,Matches:7,NotContains:8,NotEqual:9,BeginsWith:10,EndsWith:11,IsBefore:12,IsAfter:13,IsInLast:14,IsNotInLast:15,IsEmpty:16}),__publicField(this,"FilterField",{Summary:0,SeriesName:1,PublicationStatus:2,Languages:3,AgeRating:4,UserRating:5,Tags:6,CollectionTags:7,Translators:8,Publisher:10,Editor:11,CoverArtist:12,Letterer:13,Colorist:14,Inker:15,Penciller:16,Writers:17,Genres:18,Libraries:19,ReadProgress:20,Formats:21,ReleaseYear:22,ReadTime:23,Path:24,FilePath:25,WantToRead:26,ReadingDate:27,AverageRating:28,Imprint:29,Team:30,Location:31,ReadLast:32,FileSize:33}),__publicField(this,"account",{login:async(e,t)=>{if(!e||!t)throw"账号或密码不能为空";const a=await Network.post(this.buildUrl(KAVITA_ROUTES.loginPath()),this.headers,{username:e,password:t});if(a.status===401)throw"账号或密码错误";if(a.status!==200)throw`登录失败: ${a.status}`;if(a.status===200){const i=parseSelfHostedJsonBody(a.body)||{};return this.saveData("token",i.token),this.saveData("apiKey",i.apiKey),await this.refreshReferenceData(!0),e}},logout:()=>{this.deleteData("token"),this.deleteData("apiKey"),this.deleteData("kavita_libraries"),this.deleteData("kavita_genres"),this.deleteData("kavita_authors"),this.deleteData("kavita_meta_ts")},registerWebsite:null}),__publicField(this,"explore",[{title:"Kavita",type:"singlePageWithMultiPart",load:async()=>{await this.refreshReferenceData(!1);const e={},t={id:0,name:"",statements:[],combination:0,sortOptions:{sortField:4,isAscending:!1},limitTo:0},a=await this.fetchSeriesList(KAVITA_ROUTES.seriesV2Path(),{PageNumber:0,PageSize:12},t);return a.comics.length&&(e.最新上架=a.comics),e}}]),__publicField(this,"category",{title:"Kavita",parts:[createStaticCategoryPart("常用","全部","全部","all"),createStoredCategoryPart({partName:"书库",storageKey:"kavita_libraries",getSource:()=>this,getLabel:e=>e==null?void 0:e.name,getCategory:e=>e==null?void 0:e.name,getParam:e=>e&&e.id!=null?`library:${e.id}`:null}),createStoredCategoryPart({partName:"作者",storageKey:"kavita_authors",getSource:()=>this,getLabel:e=>e==null?void 0:e.name,getCategory:e=>e==null?void 0:e.name,getParam:e=>e&&e.id!=null?`author:${e.id}`:null}),createStoredCategoryPart({partName:"题材",storageKey:"kavita_genres",getSource:()=>this,getLabel:e=>e==null?void 0:e.title,getCategory:e=>e==null?void 0:e.title,getParam:e=>e&&e.id!=null?`genre:${e.id}`:null})],enableRankingPage:!1}),__publicField(this,"categoryComics",{load:async(e,t,a,i)=>{await this.refreshReferenceData(!1);const n=30,s={statements:[],combination:0,sortOptions:{sortField:4,isAscending:!1},limitTo:0};if(a&&a.length){const[l,c]=a[0].split(",");s.sortOptions.sortField=parseInt(l),s.sortOptions.isAscending=c==="true"}const o=t.split(":");if(o[0]==="library"&&o[1]){const l=o[1];s.statements.push({comparison:this.FilterComparison.Equals,field:this.FilterField.Libraries,value:l})}if(o[0]==="genre"&&o[1]){const l=o[1];s.statements.push({comparison:this.FilterComparison.Equals,field:this.FilterField.Genres,value:l})}if(o[0]==="author"&&o[1]){const l=o[1];s.statements.push({comparison:this.FilterComparison.Equals,field:this.FilterField.Writers,value:l})}if(["all","library","genre","author"].includes(o[0])){const{comics:l,totalPages:c}=await this.fetchSeriesList(KAVITA_ROUTES.seriesV2Path(),{PageNumber:i,PageSize:n},s);return{comics:l,maxPage:c}}},optionList:[{options:["4,false-最近添加","1,true-名称[升序]","1,false-名称[降序]","2,false-创建时间[降序]","2,true-创建时间[升序]","3,false-修改时间[降序]","3,true-修改时间[升序]"],notShowWhen:null,showWhen:null}]}),__publicField(this,"search",{load:async(e,t,a)=>{const i={statements:[],combination:0,sortOptions:{sortField:4,isAscending:!1},limitTo:0};if(t&&t.length){const o=t[0];o==="FilePath"?i.statements.push({comparison:this.FilterComparison.Matches,field:this.FilterField.FilePath,value:e}):o==="SeriesName"?i.statements.push({comparison:this.FilterComparison.Matches,field:this.FilterField.SeriesName,value:e}):i.statements.push({comparison:this.FilterComparison.Matches,field:this.FilterField.SeriesName,value:e},{comparison:this.FilterComparison.Matches,field:this.FilterField.Summary,value:e},{comparison:this.FilterComparison.Matches,field:this.FilterField.FilePath,value:e})}const{comics:n,totalPages:s}=await this.fetchSeriesList(KAVITA_ROUTES.seriesV2Path(),{PageNumber:a,PageSize:30},i);return{comics:n,maxPage:s}},optionList:[{type:"select",options:["All-全部","SeriesName-名称","FilePath-文件名"],label:"搜索选项"}],enableTagsSuggestions:!1,onTagSuggestionSelected:(e,t)=>`${e}:${t}`}),__publicField(this,"comic",{loadInfo:async e=>{const[t,a,i]=await Promise.all([this.getJson(KAVITA_ROUTES.seriesDetailsPath(e)),this.getJson(KAVITA_ROUTES.seriesMetadataPath(),{seriesId:e}),this.getJson(KAVITA_ROUTES.seriesVolumesPath(),{seriesId:e})]),n=i.flatMap(u=>u.chapters||[]).reduce((u,{id:d,titleName:h,files:f})=>{let g=h;return g||(g=f[0].filePath.split("/").pop()),u[d]=g,u},{}),s=a.writers.map(u=>u.name),o=this.loadData("apiKey"),l={},c=this.isReadable(t.format);return console.log(t),s.length&&(l.作者=s),a.genres.length&&(l.类型=a.genres.map(u=>u.title)),a.tags.length&&(l.标签=a.tags.map(u=>u.title)),c||(l.提示=["该系列包含的项目暂不支持阅读"]),new ComicDetails({title:t.name,subtitle:s.join(", "),cover:this.buildUrl(KAVITA_ROUTES.seriesCoverPath(),{seriesId:e,apiKey:o}),description:a.summary||"暂无简介",tags:l,chapters:n,updateTime:t.lastChapterAdded,uploadTime:t.created,url:this.buildUrl(KAVITA_ROUTES.seriesDetailsPath(e))})},starRating:async(e,t)=>{},loadEp:async(e,t)=>{const a=await this.getJson(KAVITA_ROUTES.chapterPath(),{chapterId:t}),i=a.pages;if(!this.isReadable(a.format))throw"该项目暂不支持阅读";const n=this.loadData("apiKey"),s=a.format===4;return{images:Array.from({length:i},(o,l)=>this.buildUrl(KAVITA_ROUTES.readerImagePath(),{chapterId:t,page:l,apiKey:n,extractPdf:s}))}},onClickTag:(e,t)=>{var a,i;if(e==="类型"){const n=(a=this.loadData("kavita_genres").find(s=>s.title===t))==null?void 0:a.id;if(n)return{action:"category",keyword:t,param:`genre:${n}`}}if(e==="作者"){const n=(i=this.loadData("kavita_authors").find(s=>s.name===t))==null?void 0:i.id;if(n)return{action:"category",keyword:t,param:`author:${n}`}}UI.showMessage(`不支持的标签类型: ${e}:${t}`)},enableTagsTranslate:!1})}get baseUrl(){return resolveSelfHostedBaseUrl(this.loadSetting("base_url"),this.settings.base_url.default,{defaultScheme:"https"})}get headers(){return withBearer({Accept:"application/json"},this.loadData("token"))}async init(){await initKavitaFeature(this)}async refreshReferenceData(e){await refreshKavitaReferenceDataFeature(this,e)}async fetchSeriesList(e,t,a){const{content:i,page:n}=await this.postJson(e,t,a),s=Array.isArray(i)?i:[],o=this.loadData("apiKey");return{comics:s.map(l=>this.parseSeries(l,o)).filter(Boolean),totalPages:n.totalPages}}parseSeries(e,t){if(!e)return null;const a=e.id||e.seriesId,i=e.name;return new Comic({id:`${a}`,title:i,cover:this.buildUrl(KAVITA_ROUTES.seriesCoverPath(),{seriesId:a,apiKey:t})})}isReadable(e){return[0,1,4].includes(e)}async getJson(e,t){return await getSelfHostedJson(this,e,t)}async postJson(e,t,a){const i=await postSelfHostedJson(this,e,t,a);return{content:i.body,page:parseSelfHostedJsonBody(i.headers.pagination)}}ensureOk(e){ensureSelfHostedHttpOk(e)}buildUrl(e,t){return buildSelfHostedUrlFromSource(this,e,t)}buildQuery(e){return buildSelfHostedQueryFromSource(e)}}async function getSelfHostedJson(r,e,t,a){if(!r||typeof r!="object")throw new Error("getSelfHostedJson requires plugin source");const i=a&&typeof a=="object"&&!Array.isArray(a)?a:{},n=i.headers||r.headers,s=await Network.get(r.buildUrl(e,t),n);return ensureSelfHostedHttpOk(s,i),parseSelfHostedJsonBody(s.body)}async function postSelfHostedJson(r,e,t,a,i){if(!r||typeof r!="object")throw new Error("postSelfHostedJson requires plugin source");const n=i&&typeof i=="object"&&!Array.isArray(i)?i:{},s=n.headers||r.headers,o=await Network.post(r.buildUrl(e,t),s,a);return ensureSelfHostedHttpOk(o,n),{body:parseSelfHostedJsonBody(o.body),headers:o.headers||{}}}function ensureSelfHostedHttpOk(r,e){const t=e&&typeof e=="object"&&!Array.isArray(e)?e:{},a=t.unauthorizedMessage||"Login expired",i=t.requestFailedMessage||"请求失败";if(!r)throw i;if(r.status===401||r.status===403)throw a;if(r.status<200||r.status>=300)throw`${i}: ${r.status}`}function parseSelfHostedJsonBody(r){return r?JSON.parse(r):null}function withAuthorization(r,e,t){const a={...r||{}};return t&&(a.Authorization=`${e} ${t}`),a}function withBearer(r,e){return withAuthorization(r,"Bearer",e)}function normalizeSelfHostedBaseUrl(r){const e=String(r||"").trim();return e?e.replace(/\/+$/,""):""}function normalizeSelfHostedRoutePath(r,e){const t=String(r==null?e||"":r).trim();if(!t)return"";const a=t.replace(/\/+$/,"");return a.startsWith("/")?a:`/${a}`}function joinSelfHostedRoutePath(r,e){const t=normalizeSelfHostedRoutePath(r,"/"),a=Array.isArray(e)?e:[];let i=t;for(const n of a){const s=String(n==null?"":n).trim().replace(/^\/+|\/+$/g,"");s&&(i=`${i}/${s}`)}return i}function createKavitaRouteHelpers(r){const e=r&&typeof r=="object"&&!Array.isArray(r)?r:{},t=normalizeSelfHostedRoutePath(e.apiRoot,"/api"),a=normalizeSelfHostedRoutePath(e.libraryRoot,`${t}/Library`),i=normalizeSelfHostedRoutePath(e.metadataRoot,`${t}/Metadata`),n=normalizeSelfHostedRoutePath(e.metadataLegacyRoot,`${t}/metadata`),s=normalizeSelfHostedRoutePath(e.accountRoot,`${t}/Account`),o=normalizeSelfHostedRoutePath(e.seriesRoot,`${t}/Series`),l=normalizeSelfHostedRoutePath(e.imageRoot,`${t}/Image`),c=normalizeSelfHostedRoutePath(e.readerRoot,`${t}/Reader`),u=normalizeSelfHostedRoutePath(e.searchRoot,`${t}/Search`);return{apiRoot:t,libraryRoot:a,metadataRoot:i,metadataLegacyRoot:n,accountRoot:s,seriesRoot:o,imageRoot:l,readerRoot:c,searchRoot:u,librariesPath:()=>joinSelfHostedRoutePath(a,["libraries"]),genresPath:()=>joinSelfHostedRoutePath(i,["genres"]),peopleByRolePath:()=>joinSelfHostedRoutePath(n,["people-by-role"]),loginPath:()=>joinSelfHostedRoutePath(s,["login"]),seriesV2Path:()=>joinSelfHostedRoutePath(o,["v2"]),seriesDetailsPath:d=>joinSelfHostedRoutePath(o,[d]),seriesMetadataPath:()=>joinSelfHostedRoutePath(o,["metadata"]),seriesVolumesPath:()=>joinSelfHostedRoutePath(o,["volumes"]),seriesCoverPath:()=>joinSelfHostedRoutePath(l,["series-cover"]),chapterPath:()=>joinSelfHostedRoutePath(o,["chapter"]),readerImagePath:()=>joinSelfHostedRoutePath(c,["image"]),searchPath:()=>joinSelfHostedRoutePath(u,["search"])}}function resolveSelfHostedBaseUrl(r,e,t){const a=t&&typeof t=="object"&&!Array.isArray(t)?t:{},i=typeof e=="string"?e:"",n=typeof r=="string"&&r.trim()?r.trim():i;let s=normalizeSelfHostedBaseUrl(n);if(!s)return s;const o=typeof a.defaultScheme=="string"?a.defaultScheme.trim():"";return o&&!/^https?:\/\//i.test(s)&&(s=`${o.replace(/:$/,"")}://${s}`),normalizeSelfHostedBaseUrl(s)}function buildSelfHostedQuery(r){if(!r)return"";const e=[];for(const t of Object.keys(r)){const a=r[t];if(a!=null)if(Array.isArray(a))for(const i of a)i!=null&&e.push(`${encodeURIComponent(t)}=${encodeURIComponent(String(i))}`);else e.push(`${encodeURIComponent(t)}=${encodeURIComponent(String(a))}`)}return e.join("&")}function buildSelfHostedUrl(r,e,t){let a=e;/^https?:\/\//i.test(e)||(a=`${normalizeSelfHostedBaseUrl(r||"")}${String(e).startsWith("/")?"":"/"}${e}`);const i=buildSelfHostedQuery(t);return i?`${a}?${i}`:a}function buildSelfHostedUrlFromSource(r,e,t){if(!r||typeof r!="object")throw new Error("buildSelfHostedUrlFromSource requires plugin source");return buildSelfHostedUrl(r.baseUrl,e,t)}function buildSelfHostedQueryFromSource(r){return buildSelfHostedQuery(r)}function createSelfHostedReferenceCacheFeature(r){const e=r&&typeof r=="object"&&!Array.isArray(r)?r:{},t=Number(e.ttlMs||300*1e3),a=String(e.metaTimestampKey||""),i=e.resetData&&typeof e.resetData=="object"?e.resetData:{},n=typeof e.hasToken=="function"?e.hasToken:()=>!1,s=typeof e.loadPayload=="function"?e.loadPayload:null,o=typeof e.savePayload=="function"?e.savePayload:null,l=typeof e.shouldRethrow=="function"?e.shouldRethrow:null;if(!a||!s||!o)throw new Error("Invalid createSelfHostedReferenceCacheFeature options");const c=u=>{for(const[d,h]of Object.entries(i))Array.isArray(h)?u.saveData(d,h.slice()):h&&typeof h=="object"?u.saveData(d,{...h}):u.saveData(d,h)};return async function(u,d){if(!u||typeof u!="object")throw new Error("refreshSelfHostedReferenceData requires plugin source");if(!n(u)){c(u);return}const h=Date.now(),f=Number(u.loadData(a)||0);if(!(!d&&f>0&&h-f<t))try{const g=await s(u);await o(u,g,h),u.saveData(a,h)}catch(g){if(c(u),l&&l(g,u))throw g}}}function createSafeInitFeature(r){if(typeof r!="function")throw new Error("createSafeInitFeature requires refresher");return async function(e){try{await r(e,!1)}catch(t){}}}function createStaticCategoryPart(r,e,t,a){return{name:r,type:"dynamic",loader:function(){return[{label:e,target:{page:"category",attributes:{category:t,param:a==null?null:a}}}]}}}function createStoredCategoryPart(r){const e=r&&typeof r=="object"&&!Array.isArray(r)?r:{},t=String(e.partName||""),a=String(e.storageKey||""),i=typeof e.getLabel=="function"?e.getLabel:null,n=typeof e.getCategory=="function"?e.getCategory:null,s=typeof e.getParam=="function"?e.getParam:null,o=e.usePageJumpTarget===!0,l=typeof e.getSource=="function"?e.getSource:null;if(!t||!a||!i||!n||!s)throw new Error("Invalid createStoredCategoryPart options");return{name:t,type:"dynamic",loader:function(){const c=l?l():this,u=c&&typeof c.loadData=="function"?c.loadData(a):null;if(!Array.isArray(u)||!u.length)return[];const d=[];for(const h of u){const f=i(h),g=n(h),p=s(h);if(!f||!g)continue;const y={category:g,param:p==null?null:p};let m;o&&typeof PageJumpTarget=="function"?m=new PageJumpTarget({page:"category",attributes:y}):m={page:"category",attributes:y},d.push({label:f,target:m})}return d}}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(r,e,t){const a=String(r==null?"":r).trim()||e;return t?a.replace(/^\/+|\/+$/g,""):a}function resolvePluginUpdateUrl(r){const e=__veneraGetRuntimeGlobal(),t=e.__VENERA_RELEASE_AUTHORITY__&&typeof e.__VENERA_RELEASE_AUTHORITY__=="object"?e.__VENERA_RELEASE_AUTHORITY__:{},a=__veneraNormalizeAuthorityPart(t.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),i=__veneraNormalizeAuthorityPart(t.providerPath,"gh",!0),n=__veneraNormalizeAuthorityPart(t.repository,"mythic3011/venera-configs",!0),s=__veneraNormalizeAuthorityPart(t.releaseRef,"main",!1),o=__veneraNormalizeAuthorityPart(t.artifactPathPrefix,"dist/plugins",!0),l=String(r||"").replace(/^\/+/,"");if(!l)return`${a}/${i}/${n}@${s}`;const c=o?`${o}/${l}`:l,u=l.startsWith(`${o}/`)?l:c;return`${a}/${i}/${n}@${s}/${u}`}function __publicField(r,e,t){return e=typeof e!="symbol"?e+"":e,e in r?Object.defineProperty(r,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):r[e]=t}const refreshKavitaReferenceDataFeature=createSelfHostedReferenceCacheFeature({metaTimestampKey:"kavita_meta_ts",ttlMs:3e5,resetData:{kavita_libraries:[],kavita_genres:[],kavita_authors:[]},hasToken:r=>!!r.loadData("token"),loadPayload:async r=>{const[e,t,a]=await Promise.all([r.getJson(KAVITA_ROUTES.librariesPath()),r.getJson(KAVITA_ROUTES.genresPath()),r.getJson(KAVITA_ROUTES.peopleByRolePath(),{role:3})]);return{libraries:e,genres:t,authors:a}},savePayload:(r,e)=>{const t=Array.isArray(e==null?void 0:e.libraries)?e.libraries.filter(a=>a&&a.id):[];r.saveData("kavita_libraries",t.map(a=>({id:a.id,name:a.name}))),r.saveData("kavita_genres",Array.isArray(e==null?void 0:e.genres)?e.genres:[]),r.saveData("kavita_authors",Array.isArray(e==null?void 0:e.authors)?e.authors.map(a=>({id:a.id,name:a.name})):[])},shouldRethrow:r=>String(r)==="Login expired"}),initKavitaFeature=createSafeInitFeature((r,e)=>refreshKavitaReferenceDataFeature(r,e)),KAVITA_ROUTES=createKavitaRouteHelpers();
+class Kavita extends ComicSource {
+  constructor() {
+    super(...arguments);
+    __publicField(this, "name", "Kavita");
+    __publicField(this, "key", "kavita");
+    __publicField(this, "version", "1.0.0");
+    __publicField(this, "minAppVersion", "1.4.0");
+    __publicField(this, "url", resolvePluginUpdateUrl("kavita.js"));
+    __publicField(this, "settings", {
+      base_url: {
+        title: "服务器地址",
+        type: "input",
+        default: "https://demo.kavita.org",
+        validator: "^(https?:\\/\\/).+$"
+      }
+    });
+    __publicField(this, "FilterComparison", {
+      Equals: 0,
+      GreaterThan: 1,
+      GreaterThanEqual: 2,
+      LessThan: 3,
+      LessThanEqual: 4,
+      Contains: 5,
+      MustContains: 6,
+      Matches: 7,
+      NotContains: 8,
+      NotEqual: 9,
+      BeginsWith: 10,
+      EndsWith: 11,
+      IsBefore: 12,
+      IsAfter: 13,
+      IsInLast: 14,
+      IsNotInLast: 15,
+      IsEmpty: 16
+    });
+    __publicField(this, "FilterField", {
+      Summary: 0,
+      SeriesName: 1,
+      PublicationStatus: 2,
+      Languages: 3,
+      AgeRating: 4,
+      UserRating: 5,
+      Tags: 6,
+      CollectionTags: 7,
+      Translators: 8,
+      Publisher: 10,
+      Editor: 11,
+      CoverArtist: 12,
+      Letterer: 13,
+      Colorist: 14,
+      Inker: 15,
+      Penciller: 16,
+      Writers: 17,
+      Genres: 18,
+      Libraries: 19,
+      ReadProgress: 20,
+      Formats: 21,
+      ReleaseYear: 22,
+      ReadTime: 23,
+      Path: 24,
+      FilePath: 25,
+      WantToRead: 26,
+      ReadingDate: 27,
+      AverageRating: 28,
+      Imprint: 29,
+      Team: 30,
+      Location: 31,
+      ReadLast: 32,
+      FileSize: 33
+    });
+    // [Optional] account related
+    __publicField(this, "account", {
+      /**
+       * [Optional] login with account and password, return any value to indicate success
+       * @param account {string}
+       * @param pwd {string}
+       * @returns {Promise<any>}
+       */
+      login: async (account, pwd) => {
+        if (!account || !pwd) {
+          throw "账号或密码不能为空";
+        }
+        const res = await Network.post(
+          this.buildUrl(KAVITA_ROUTES.loginPath()),
+          this.headers,
+          {
+            username: account,
+            password: pwd
+          }
+        );
+        if (res.status === 401) {
+          throw "账号或密码错误";
+        }
+        if (res.status !== 200) {
+          throw `登录失败: ${res.status}`;
+        }
+        if (res.status === 200) {
+          const payload = parseSelfHostedJsonBody(res.body) || {};
+          this.saveData("token", payload.token);
+          this.saveData("apiKey", payload.apiKey);
+          await this.refreshReferenceData(true);
+          return account;
+        }
+      },
+      /**
+       * logout function, clear account related data
+       */
+      logout: () => {
+        this.deleteData("token");
+        this.deleteData("apiKey");
+        this.deleteData("kavita_libraries");
+        this.deleteData("kavita_genres");
+        this.deleteData("kavita_authors");
+        this.deleteData("kavita_meta_ts");
+      },
+      // {string?} - register url
+      registerWebsite: null
+    });
+    // explore page list
+    __publicField(this, "explore", [
+      {
+        title: "Kavita",
+        type: "singlePageWithMultiPart",
+        load: async () => {
+          await this.refreshReferenceData(false);
+          const feeds = {};
+          const data = {
+            id: 0,
+            name: "",
+            statements: [],
+            combination: 0,
+            sortOptions: {
+              sortField: 4,
+              isAscending: false
+            },
+            limitTo: 0
+          };
+          const latest = await this.fetchSeriesList(
+            KAVITA_ROUTES.seriesV2Path(),
+            { PageNumber: 0, PageSize: 12 },
+            data
+          );
+          if (latest.comics.length) feeds["最新上架"] = latest.comics;
+          return feeds;
+        }
+      }
+    ]);
+    // categories
+    __publicField(this, "category", {
+      /// title of the category page, used to identify the page, it should be unique
+      title: "Kavita",
+      parts: [
+        createStaticCategoryPart("常用", "全部", "全部", "all"),
+        createStoredCategoryPart({
+          partName: "书库",
+          storageKey: "kavita_libraries",
+          getSource: () => this,
+          getLabel: (library) => library == null ? void 0 : library.name,
+          getCategory: (library) => library == null ? void 0 : library.name,
+          getParam: (library) => library && library.id != null ? `library:${library.id}` : null
+        }),
+        createStoredCategoryPart({
+          partName: "作者",
+          storageKey: "kavita_authors",
+          getSource: () => this,
+          getLabel: (author) => author == null ? void 0 : author.name,
+          getCategory: (author) => author == null ? void 0 : author.name,
+          getParam: (author) => author && author.id != null ? `author:${author.id}` : null
+        }),
+        createStoredCategoryPart({
+          partName: "题材",
+          storageKey: "kavita_genres",
+          getSource: () => this,
+          getLabel: (genre) => genre == null ? void 0 : genre.title,
+          getCategory: (genre) => genre == null ? void 0 : genre.title,
+          getParam: (genre) => genre && genre.id != null ? `genre:${genre.id}` : null
+        })
+      ],
+      // enable ranking page
+      enableRankingPage: false
+    });
+    /// category comic loading related
+    __publicField(this, "categoryComics", {
+      /**
+       * load comics of a category
+       * @param category {string} - category name
+       * @param param {string?} - category param
+       * @param options {string[]} - options from optionList
+       * @param page {number} - page number
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (category, param, options, page) => {
+        await this.refreshReferenceData(false);
+        const pageSize = 30;
+        const data = {
+          statements: [],
+          combination: 0,
+          sortOptions: {
+            sortField: 4,
+            isAscending: false
+          },
+          limitTo: 0
+        };
+        if (options && options.length) {
+          const [sortField, isAscending] = options[0].split(",");
+          data.sortOptions.sortField = parseInt(sortField);
+          data.sortOptions.isAscending = isAscending === "true";
+        }
+        const params = param.split(":");
+        if (params[0] === "library" && params[1]) {
+          const libraryId = params[1];
+          data.statements.push({
+            comparison: this.FilterComparison.Equals,
+            field: this.FilterField.Libraries,
+            value: libraryId
+          });
+        }
+        if (params[0] === "genre" && params[1]) {
+          const genreId = params[1];
+          data.statements.push({
+            comparison: this.FilterComparison.Equals,
+            field: this.FilterField.Genres,
+            value: genreId
+          });
+        }
+        if (params[0] === "author" && params[1]) {
+          const authorId = params[1];
+          data.statements.push({
+            comparison: this.FilterComparison.Equals,
+            field: this.FilterField.Writers,
+            value: authorId
+          });
+        }
+        const allowedCategories = ["all", "library", "genre", "author"];
+        if (allowedCategories.includes(params[0])) {
+          const { comics, totalPages } = await this.fetchSeriesList(
+            KAVITA_ROUTES.seriesV2Path(),
+            { PageNumber: page, PageSize: pageSize },
+            data
+          );
+          return {
+            comics,
+            maxPage: totalPages
+          };
+        }
+      },
+      optionList: [
+        {
+          options: [
+            "4,false-最近添加",
+            "1,true-名称[升序]",
+            "1,false-名称[降序]",
+            "2,false-创建时间[降序]",
+            "2,true-创建时间[升序]",
+            "3,false-修改时间[降序]",
+            "3,true-修改时间[升序]"
+          ],
+          notShowWhen: null,
+          showWhen: null
+        }
+      ]
+    });
+    /// search related
+    __publicField(this, "search", {
+      /**
+       * load search result
+       * @param keyword {string}
+       * @param options {(string | null)[]} - options from optionList
+       * @param page {number}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (keyword, options, page) => {
+        const pageSize = 30;
+        const data = {
+          statements: [],
+          combination: 0,
+          sortOptions: {
+            sortField: 4,
+            isAscending: false
+          },
+          limitTo: 0
+        };
+        if (options && options.length) {
+          const type = options[0];
+          if (type === "FilePath") {
+            data.statements.push({
+              comparison: this.FilterComparison.Matches,
+              field: this.FilterField.FilePath,
+              value: keyword
+            });
+          } else if (type === "SeriesName") {
+            data.statements.push({
+              comparison: this.FilterComparison.Matches,
+              field: this.FilterField.SeriesName,
+              value: keyword
+            });
+          } else {
+            data.statements.push(
+              {
+                comparison: this.FilterComparison.Matches,
+                field: this.FilterField.SeriesName,
+                value: keyword
+              },
+              {
+                comparison: this.FilterComparison.Matches,
+                field: this.FilterField.Summary,
+                value: keyword
+              },
+              {
+                comparison: this.FilterComparison.Matches,
+                field: this.FilterField.FilePath,
+                value: keyword
+              }
+            );
+          }
+        }
+        const { comics, totalPages } = await this.fetchSeriesList(
+          KAVITA_ROUTES.seriesV2Path(),
+          { PageNumber: page, PageSize: pageSize },
+          data
+        );
+        return {
+          comics,
+          maxPage: totalPages
+        };
+      },
+      // provide options for search
+      optionList: [
+        {
+          type: "select",
+          options: ["All-全部", "SeriesName-名称", "FilePath-文件名"],
+          label: "搜索选项"
+        }
+      ],
+      enableTagsSuggestions: false,
+      // [Optional] handle tag suggestion click
+      onTagSuggestionSelected: (namespace, tag) => {
+        return `${namespace}:${tag}`;
+      }
+    });
+    /// single comic related
+    __publicField(this, "comic", {
+      /**
+       * load comic info
+       * @param id {string}
+       * @returns {Promise<ComicDetails>}
+       */
+      loadInfo: async (id) => {
+        const [data, metadata, volume] = await Promise.all([
+          this.getJson(KAVITA_ROUTES.seriesDetailsPath(id)),
+          this.getJson(KAVITA_ROUTES.seriesMetadataPath(), {
+            seriesId: id
+          }),
+          this.getJson(KAVITA_ROUTES.seriesVolumesPath(), {
+            seriesId: id
+          })
+        ]);
+        const chapters = volume.flatMap((item) => item.chapters || []).reduce((map, { id: id2, titleName, files }) => {
+          let title = titleName;
+          if (!title) {
+            title = files[0].filePath.split("/").pop();
+          }
+          map[id2] = title;
+          return map;
+        }, {});
+        const authors = metadata.writers.map((item) => item.name);
+        const apiKey = this.loadData("apiKey");
+        const tagSections = {};
+        const isReadable = this.isReadable(data.format);
+        console.log(data);
+        if (authors.length) tagSections["作者"] = authors;
+        if (metadata.genres.length)
+          tagSections["类型"] = metadata.genres.map((item) => item.title);
+        if (metadata.tags.length)
+          tagSections["标签"] = metadata.tags.map((item) => item.title);
+        if (!isReadable) tagSections["提示"] = ["该系列包含的项目暂不支持阅读"];
+        const info = new ComicDetails({
+          title: data.name,
+          subtitle: authors.join(", "),
+          cover: this.buildUrl(KAVITA_ROUTES.seriesCoverPath(), {
+            seriesId: id,
+            apiKey
+          }),
+          description: metadata.summary || "暂无简介",
+          tags: tagSections,
+          chapters,
+          updateTime: data.lastChapterAdded,
+          uploadTime: data.created,
+          url: this.buildUrl(KAVITA_ROUTES.seriesDetailsPath(id))
+        });
+        return info;
+      },
+      /**
+       * rate a comic
+       * @param id
+       * @param rating {number} - [0-10] app use 5 stars, 1 rating = 0.5 stars,
+       * @returns {Promise<any>} - return any value to indicate success
+       */
+      starRating: async (id, rating) => {
+      },
+      /**
+       * load images of a chapter
+       * @param comicId {string}
+       * @param epId {string?}
+       * @returns {Promise<{images: string[]}>}
+       */
+      loadEp: async (comicId, epId) => {
+        const data = await this.getJson(KAVITA_ROUTES.chapterPath(), {
+          chapterId: epId
+        });
+        const page = data.pages;
+        const isReadable = this.isReadable(data.format);
+        if (!isReadable) {
+          throw "该项目暂不支持阅读";
+        }
+        const apiKey = this.loadData("apiKey");
+        const extractPdf = data.format === 4;
+        return {
+          images: Array.from(
+            { length: page },
+            (_, i) => this.buildUrl(KAVITA_ROUTES.readerImagePath(), {
+              chapterId: epId,
+              page: i,
+              apiKey,
+              extractPdf
+            })
+          )
+        };
+      },
+      /**
+       * [Optional] Handle tag click event
+       * @param namespace {string}
+       * @param tag {string}
+       * @returns {{action: string, keyword: string, param: string?}}
+       */
+      onClickTag: (namespace, tag) => {
+        var _a, _b;
+        if (namespace === "类型") {
+          const genres = this.loadData("kavita_genres");
+          const genreId = (_a = genres.find((item) => item.title === tag)) == null ? void 0 : _a.id;
+          if (genreId) {
+            return {
+              action: "category",
+              keyword: tag,
+              param: `genre:${genreId}`
+            };
+          }
+        }
+        if (namespace === "作者") {
+          const authors = this.loadData("kavita_authors");
+          const authorId = (_b = authors.find((item) => item.name === tag)) == null ? void 0 : _b.id;
+          if (authorId) {
+            return {
+              action: "category",
+              keyword: tag,
+              param: `author:${authorId}`
+            };
+          }
+        }
+        UI.showMessage(`不支持的标签类型: ${namespace}:${tag}`);
+      },
+      // enable tags translate
+      enableTagsTranslate: false
+    });
+  }
+  get baseUrl() {
+    return resolveSelfHostedBaseUrl(
+      this.loadSetting("base_url"),
+      this.settings.base_url.default,
+      { defaultScheme: "https" }
+    );
+  }
+  get headers() {
+    return withBearer({ Accept: "application/json" }, this.loadData("token"));
+  }
+  async init() {
+    await initKavitaFeature(this);
+  }
+  async refreshReferenceData(force) {
+    await refreshKavitaReferenceDataFeature(this, force);
+  }
+  async fetchSeriesList(path, query, data) {
+    const { content, page } = await this.postJson(path, query, data);
+    const series = Array.isArray(content) ? content : [];
+    const apiKey = this.loadData("apiKey");
+    const comics = series.map((item) => this.parseSeries(item, apiKey)).filter(Boolean);
+    return {
+      comics,
+      totalPages: page.totalPages
+    };
+  }
+  parseSeries(series, apiKey) {
+    if (!series) return null;
+    const id = series.id || series.seriesId;
+    const title = series.name;
+    return new Comic({
+      id: `${id}`,
+      title,
+      cover: this.buildUrl(KAVITA_ROUTES.seriesCoverPath(), {
+        seriesId: id,
+        apiKey
+      })
+    });
+  }
+  isReadable(format) {
+    const readableFormats = [0, 1, 4];
+    return readableFormats.includes(format);
+  }
+  async getJson(path, query) {
+    return await getSelfHostedJson(this, path, query);
+  }
+  async postJson(path, query, data) {
+    const response = await postSelfHostedJson(this, path, query, data);
+    return {
+      content: response.body,
+      page: parseSelfHostedJsonBody(response.headers.pagination)
+    };
+  }
+  ensureOk(res) {
+    ensureSelfHostedHttpOk(res);
+  }
+  buildUrl(path, query) {
+    return buildSelfHostedUrlFromSource(this, path, query);
+  }
+  buildQuery(query) {
+    return buildSelfHostedQueryFromSource(query);
+  }
+}
+async function getSelfHostedJson(source, path, query, options) {
+  if (!source || typeof source !== "object") {
+    throw new Error("getSelfHostedJson requires plugin source");
+  }
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const headers = opts.headers || source.headers;
+  const res = await Network.get(source.buildUrl(path, query), headers);
+  ensureSelfHostedHttpOk(res, opts);
+  return parseSelfHostedJsonBody(res.body);
+}
+async function postSelfHostedJson(source, path, query, payload, options) {
+  if (!source || typeof source !== "object") {
+    throw new Error("postSelfHostedJson requires plugin source");
+  }
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const headers = opts.headers || source.headers;
+  const res = await Network.post(
+    source.buildUrl(path, query),
+    headers,
+    payload
+  );
+  ensureSelfHostedHttpOk(res, opts);
+  return {
+    body: parseSelfHostedJsonBody(res.body),
+    headers: res.headers || {}
+  };
+}
+function ensureSelfHostedHttpOk(res, options) {
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const unauthorizedMessage = opts.unauthorizedMessage || "Login expired";
+  const requestFailedMessage = opts.requestFailedMessage || "请求失败";
+  if (!res) {
+    throw requestFailedMessage;
+  }
+  if (res.status === 401 || res.status === 403) {
+    throw unauthorizedMessage;
+  }
+  if (res.status < 200 || res.status >= 300) {
+    throw `${requestFailedMessage}: ${res.status}`;
+  }
+}
+function parseSelfHostedJsonBody(body) {
+  if (!body) {
+    return null;
+  }
+  return JSON.parse(body);
+}
+function withAuthorization(headers, scheme, token) {
+  const next = { ...headers || {} };
+  if (!token) {
+    return next;
+  }
+  next.Authorization = `${scheme} ${token}`;
+  return next;
+}
+function withBearer(headers, token) {
+  return withAuthorization(headers, "Bearer", token);
+}
+function normalizeSelfHostedBaseUrl(url) {
+  const raw = String(url || "").trim();
+  if (!raw) {
+    return "";
+  }
+  return raw.replace(/\/+$/, "");
+}
+function normalizeSelfHostedRoutePath(path, fallback) {
+  const source = String(path == null ? fallback || "" : path).trim();
+  if (!source) {
+    return "";
+  }
+  const withoutTrailingSlash = source.replace(/\/+$/, "");
+  return withoutTrailingSlash.startsWith("/") ? withoutTrailingSlash : `/${withoutTrailingSlash}`;
+}
+function joinSelfHostedRoutePath(rootPath, segments) {
+  const root = normalizeSelfHostedRoutePath(rootPath, "/");
+  const parts = Array.isArray(segments) ? segments : [];
+  let next = root;
+  for (const segment of parts) {
+    const cleaned = String(segment == null ? "" : segment).trim().replace(/^\/+|\/+$/g, "");
+    if (!cleaned) {
+      continue;
+    }
+    next = `${next}/${cleaned}`;
+  }
+  return next;
+}
+function createKavitaRouteHelpers(options) {
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const apiRoot = normalizeSelfHostedRoutePath(opts.apiRoot, "/api");
+  const libraryRoot = normalizeSelfHostedRoutePath(
+    opts.libraryRoot,
+    `${apiRoot}/Library`
+  );
+  const metadataRoot = normalizeSelfHostedRoutePath(
+    opts.metadataRoot,
+    `${apiRoot}/Metadata`
+  );
+  const metadataLegacyRoot = normalizeSelfHostedRoutePath(
+    opts.metadataLegacyRoot,
+    `${apiRoot}/metadata`
+  );
+  const accountRoot = normalizeSelfHostedRoutePath(
+    opts.accountRoot,
+    `${apiRoot}/Account`
+  );
+  const seriesRoot = normalizeSelfHostedRoutePath(
+    opts.seriesRoot,
+    `${apiRoot}/Series`
+  );
+  const imageRoot = normalizeSelfHostedRoutePath(
+    opts.imageRoot,
+    `${apiRoot}/Image`
+  );
+  const readerRoot = normalizeSelfHostedRoutePath(
+    opts.readerRoot,
+    `${apiRoot}/Reader`
+  );
+  const searchRoot = normalizeSelfHostedRoutePath(
+    opts.searchRoot,
+    `${apiRoot}/Search`
+  );
+  return {
+    apiRoot,
+    libraryRoot,
+    metadataRoot,
+    metadataLegacyRoot,
+    accountRoot,
+    seriesRoot,
+    imageRoot,
+    readerRoot,
+    searchRoot,
+    librariesPath: () => joinSelfHostedRoutePath(libraryRoot, ["libraries"]),
+    genresPath: () => joinSelfHostedRoutePath(metadataRoot, ["genres"]),
+    peopleByRolePath: () => joinSelfHostedRoutePath(metadataLegacyRoot, ["people-by-role"]),
+    loginPath: () => joinSelfHostedRoutePath(accountRoot, ["login"]),
+    seriesV2Path: () => joinSelfHostedRoutePath(seriesRoot, ["v2"]),
+    seriesDetailsPath: (seriesId) => joinSelfHostedRoutePath(seriesRoot, [seriesId]),
+    seriesMetadataPath: () => joinSelfHostedRoutePath(seriesRoot, ["metadata"]),
+    seriesVolumesPath: () => joinSelfHostedRoutePath(seriesRoot, ["volumes"]),
+    seriesCoverPath: () => joinSelfHostedRoutePath(imageRoot, ["series-cover"]),
+    chapterPath: () => joinSelfHostedRoutePath(seriesRoot, ["chapter"]),
+    readerImagePath: () => joinSelfHostedRoutePath(readerRoot, ["image"]),
+    searchPath: () => joinSelfHostedRoutePath(searchRoot, ["search"])
+  };
+}
+function resolveSelfHostedBaseUrl(rawValue, fallbackValue, options) {
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const fallback = typeof fallbackValue === "string" ? fallbackValue : "";
+  const raw = typeof rawValue === "string" && rawValue.trim() ? rawValue.trim() : fallback;
+  let normalized = normalizeSelfHostedBaseUrl(raw);
+  if (!normalized) {
+    return normalized;
+  }
+  const defaultScheme = typeof opts.defaultScheme === "string" ? opts.defaultScheme.trim() : "";
+  if (defaultScheme && !/^https?:\/\//i.test(normalized)) {
+    normalized = `${defaultScheme.replace(/:$/, "")}://${normalized}`;
+  }
+  return normalizeSelfHostedBaseUrl(normalized);
+}
+function buildSelfHostedQuery(query) {
+  if (!query) {
+    return "";
+  }
+  const parts = [];
+  for (const key of Object.keys(query)) {
+    const value = query[key];
+    if (value === void 0 || value === null) {
+      continue;
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (item === void 0 || item === null) {
+          continue;
+        }
+        parts.push(
+          `${encodeURIComponent(key)}=${encodeURIComponent(String(item))}`
+        );
+      }
+    } else {
+      parts.push(
+        `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`
+      );
+    }
+  }
+  return parts.join("&");
+}
+function buildSelfHostedUrl(baseUrl, path, query) {
+  let url = path;
+  if (!/^https?:\/\//i.test(path)) {
+    const safeBase = normalizeSelfHostedBaseUrl(baseUrl || "");
+    url = `${safeBase}${String(path).startsWith("/") ? "" : "/"}${path}`;
+  }
+  const qs = buildSelfHostedQuery(query);
+  return qs ? `${url}?${qs}` : url;
+}
+function buildSelfHostedUrlFromSource(source, path, query) {
+  if (!source || typeof source !== "object") {
+    throw new Error("buildSelfHostedUrlFromSource requires plugin source");
+  }
+  return buildSelfHostedUrl(source.baseUrl, path, query);
+}
+function buildSelfHostedQueryFromSource(query) {
+  return buildSelfHostedQuery(query);
+}
+function createSelfHostedReferenceCacheFeature(options) {
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const ttlMs = Number(opts.ttlMs || 5 * 60 * 1e3);
+  const metaTimestampKey = String(opts.metaTimestampKey || "");
+  const resetData = opts.resetData && typeof opts.resetData === "object" ? opts.resetData : {};
+  const hasToken = typeof opts.hasToken === "function" ? opts.hasToken : () => false;
+  const loadPayload = typeof opts.loadPayload === "function" ? opts.loadPayload : null;
+  const savePayload = typeof opts.savePayload === "function" ? opts.savePayload : null;
+  const shouldRethrow = typeof opts.shouldRethrow === "function" ? opts.shouldRethrow : null;
+  if (!metaTimestampKey || !loadPayload || !savePayload) {
+    throw new Error("Invalid createSelfHostedReferenceCacheFeature options");
+  }
+  const reset = (source) => {
+    for (const [key, value] of Object.entries(resetData)) {
+      if (Array.isArray(value)) {
+        source.saveData(key, value.slice());
+      } else if (value && typeof value === "object") {
+        source.saveData(key, { ...value });
+      } else {
+        source.saveData(key, value);
+      }
+    }
+  };
+  return async function refreshSelfHostedReferenceData(source, force) {
+    if (!source || typeof source !== "object") {
+      throw new Error("refreshSelfHostedReferenceData requires plugin source");
+    }
+    if (!hasToken(source)) {
+      reset(source);
+      return;
+    }
+    const now = Date.now();
+    const last = Number(source.loadData(metaTimestampKey) || 0);
+    if (!force && last > 0 && now - last < ttlMs) {
+      return;
+    }
+    try {
+      const payload = await loadPayload(source);
+      await savePayload(source, payload, now);
+      source.saveData(metaTimestampKey, now);
+    } catch (error) {
+      reset(source);
+      if (shouldRethrow && shouldRethrow(error, source)) {
+        throw error;
+      }
+    }
+  };
+}
+function createSafeInitFeature(refresher) {
+  if (typeof refresher !== "function") {
+    throw new Error("createSafeInitFeature requires refresher");
+  }
+  return async function initSelfHostedFeature(source) {
+    try {
+      await refresher(source, false);
+    } catch (_) {
+    }
+  };
+}
+function createStaticCategoryPart(partName, label, category, param) {
+  return {
+    name: partName,
+    type: "dynamic",
+    loader: function() {
+      return [
+        {
+          label,
+          target: {
+            page: "category",
+            attributes: {
+              category,
+              param: param == null ? null : param
+            }
+          }
+        }
+      ];
+    }
+  };
+}
+function createStoredCategoryPart(options) {
+  const opts = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+  const partName = String(opts.partName || "");
+  const storageKey = String(opts.storageKey || "");
+  const getLabel = typeof opts.getLabel === "function" ? opts.getLabel : null;
+  const getCategory = typeof opts.getCategory === "function" ? opts.getCategory : null;
+  const getParam = typeof opts.getParam === "function" ? opts.getParam : null;
+  const usePageJumpTarget = opts.usePageJumpTarget === true;
+  const getSource = typeof opts.getSource === "function" ? opts.getSource : null;
+  if (!partName || !storageKey || !getLabel || !getCategory || !getParam) {
+    throw new Error("Invalid createStoredCategoryPart options");
+  }
+  return {
+    name: partName,
+    type: "dynamic",
+    loader: function() {
+      const source = getSource ? getSource() : this;
+      const items = source && typeof source.loadData === "function" ? source.loadData(storageKey) : null;
+      if (!Array.isArray(items) || !items.length) {
+        return [];
+      }
+      const result = [];
+      for (const item of items) {
+        const label = getLabel(item);
+        const category = getCategory(item);
+        const param = getParam(item);
+        if (!label || !category) {
+          continue;
+        }
+        const attributes = { category, param: param == null ? null : param };
+        let target;
+        if (usePageJumpTarget && typeof PageJumpTarget === "function") {
+          target = new PageJumpTarget({ page: "category", attributes });
+        } else {
+          target = { page: "category", attributes };
+        }
+        result.push({ label, target });
+      }
+      return result;
+    }
+  };
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}
+const refreshKavitaReferenceDataFeature = createSelfHostedReferenceCacheFeature({
+  metaTimestampKey: "kavita_meta_ts",
+  ttlMs: 5 * 60 * 1e3,
+  resetData: {
+    kavita_libraries: [],
+    kavita_genres: [],
+    kavita_authors: []
+  },
+  hasToken: (source) => Boolean(source.loadData("token")),
+  loadPayload: async (source) => {
+    const [libraries, genres, authors] = await Promise.all([
+      source.getJson(KAVITA_ROUTES.librariesPath()),
+      source.getJson(KAVITA_ROUTES.genresPath()),
+      source.getJson(KAVITA_ROUTES.peopleByRolePath(), { role: 3 })
+    ]);
+    return { libraries, genres, authors };
+  },
+  savePayload: (source, payload) => {
+    const libraries = Array.isArray(payload == null ? void 0 : payload.libraries) ? payload.libraries.filter((library) => library && library.id) : [];
+    source.saveData(
+      "kavita_libraries",
+      libraries.map((item) => ({ id: item.id, name: item.name }))
+    );
+    source.saveData(
+      "kavita_genres",
+      Array.isArray(payload == null ? void 0 : payload.genres) ? payload.genres : []
+    );
+    source.saveData(
+      "kavita_authors",
+      Array.isArray(payload == null ? void 0 : payload.authors) ? payload.authors.map((item) => ({ id: item.id, name: item.name })) : []
+    );
+  },
+  shouldRethrow: (error) => String(error) === "Login expired"
+});
+const initKavitaFeature = createSafeInitFeature(
+  (source, force) => refreshKavitaReferenceDataFeature(source, force)
+);
+const KAVITA_ROUTES = createKavitaRouteHelpers();

@@ -1,7 +1,213 @@
-class ComicWalker extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","カドコミ"),__publicField(this,"key","comic_walker"),__publicField(this,"version","1.0.0"),__publicField(this,"minAppVersion","1.6.0"),__publicField(this,"url",resolvePluginUpdateUrl("comic_walker.js")),__publicField(this,"api_key","ytBrdQ2ZYdRQguqEusVLxQVUgakNnVht"),__publicField(this,"latestVersion","1.4.13"),__publicField(this,"api_base","https://mobileapp.comic-walker.com"),__publicField(this,"explore",[{title:"カドコミ",type:"singlePageWithMultiPart",load:async()=>{const t=await this.request(`${this.api_base}/v2/screens/home`,this.headers),s={};s.今日の更新=t.resources.new_arrival_comics.map(e=>mapComicWalkerCard(e,"id","thumbnail_1x1")),s.注目作品=t.resources.attention_comics.map(e=>mapComicWalkerCard(e,"comic_id","image_url"));for(const e of t.resources.pickup_comics)s[e.name]=e.comics.map(a=>mapComicWalkerCard(a,"id","thumbnail_1x1"));return s.新連載=t.resources.new_serialization_comics.map(e=>mapComicWalkerCard(e,"id","thumbnail_1x1")),s}}]),__publicField(this,"search",{load:async(t,s,e)=>{const a=await this.request(`${this.api_base}/v1/search/comics?keyword=${t}&limit=20&offset=${(e-1)*20}`,this.headers),r=a.resources.map(h=>{var c,u;return new Comic({id:h.id,title:h.title,cover:h.thumbnail_1x1||"",tags:[...((c=h.authors)==null?void 0:c.map(o=>o.name))||[],...((u=h.comic_labels)==null?void 0:u.map(o=>o.name))||[]]})}),n={hasNextPage:a.resources.length===20,endCursor:null};return{comics:r,maxPage:n.hasNextPage?(e||1)+1:e||1,endCursor:n.endCursor}}}),__publicField(this,"comic",{loadInfo:async t=>{var s,e;const a=await this.request(`${this.api_base}/v2/screens/comics/${t}`,this.headers),r=a.resources.detail,n=a.resources.episode_total_count||0,h=[];for(let i=0;i<n;i+=100)h.push(i);const c=await mapWithConcurrency(h,6,i=>this.request(`${this.api_base}/v1/comics/${t}/episodes?offset=${i}&limit=100&sort=asc`,this.headers)),u={resources:[]};for(const i of c)u.resources.push(...i.resources||[]);const o=new Map;r.authors&&r.authors.forEach(i=>{o.has(i.role)||o.set(i.role,[]),o.get(i.role).push(i.name)}),r.comic_labels&&r.comic_labels.forEach(i=>{o.has("Labels")||o.set("Labels",[]),o.get("Labels").push(i.name)}),r.tags&&r.tags.forEach(i=>{o.has(i.type)||o.set(i.type,[]),o.get(i.type).push(i.name)});const p=new Map;for(const i of u.resources){let d=!1;const m=(i.plans||[]).filter(f=>f.type!=="paid");Array.isArray(m)&&m.length>0&&(d=!0);const _=d?i.title:`❌ ${i.title}`;p.set(i.id,_)}return new ComicDetails({title:r.title,subtitle:((s=r.authors)==null?void 0:s.map(i=>i.name).join("・"))||"",cover:r.thumbnail_1x1||"",description:((e=r.story)==null?void 0:e.replace(/<br\s*\/?>/gi,`
-`))||"",tags:o,chapters:p,updateTime:r.next_update_at,url:r.share_url,maxPage:n})},loadEp:async(t,s)=>{const e=((await this.request(`${this.api_base}/v1/episodes/${s}`,this.headers)).plans||[]).filter(a=>a.type!=="paid");if(!Array.isArray(e)||e.length===0)throw new Error("No available rental plans after filtering");if(console.log(e),!e.find(a=>a.type==="free")){const a=e[randomInt(0,e.length-1)];await this.request(`${this.api_base}/v1/users/me/rental_episodes`,this.headers,"POST",{episode_id:s,reading_method:a.type})}return{images:((await this.request(`${this.api_base}/v1/screens/comics/${t}/episodes/${s}/viewer`,this.headers)).resources.manuscripts||[]).map(a=>`${a.drm_image_url}&drm_hash=${a.drm_hash}`)}},onImageLoad:t=>{let s=null,e=t;const a=t.match(/[?&]drm_hash=([^&]+)/);if(a&&(s=decodeURIComponent(a[1]),e=t.replace(/([?&])drm_hash=[^&]+(&)?/,(o,p,i)=>i?p:"").replace(/[?&]$/,"")),e=e.replace(/([?&])weight=[^&]+(&)?/,(o,p,i)=>i?p:"").replace(/[?&]$/,""),e=e.replace(/([?&])height=[^&]+(&)?/,(o,p,i)=>i?p:"").replace(/[?&]$/,""),s.length<2)throw new Error("drm_hash must be at least 2 characters long");var r=s.slice(0,2);if(r!=="01")throw new Error("Unsupported version: "+r);var n=s.slice(2);if(n.length<16)throw new Error("Key part must be 16 characters long (8 hex numbers)");for(var h=[],c=0;c<8;c++)h.push(parseInt(n.slice(c*2,c*2+2),16));const u=`
+class ComicWalker extends ComicSource {
+  constructor() {
+    super(...arguments);
+    __publicField(this, "name", "カドコミ");
+    __publicField(this, "key", "comic_walker");
+    __publicField(this, "version", "1.0.0");
+    __publicField(this, "minAppVersion", "1.6.0");
+    __publicField(this, "url", resolvePluginUpdateUrl("comic_walker.js"));
+    __publicField(this, "api_key", "ytBrdQ2ZYdRQguqEusVLxQVUgakNnVht");
+    __publicField(this, "latestVersion", "1.4.13");
+    __publicField(this, "api_base", "https://mobileapp.comic-walker.com");
+    __publicField(this, "explore", [
+      {
+        title: "カドコミ",
+        type: "singlePageWithMultiPart",
+        load: async () => {
+          const res = await this.request(
+            `${this.api_base}/v2/screens/home`,
+            this.headers
+          );
+          const result = {};
+          result["今日の更新"] = res.resources.new_arrival_comics.map(
+            (item) => mapComicWalkerCard(item, "id", "thumbnail_1x1")
+          );
+          result["注目作品"] = res.resources.attention_comics.map(
+            (item) => mapComicWalkerCard(item, "comic_id", "image_url")
+          );
+          for (const pickup of res.resources.pickup_comics) {
+            result[pickup.name] = pickup.comics.map(
+              (item) => mapComicWalkerCard(item, "id", "thumbnail_1x1")
+            );
+          }
+          result["新連載"] = res.resources.new_serialization_comics.map(
+            (item) => mapComicWalkerCard(item, "id", "thumbnail_1x1")
+          );
+          return result;
+        }
+      }
+    ]);
+    __publicField(this, "search", {
+      load: async (keyword, _, page) => {
+        const res = await this.request(
+          `${this.api_base}/v1/search/comics?keyword=${keyword}&limit=20&offset=${(page - 1) * 20}`,
+          this.headers
+        );
+        const comics = res.resources.map(
+          (item) => {
+            var _a, _b;
+            return new Comic({
+              id: item.id,
+              title: item.title,
+              cover: item.thumbnail_1x1 || "",
+              tags: [
+                ...((_a = item.authors) == null ? void 0 : _a.map((a) => a.name)) || [],
+                ...((_b = item.comic_labels) == null ? void 0 : _b.map((l) => l.name)) || []
+              ]
+            });
+          }
+        );
+        const pageInfo = {
+          hasNextPage: res.resources.length === 20,
+          endCursor: null
+        };
+        return {
+          comics,
+          maxPage: pageInfo.hasNextPage ? (page || 1) + 1 : page || 1,
+          endCursor: pageInfo.endCursor
+        };
+      }
+    });
+    __publicField(this, "comic", {
+      loadInfo: async (id) => {
+        var _a, _b;
+        const res = await this.request(
+          `${this.api_base}/v2/screens/comics/${id}`,
+          this.headers
+        );
+        const detail = res.resources.detail;
+        const totalCount = res.resources.episode_total_count || 0;
+        const offsets = [];
+        for (let offset = 0; offset < totalCount; offset += 100) {
+          offsets.push(offset);
+        }
+        const chunks = await mapWithConcurrency(
+          offsets,
+          6,
+          (offset) => this.request(
+            `${this.api_base}/v1/comics/${id}/episodes?offset=${offset}&limit=100&sort=asc`,
+            this.headers
+          )
+        );
+        const episodes = { resources: [] };
+        for (const chunk of chunks) {
+          episodes.resources.push(...chunk.resources || []);
+        }
+        const tags = /* @__PURE__ */ new Map();
+        if (detail.authors) {
+          detail.authors.forEach((a) => {
+            if (!tags.has(a.role)) tags.set(a.role, []);
+            tags.get(a.role).push(a.name);
+          });
+        }
+        if (detail.comic_labels) {
+          detail.comic_labels.forEach((l) => {
+            if (!tags.has("Labels")) tags.set("Labels", []);
+            tags.get("Labels").push(l.name);
+          });
+        }
+        if (detail.tags) {
+          detail.tags.forEach((t) => {
+            if (!tags.has(t.type)) tags.set(t.type, []);
+            tags.get(t.type).push(t.name);
+          });
+        }
+        const chapters = /* @__PURE__ */ new Map();
+        for (const ep of episodes.resources) {
+          let canRent = false;
+          const plans = (ep.plans || []).filter((plan) => plan.type !== "paid");
+          if (Array.isArray(plans) && plans.length > 0) {
+            canRent = true;
+          }
+          const title = canRent ? ep.title : `❌ ${ep.title}`;
+          chapters.set(ep.id, title);
+        }
+        return new ComicDetails({
+          title: detail.title,
+          subtitle: ((_a = detail.authors) == null ? void 0 : _a.map((a) => a.name).join("・")) || "",
+          cover: detail.thumbnail_1x1 || "",
+          description: ((_b = detail.story) == null ? void 0 : _b.replace(/<br\s*\/?>/gi, "\n")) || "",
+          tags,
+          chapters,
+          updateTime: detail.next_update_at,
+          url: detail.share_url,
+          maxPage: totalCount
+        });
+      },
+      loadEp: async (comicId, epId) => {
+        let detail = await this.request(
+          `${this.api_base}/v1/episodes/${epId}`,
+          this.headers
+        );
+        const plans = (detail.plans || []).filter(
+          (plan) => (
+            // plan.type !== "daily_video_free" &&
+            plan.type !== "paid"
+          )
+        );
+        if (!Array.isArray(plans) || plans.length === 0) {
+          throw new Error("No available rental plans after filtering");
+        }
+        console.log(plans);
+        const freePlan = plans.find((plan) => plan.type === "free");
+        if (!freePlan) {
+          const plan = plans[randomInt(0, plans.length - 1)];
+          await this.request(
+            `${this.api_base}/v1/users/me/rental_episodes`,
+            this.headers,
+            "POST",
+            { episode_id: epId, reading_method: plan.type }
+          );
+        }
+        let res = await this.request(
+          `${this.api_base}/v1/screens/comics/${comicId}/episodes/${epId}/viewer`,
+          this.headers
+        );
+        const manuscripts = res.resources.manuscripts || [];
+        return {
+          images: manuscripts.map(
+            (m) => `${m.drm_image_url}&drm_hash=${m.drm_hash}`
+          )
+        };
+      },
+      onImageLoad: (url) => {
+        let drm_hash = null;
+        let cleanUrl = url;
+        const drmHashMatch = url.match(/[?&]drm_hash=([^&]+)/);
+        if (drmHashMatch) {
+          drm_hash = decodeURIComponent(drmHashMatch[1]);
+          cleanUrl = url.replace(/([?&])drm_hash=[^&]+(&)?/, (match, p1, p2) => {
+            if (p2) return p1;
+            return "";
+          }).replace(/[?&]$/, "");
+        }
+        cleanUrl = cleanUrl.replace(/([?&])weight=[^&]+(&)?/, (match, p1, p2) => {
+          if (p2) return p1;
+          return "";
+        }).replace(/[?&]$/, "");
+        cleanUrl = cleanUrl.replace(/([?&])height=[^&]+(&)?/, (match, p1, p2) => {
+          if (p2) return p1;
+          return "";
+        }).replace(/[?&]$/, "");
+        if (drm_hash.length < 2) {
+          throw new Error("drm_hash must be at least 2 characters long");
+        }
+        var version = drm_hash.slice(0, 2);
+        if (version !== "01") {
+          throw new Error("Unsupported version: " + version);
+        }
+        var key_part = drm_hash.slice(2);
+        if (key_part.length < 16) {
+          throw new Error("Key part must be 16 characters long (8 hex numbers)");
+        }
+        var key = [];
+        for (var i = 0; i < 8; i++) {
+          key.push(parseInt(key_part.slice(i * 2, i * 2 + 2), 16));
+        }
+        const keyArray = key;
+        const onResponseScript = `
         function onResponse(buffer) {
-          var key = [${h.join(",")}];
+          var key = [${keyArray.join(",")}];
           var view = new Uint8Array(buffer);
           for (var i = 0; i < view.length; i++) {
         view[i] ^= key[i % key.length];
@@ -9,4 +215,186 @@ class ComicWalker extends ComicSource{constructor(){super(...arguments),__public
           return buffer;
         }
         onResponse;
-      `;return{url:e,headers:this.headers,onResponse:async o=>await compute(u,o)}},onClickTag:(t,s)=>{if(t==="漫画"||t==="原作"||t==="キャラクター原案"||t==="著者")return{action:"search",keyword:s,param:null};throw"未支持此类Tag检索"}})}get headers(){const t={"X-API-Environment-Key":this.api_key,"User-Agent":`BookWalkerApp/${this.latestVersion} (Android 13)`,Host:"mobileapp.comic-walker.com","Content-Type":"application/json"},s=this.loadData("token");return s&&(t.Authorization=`Bearer ${s}`),t}async refreshToken(){const t=await this.request(`${this.api_base}/v1/users`,this.headers,"POST");return this.saveData("token",t.resources.access_token),t.resources.access_token}async request(t,s,e="GET",a){let r;if(e==="GET")r=await Network.get(t,s);else if(e==="POST")r=await Network.post(t,s,a);else throw new Error(`Unsupported method: ${e}`);if(r.status===204)return r;if(r=JSON.parse(r.body),r.code==="invalid_request_parameter"||r.code==="free_daily_reward_quota_exceeded"||r.code==="unauthorized"){if(await this.refreshToken(),e==="GET")r=await Network.get(t,this.headers);else if(e==="POST")r=await Network.post(t,this.headers,a);else throw new Error(`Unsupported method: ${e}`);if(r.status===204)return r;r=JSON.parse(r.body)}return r}async init(){var t,s;const e="https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";try{const a=await Network.get(e);if(a&&a.status==200){const r=JSON.parse(a.body),n=((s=(t=r==null?void 0:r.results)==null?void 0:t[0])==null?void 0:s.version)||(r==null?void 0:r.version);n&&(this.latestVersion=n)}}catch(a){}if(!this.loadData("token"))try{await this.refreshToken()}catch(a){}}}function mapComicWalkerCard(l,t,s){var e;return new Comic({id:l[t],title:l.title,cover:l[s]||"",tags:((e=l.comic_labels)==null?void 0:e.map(a=>a.name))||[]})}async function mapWithConcurrency(l,t,s){const e=Array.isArray(l)?l:[];if(e.length===0)return[];const a=Math.max(1,Math.min(Number(t)||1,e.length)),r=new Array(e.length);let n=0;async function h(){for(;n<e.length;){const u=n;n+=1,r[u]=await s(e[u],u)}}const c=[];for(let u=0;u<a;u+=1)c.push(h());return await Promise.all(c),r}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(l,t,s){const e=String(l==null?"":l).trim()||t;return s?e.replace(/^\/+|\/+$/g,""):e}function resolvePluginUpdateUrl(l){const t=__veneraGetRuntimeGlobal(),s=t.__VENERA_RELEASE_AUTHORITY__&&typeof t.__VENERA_RELEASE_AUTHORITY__=="object"?t.__VENERA_RELEASE_AUTHORITY__:{},e=__veneraNormalizeAuthorityPart(s.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),a=__veneraNormalizeAuthorityPart(s.providerPath,"gh",!0),r=__veneraNormalizeAuthorityPart(s.repository,"mythic3011/venera-configs",!0),n=__veneraNormalizeAuthorityPart(s.releaseRef,"main",!1),h=__veneraNormalizeAuthorityPart(s.artifactPathPrefix,"dist/plugins",!0),c=String(l||"").replace(/^\/+/,"");if(!c)return`${e}/${a}/${r}@${n}`;const u=h?`${h}/${c}`:c,o=c.startsWith(`${h}/`)?c:u;return`${e}/${a}/${r}@${n}/${o}`}function __publicField(l,t,s){return t=typeof t!="symbol"?t+"":t,t in l?Object.defineProperty(l,t,{enumerable:!0,configurable:!0,writable:!0,value:s}):l[t]=s}
+      `;
+        return {
+          url: cleanUrl,
+          headers: this.headers,
+          onResponse: async (buffer) => {
+            return await compute(onResponseScript, buffer);
+          }
+        };
+      },
+      onClickTag: (namespace, tag) => {
+        if (namespace === "漫画" || namespace === "原作" || namespace === "キャラクター原案" || namespace === "著者") {
+          return {
+            action: "search",
+            keyword: tag,
+            param: null
+          };
+        }
+        throw "未支持此类Tag检索";
+      }
+    });
+  }
+  get headers() {
+    const headers = {
+      "X-API-Environment-Key": this.api_key,
+      "User-Agent": `BookWalkerApp/${this.latestVersion} (Android 13)`,
+      Host: "mobileapp.comic-walker.com",
+      "Content-Type": "application/json"
+    };
+    const token = this.loadData("token");
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+    return headers;
+  }
+  async refreshToken() {
+    const res = await this.request(
+      `${this.api_base}/v1/users`,
+      this.headers,
+      "POST"
+    );
+    this.saveData("token", res.resources.access_token);
+    return res.resources.access_token;
+  }
+  async request(url, headers, method = "GET", data) {
+    let response;
+    if (method === "GET") {
+      response = await Network.get(url, headers);
+    } else if (method === "POST") {
+      response = await Network.post(url, headers, data);
+    } else {
+      throw new Error(`Unsupported method: ${method}`);
+    }
+    if (response.status === 204) {
+      return response;
+    }
+    response = JSON.parse(response.body);
+    if (response.code === "invalid_request_parameter" || response.code === "free_daily_reward_quota_exceeded" || response.code === "unauthorized") {
+      await this.refreshToken();
+      if (method === "GET") {
+        response = await Network.get(url, this.headers);
+      } else if (method === "POST") {
+        response = await Network.post(url, this.headers, data);
+      } else {
+        throw new Error(`Unsupported method: ${method}`);
+      }
+      if (response.status === 204) {
+        return response;
+      }
+      response = JSON.parse(response.body);
+    }
+    return response;
+  }
+  async init() {
+    var _a, _b;
+    const itunes_api = "https://itunes.apple.com/lookup?bundleId=jp.co.bookwalker.cwapp.ios&country=jp";
+    try {
+      const resp = await Network.get(itunes_api);
+      if (resp && resp.status == 200) {
+        const parsed = JSON.parse(resp.body);
+        const ver = ((_b = (_a = parsed == null ? void 0 : parsed.results) == null ? void 0 : _a[0]) == null ? void 0 : _b.version) || (parsed == null ? void 0 : parsed.version);
+        if (ver) {
+          this.latestVersion = ver;
+        }
+      }
+    } catch (_) {
+    }
+    if (!this.loadData("token")) {
+      try {
+        await this.refreshToken();
+      } catch (_) {
+      }
+    }
+  }
+}
+function mapComicWalkerCard(item, idField, coverField) {
+  var _a;
+  return new Comic({
+    id: item[idField],
+    title: item.title,
+    cover: item[coverField] || "",
+    tags: ((_a = item.comic_labels) == null ? void 0 : _a.map((label) => label.name)) || []
+  });
+}
+async function mapWithConcurrency(items, limit, worker) {
+  const list = Array.isArray(items) ? items : [];
+  if (list.length === 0) {
+    return [];
+  }
+  const concurrency = Math.max(1, Math.min(Number(limit) || 1, list.length));
+  const results = new Array(list.length);
+  let nextIndex = 0;
+  async function runWorker() {
+    while (nextIndex < list.length) {
+      const current = nextIndex;
+      nextIndex += 1;
+      results[current] = await worker(list[current], current);
+    }
+  }
+  const workers = [];
+  for (let i = 0; i < concurrency; i += 1) {
+    workers.push(runWorker());
+  }
+  await Promise.all(workers);
+  return results;
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

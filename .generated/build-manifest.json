@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:34:19.449Z",
+  "generatedAt": "2026-12-16T21:59:54.109Z",
   "releaseAuthorityPath": "scripts/config/release-authority.json",
   "releaseAuthority": {
     "provider": "jsdelivr",
@@ -303,8 +303,8 @@
       "outputPath": "dist/plugins/baozi.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/baozi.js",
       "checksums": {
-        "sha256": "12cf4d03b2ef2cb9452e1792ef5c8ff6408c47d6780de82d1442298f7dfd2549",
-        "bytes": 9189
+        "sha256": "db8f0431fcffead9c3f380f18323d893d28f77a7fa211815ef1f0d7cc657812e",
+        "bytes": 17700
       }
     },
     {
@@ -336,8 +336,8 @@
       "outputPath": "dist/plugins/ccc.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/ccc.js",
       "checksums": {
-        "sha256": "ea2f18556546da15cfe7eb05008573957c8ec5edccd484ecae15008aff638d71",
-        "bytes": 12916
+        "sha256": "efb45fc6c24ae15784407ea8b7c487337b413ddeec002223c8b63c5050817a9f",
+        "bytes": 29983
       }
     },
     {
@@ -369,8 +369,8 @@
       "outputPath": "dist/plugins/comic_walker.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/comic_walker.js",
       "checksums": {
-        "sha256": "e43d6da795ba057bf072116ac751521ee5c19d6d8af7e9b8ede16e29918d4f61",
-        "bytes": 7634
+        "sha256": "7fe5a80d4716eeac5cc380e9b548061d9e0feac5f3082a70f760b550e90a07db",
+        "bytes": 13823
       }
     },
     {
@@ -402,8 +402,8 @@
       "outputPath": "dist/plugins/comick.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/comick.js",
       "checksums": {
-        "sha256": "2d5b6021329c98ee9ed67d3450138645a5a16f168adf9a013084deb20d47aa53",
-        "bytes": 16053
+        "sha256": "d5e36744a7efdaafc2d34ab9b34b3a65d7d14c81b142ebd35d787c9c4b1ea2d0",
+        "bytes": 26777
       }
     },
     {
@@ -439,8 +439,8 @@
       "outputPath": "dist/plugins/copy_manga.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/copy_manga.js",
       "checksums": {
-        "sha256": "51c91854a59a9f7a16e3192e8b61938a266d9e9181907327e4f065db1188395b",
-        "bytes": 32206
+        "sha256": "4b24c3f1c6eeb31935ee277ccab98b9569a39704c4d4158aa2119d60fb365fef",
+        "bytes": 53622
       }
     },
     {
@@ -477,8 +477,8 @@
       "outputPath": "dist/plugins/ehentai.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/ehentai.js",
       "checksums": {
-        "sha256": "8ff049111da80e166d9ecab9d6d105a1c4d5228c5d9ab5f104d084695514aa4f",
-        "bytes": 52203
+        "sha256": "0a13fcb97275d587b55a754279b1981912b7c9fbe61206fd9604af4ef1b68e2b",
+        "bytes": 95064
       }
     },
     {
@@ -514,8 +514,8 @@
       "outputPath": "dist/plugins/goda.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/goda.js",
       "checksums": {
-        "sha256": "7241067588fe4283e1bcf556595bed84502ea6b8fe99f9ddd59ffa09b12d3c59",
-        "bytes": 12574
+        "sha256": "562f8f4a2a01db094643676b0d89e5e8c9482f1c30a1d180959e3c0ec8ecb660",
+        "bytes": 20472
       }
     },
     {
@@ -547,8 +547,8 @@
       "outputPath": "dist/plugins/happy.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/happy.js",
       "checksums": {
-        "sha256": "ea9e0f3d14b678b3854b5e51bdf4d4d9c874cd0fed452ab00fd7e3533904f5bb",
-        "bytes": 13856
+        "sha256": "085470e723de0ade124e13788b533740bf8c64d6b39e4df872677e384d6784c4",
+        "bytes": 24045
       }
     },
     {
@@ -580,8 +580,8 @@
       "outputPath": "dist/plugins/hcomic.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/hcomic.js",
       "checksums": {
-        "sha256": "bf349b2e01aa1bba102f64a04194ae88742d570768b93e6f12393a392d2307d0",
-        "bytes": 7600
+        "sha256": "d6a99175c66bd068acc0de7dd4da4d24f8c2b8c74ea6de3185179cbfbd334269",
+        "bytes": 16065
       }
     },
     {
@@ -613,8 +613,8 @@
       "outputPath": "dist/plugins/hitomi.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/hitomi.js",
       "checksums": {
-        "sha256": "e28703ff977a2a08bef3167a3066ccabc969871c68f390cdf1d568711ea28069",
-        "bytes": 21155
+        "sha256": "9135b3a412e3c92f82420963e8ae6b2caa4f0dd08c021bacbcc4974b4b215337",
+        "bytes": 41784
       }
     },
     {
@@ -650,8 +650,8 @@
       "outputPath": "dist/plugins/hot_manga.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/hot_manga.js",
       "checksums": {
-        "sha256": "99c7961b2420182449f724dc848f14d258bd5d10b4317f026282e29dda27a0e9",
-        "bytes": 27401
+        "sha256": "db08c626d131f4c94a18894e061ecf8b5cb78b39d99fa63895a6e637ccb7a96b",
+        "bytes": 44417
       }
     },
     {
@@ -683,8 +683,8 @@
       "outputPath": "dist/plugins/ikmmh.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/ikmmh.js",
       "checksums": {
-        "sha256": "74f6134c633f812eb21d24adc3b7ca9058d64876b0a845845cf572d7062a73a4",
-        "bytes": 10471
+        "sha256": "4df926f2ea5b2126d17fe584374395c3f3101c2ff7a94f0f1abf7bc3a32bc946",
+        "bytes": 18808
       }
     },
     {
@@ -716,8 +716,8 @@
       "outputPath": "dist/plugins/jcomic.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/jcomic.js",
       "checksums": {
-        "sha256": "dc567e359d8a839895e67383fbfe9aa987bfa79050bfb77ac16fefd5f169307c",
-        "bytes": 7413
+        "sha256": "77752f06e246e42a7d7b71b346d54a5ceb234cbc231be7435d47fddfb1f1d92c",
+        "bytes": 14429
       }
     },
     {
@@ -749,8 +749,8 @@
       "outputPath": "dist/plugins/jm.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/jm.js",
       "checksums": {
-        "sha256": "a92212b2dc02a9556524a055df5ba96dc2451a6df2b575739d29ef9ba178535d",
-        "bytes": 16583
+        "sha256": "b7275d7302036f7f2bcd6239467577463177d80bcc70f571e3332940c373af1a",
+        "bytes": 36398
       }
     },
     {
@@ -786,8 +786,8 @@
       "outputPath": "dist/plugins/kavita.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/kavita.js",
       "checksums": {
-        "sha256": "98f1caea07ef2d314fc02cc1fd816ee1cb0f1b9fd3def41576043b0bc3ffe112",
-        "bytes": 16652
+        "sha256": "b906ac060ae6263e91ea20c8e4c4e2c6ee3c1e45ee636ccb1b5669c7c1aba133",
+        "bytes": 31586
       }
     },
     {
@@ -823,8 +823,8 @@
       "outputPath": "dist/plugins/komga.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/komga.js",
       "checksums": {
-        "sha256": "ca7d6f85c1202eaac159fc2bf0d32461f6424f720ce8e695b4bb97cf6029f8d6",
-        "bytes": 21543
+        "sha256": "446df63781b17ae49a7726b277ae838376742f5771b3732487876a6a2def8510",
+        "bytes": 38010
       }
     },
     {
@@ -856,8 +856,8 @@
       "outputPath": "dist/plugins/komiic.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/komiic.js",
       "checksums": {
-        "sha256": "62489d7877cd05af38bcb421988169675797feb7553ed599743382cc6d0f02eb",
-        "bytes": 13830
+        "sha256": "2e65bea77cd16f627cb586054afd929fa482e2312ba1add5b95648b90b860a2e",
+        "bytes": 23915
       }
     },
     {
@@ -893,8 +893,8 @@
       "outputPath": "dist/plugins/lanraragi.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/lanraragi.js",
       "checksums": {
-        "sha256": "0169120e72b6f83785d496ca30670f035dd125d4ee945f4a5753a00fe579f511",
-        "bytes": 40539
+        "sha256": "c70abf6e6ea2ab446a77b384317f37349625c367f219c07df8e444080dfc2cab",
+        "bytes": 67551
       }
     },
     {
@@ -926,8 +926,8 @@
       "outputPath": "dist/plugins/manga_dex.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/manga_dex.js",
       "checksums": {
-        "sha256": "d179499f467754f18347726f9a9b38b9c86c6a893609a3c085ce17a13414a67a",
-        "bytes": 15755
+        "sha256": "b255e64eb1d9956cf155be3647bf6e68c334693b1ecad93c0345b0fba4f43d62",
+        "bytes": 32208
       }
     },
     {
@@ -959,8 +959,8 @@
       "outputPath": "dist/plugins/manhuagui.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/manhuagui.js",
       "checksums": {
-        "sha256": "83ca29578ff9993175b5729386e4754cb02fe9d99b418a080a78dde2b1d40a77",
-        "bytes": 20408
+        "sha256": "96f9bc98b26012664bef449207860a0e8d4bc5b6543b50bfb7140fefbf036a50",
+        "bytes": 47147
       }
     },
     {
@@ -992,8 +992,8 @@
       "outputPath": "dist/plugins/manhuaren.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/manhuaren.js",
       "checksums": {
-        "sha256": "ddd866ddf5ee7d3135e7ce07f140f03281b81d176352469a7173c116a1de4ccc",
-        "bytes": 15992
+        "sha256": "e115c1230c96dd5a00edf3c77de4d009409e1bdeca548dc81e08b67268433e00",
+        "bytes": 34478
       }
     },
     {
@@ -1025,8 +1025,8 @@
       "outputPath": "dist/plugins/manwaba.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/manwaba.js",
       "checksums": {
-        "sha256": "c03be37537d81b2269199739bc00b9b3c3d0f87913fce28428840c75d6e9aad6",
-        "bytes": 5700
+        "sha256": "a402721c14637fdc513571105a3b0e612e2d8547c8f0841910a82232c7c1b96b",
+        "bytes": 13693
       }
     },
     {
@@ -1060,8 +1060,8 @@
       "outputPath": "dist/plugins/mh1234.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/mh1234.js",
       "checksums": {
-        "sha256": "b3fac7e42b13314255453e3eaf65e3803873ba4c1c11f35861d92b1a11d409fd",
-        "bytes": 15318
+        "sha256": "e2a6cbba64bc29b277f9e071c2e368af42dc0c38da1afe6e5850726cfe603ba6",
+        "bytes": 30959
       }
     },
     {
@@ -1097,8 +1097,8 @@
       "outputPath": "dist/plugins/mh18.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/mh18.js",
       "checksums": {
-        "sha256": "cb67d5307e1b88016462c5d70812163ea96a56aaca1f5d12b18e60a69ea65e01",
-        "bytes": 12462
+        "sha256": "ed5dec247358011fc87ef20a7f1c9eb0c770c5a63ebfd00a6a01de4417f647ce",
+        "bytes": 20146
       }
     },
     {
@@ -1130,8 +1130,8 @@
       "outputPath": "dist/plugins/mxs.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/mxs.js",
       "checksums": {
-        "sha256": "5a47e6d0582b55270a2f8ca700ee315916f586a8a44e426950b463734f18470f",
-        "bytes": 9895
+        "sha256": "9f10a5bb159403a3946eead2f29df18e4e30d2207ae58ae3c4a13b24b2693097",
+        "bytes": 19086
       }
     },
     {
@@ -1187,8 +1187,8 @@
       "outputPath": "dist/plugins/nhentai.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/nhentai.js",
       "checksums": {
-        "sha256": "c437e2c01021d6c64dd54884324447ab734ed52d2fb669db6f69d1daee827c33",
-        "bytes": 33433
+        "sha256": "968217796489071cd857a1999a84605414b5e6c28c3dc36d43042f06ce703e67",
+        "bytes": 48602
       }
     },
     {
@@ -1222,8 +1222,8 @@
       "outputPath": "dist/plugins/picacg.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/picacg.js",
       "checksums": {
-        "sha256": "902c92ce0794ed3ee1fddf502095109d37d9368c9a904c56dc803101e7a9fc73",
-        "bytes": 16949
+        "sha256": "ddefae7665dd6605fc5b4621e302e561c3bcd7eb3a2d8950532e06b6f397b524",
+        "bytes": 29828
       }
     },
     {
@@ -1255,8 +1255,8 @@
       "outputPath": "dist/plugins/shonen_jump_plus.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/shonen_jump_plus.js",
       "checksums": {
-        "sha256": "ee0da25a09f264266de193112581bf095b748696b563c6ef2ef705cd1b38fb5d",
-        "bytes": 12268
+        "sha256": "0f80cd94cc62a27e89b21e59ac8e7bdec77776bb8bc588cb1b8daca9f7e73ec4",
+        "bytes": 18325
       }
     },
     {
@@ -1288,8 +1288,8 @@
       "outputPath": "dist/plugins/wnacg.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/wnacg.js",
       "checksums": {
-        "sha256": "817bf67c4a0062b2543b7cf461c78b976cc3e8f77248565be5449688a1e65108",
-        "bytes": 12280
+        "sha256": "80d0f73c5b3e8726141c740513ada5e3d00e5a829cfba96e9978ce8677ae020a",
+        "bytes": 29514
       }
     },
     {
@@ -1323,8 +1323,8 @@
       "outputPath": "dist/plugins/ykmh.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/ykmh.js",
       "checksums": {
-        "sha256": "45ee8a4101bd9d09915810c99dd0ff098675437b134bc52225bc2703e730f7e2",
-        "bytes": 18650
+        "sha256": "ae2b43db539d8c887b2da7019d0a581afe57bf5e8777f970c1b9d471166cd6cc",
+        "bytes": 35498
       }
     },
     {
@@ -1356,8 +1356,8 @@
       "outputPath": "dist/plugins/zaimanhua.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/zaimanhua.js",
       "checksums": {
-        "sha256": "8400636d3932153a0e73599c1fad98988a634ae0b94dee082ffae9f5ad326521",
-        "bytes": 9672
+        "sha256": "5dd25a9b48d111397e92d1b5c59b8246ca6ad815522cf5669b1194025ae18b3d",
+        "bytes": 17228
       }
     }
   ]

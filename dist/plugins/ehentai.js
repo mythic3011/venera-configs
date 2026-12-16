@@ -1,1 +1,3057 @@
-class Ehentai extends ComicSource{constructor(){super(),this.name="ehentai",this.key="ehentai",this.version="1.2.0",this.minAppVersion="1.5.3",this.url=resolvePluginUpdateUrl("ehentai.js"),this.apikey=null,this.uid=null,this._accountFieldNames=["ipb_member_id","ipb_pass_hash","igneous","star"],this._cachedDomain=null,this._cachedBaseUrl=null,this._cachedApiUrl=null,this._accountStoreCache=null,this._abuseResponsePattern=/your ip address has been banned|access denied|request denied|temporarily banned/i,this.requestState={queues:new Map,inflight:new Map,cooldownUntil:new Map},this.responseCache=new Map,this.thumbnailCache=new Map,this.keyCache=new Map,this.galleryInfoCache=new Map,this.imageSessionCache=new Map,this.account=createEhentaiAccountFeature(this),this.explore=createEhentaiExploreFeature(this),this.category=createEhentaiCategory(),this.categoryComics=createEhentaiCategoryComics(this),this.search=createSearchFeature(this),this.favorites=createFavoritesFeature(this),this.comic=createComicFeature(this),this.settings=createSettings(this),this.translation=i18n}parseUrl(t){return parseGalleryUrl(t)}get requestClient(){return this._requestClient||(this._requestClient=new EhentaiRequestClient(this)),this._requestClient}get imageSessions(){return this._imageSessions||(this._imageSessions=new ImageLoadingSessionManager(this)),this._imageSessions}getErrorMessage(t){return ehentaiGetErrorMessage(t)}isRedirectError(t){return ehentaiIsRedirectError(t)}isAbuseResponseBody(t){return ehentaiIsAbuseResponseBody(this,t)}hasNonWhitespace(t){return hasNonWhitespaceText(t)}firstNonWhitespaceChar(t){return ehentaiFirstNonWhitespaceChar(t)}formatRequestError(t,n){return ehentaiFormatRequestError(t,n)}formatResponseError(t,n){return ehentaiFormatResponseError(this,t,n)}requireStatus(t,n,i=200){return ehentaiRequireStatus(this,t,n,i)}requireNonEmptyBody(t,n){return ehentaiRequireNonEmptyBody(this,t,n)}requireHtmlBody(t,n){return ehentaiRequireHtmlBody(this,t,n)}parseJsonResponse(t,n){return ehentaiParseJsonResponse(this,t,n)}async withDocument(t,n){return ehentaiWithDocument(t,n)}buildRequestHeaders(t,n,i,a){return ehentaiBuildRequestHeaders(this,t,n,i,a)}async checkEHEvent(){return ehentaiCheckEvent(this)}get baseUrl(){return ehentaiResolveBaseUrl(this)}get apiUrl(){return ehentaiResolveApiUrl(this)}get accountFieldNames(){return this._accountFieldNames}normalizeAccountValues(t){return ehentaiNormalizeAccountValues(this,t)}createAccountCookies(t){return ehentaiCreateAccountCookies(this,t)}applyCookiesFromValues(t){return ehentaiApplyCookiesFromValues(this,t)}clearRuntimeCaches(){return ehentaiClearRuntimeCaches(this)}clearSessionCookies(){return ehentaiClearSessionCookies()}loadAccountStore(){return ehentaiLoadAccountStore(this)}saveAccountStore(t){return ehentaiSaveAccountStore(this,t)}getAccountDisplayName(t,n){return ehentaiGetAccountDisplayName(this,t,n)}upsertAccountProfile(t,n){return ehentaiUpsertAccountProfile(this,t,n)}async captureAccountFromCookieJar(t){return ehentaiCaptureAccountFromCookieJar(this,t)}async collectAccountValuesFromCookieDomains(){return ehentaiCollectAccountValuesFromCookieDomains(this)}async activateAccountProfile(t){return ehentaiActivateAccountProfile(this,t)}logoutAccountSession(){return ehentaiLogoutAccountSession(this)}getStarsFromPosition(t){return ehentaiParseStarsFromPosition(t)}async onLoadFailed(t=null){return ehentaiOnLoadFailed(this,t)}async getGalleries(t,n){return ehentaiGetGalleries(this,t,n)}}function hasValue(e){return e!=null&&e!==""}function buildEncodedPairs(e,t){return Object.entries(e).filter(([,n])=>t(n)).map(([n,i])=>`${encodeURIComponent(n)}=${encodeURIComponent(String(i))}`).join("&")}function buildQuery(e){return buildEncodedPairs(e,hasValue)}function buildFormBody(e){return buildEncodedPairs(e,t=>t!=null)}const URL_HOSTS={EH:"e-hentai.org",EX:"exhentai.org",FORUMS:"forums.e-hentai.org",API_EH:"api.e-hentai.org"};function buildBaseUrl(e){return`https://${e}`}function buildPathUrl(e,t){const n=String(t||"").replace(/^\/+/,"");return n?`${e}/${n}`:String(e)}function buildPathQueryUrl(e,t,n,i=!1){const a=buildPathUrl(e,t),r=buildQuery(n||{});return r?`${a}?${r}`:i?`${a}?`:a}function buildApiUrl(e){return e.includes(URL_HOSTS.EX)?buildPathUrl(buildBaseUrl(URL_HOSTS.EX),"api.php"):buildPathUrl(buildBaseUrl(URL_HOSTS.API_EH),"api.php")}function buildEhNewsUrl(){return buildPathUrl(buildBaseUrl(URL_HOSTS.EH),"news.php")}function buildForumsLoginUrl(){return buildPathQueryUrl(buildBaseUrl(URL_HOSTS.FORUMS),"index.php",{act:"Login",CODE:"00"})}function buildForumsHomeUrl(){return`${buildPathUrl(buildBaseUrl(URL_HOSTS.FORUMS),"")}/`}function buildForumsIndexRefererUrl(){return buildPathQueryUrl(buildBaseUrl(URL_HOSTS.FORUMS),"index.php",{},!0)}function buildEhCookieUrl(){return buildBaseUrl(URL_HOSTS.EH)}function buildExCookieUrl(){return buildBaseUrl(URL_HOSTS.EX)}function buildForumsCookieUrl(){return buildBaseUrl(URL_HOSTS.FORUMS)}function buildPopularUrl(e){return buildPathUrl(e,"popular")}function buildWatchedUrl(e){return buildPathUrl(e,"watched")}function buildGalleryPageUrl(e,t){return hasValue(t)?buildPathQueryUrl(e,"",{p:t}):e}function parseGalleryUrl(e){const t=String(e||"").split("?")[0].split("#")[0].split("/");return{id:t[4],token:t[5]}}function buildFavoritesUrl(e,t){return!hasValue(t)||t==="-1"?buildPathUrl(e,"favorites.php"):buildPathQueryUrl(e,"favorites.php",{favcat:t})}function buildSearchUrl(e,t,n,i){const a={f_search:t,f_cats:n?String(n):null,f_srdd:i||null};return buildPathQueryUrl(e,"",a)}function buildToplistUrl(e,t,n){return buildPathQueryUrl(e,"toplist.php",{tl:t,p:n})}function buildGalleryPopupUrl(e,t,n){return buildPathQueryUrl(e,"gallerypopups.php",{gid:t,t:n,act:"addfav"})}function buildArchiverUrl(e,t,n){return buildPathQueryUrl(e,"archiver.php",{gid:t,token:n})}function buildCommentsUrl(e){return buildPathQueryUrl(e,"",{hc:1})}function extractHost(e){const t=/^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i,n=String(e||"").match(t);return n?n[1]:null}function buildArchiveResultUrl(e,t){const n=extractHost(e);return!n||!t?null:`${buildBaseUrl(n)}${String(t)}`}function normalizeGalleryLink(e,t){const n=parseGalleryUrl(t);return!hasValue(n.id)||!hasValue(n.token)?null:`${e}/g/${n.id}/${n.token}/`}function normalizeThumbnailHost(e){return String(e||"").includes("s.exhentai.org")?String(e).replace("s.exhentai.org","ehgt.org"):e}function imageKeyFromPageUrl(e){return String(e||"").split("/")[4]||""}function defaultManagedDomainKey(e){try{return new URL(String(e||"")).hostname||"default"}catch(t){return"default"}}function defaultManagedDispatch(e,t,n,i){return e==="GET"?Network.get(t,n):e==="POST"?Network.post(t,n,i):Network.sendRequest(e,t,n,i)}function defaultManagedRequestError(e,t,n){return e&&typeof e.formatRequestError=="function"?e.formatRequestError(t,n):`${t}: ${String(n)}`}function defaultManagedResponseError(e,t,n){return e&&typeof e.formatResponseError=="function"?e.formatResponseError(t,n):`${t}: status=${n&&n.status}`}function normalizeManagedRequestHooks(e){return e&&typeof e=="object"&&!Array.isArray(e)?e:{}}class ManagedRequestClient{constructor(t,n){if(!t||typeof t!="object")throw new Error("ManagedRequestClient requires plugin source");if(!t.requestState||typeof t.requestState!="object")throw new Error("ManagedRequestClient requires source.requestState");this.source=t,this.hooks=normalizeManagedRequestHooks(n)}get(t,n,i){return this.send("GET",t,n||{},null,i||{})}post(t,n,i,a){return this.send("POST",t,n||{},i==null?null:i,a||{})}head(t,n,i){return this.send("HEAD",t,n||{},null,i||{})}async send(t,n,i,a,r){const l=this.source,s=r&&typeof r=="object"&&!Array.isArray(r)?r:{},o=s.mutation==null?t!=="GET":s.mutation===!0,c=s.requestKey||defaultRequestKey(t,n,a,o),u=typeof this.hooks.domainKeyResolver=="function"?this.hooks.domainKeyResolver:defaultManagedDomainKey,h={action:s.action||`${t} ${n}`,requestKey:c,domainKey:s.domainKey||u(n,t,a,s,l,this),expectedStatus:s.expectedStatus==null?200:s.expectedStatus,maxRetries:s.maxRetries==null?t==="GET"?1:0:s.maxRetries,cooldownMs:s.cooldownMs==null?6e4:s.cooldownMs,classifyBody:s.classifyBody==null?!0:s.classifyBody,mutation:o,allowDedup:s.allowDedup==null?!o:s.allowDedup},d=l.requestState.cooldownUntil.get(h.domainKey);if(d&&d>Date.now())throw`${h.action} blocked: temporary cooldown in effect`;const g=this._resolveHeaders(t,n,i||{},h),p=h.requestKey;if(h.allowDedup&&p&&l.requestState.inflight.has(p))return l.requestState.inflight.get(p);const m=createDomainQueue(l.requestState,h.domainKey,()=>this._sendWithRetry(t,n,g,a,h));h.allowDedup&&p&&l.requestState.inflight.set(p,m);try{return await m}finally{h.allowDedup&&p&&l.requestState.inflight.delete(p)}}_resolveHeaders(t,n,i,a){return typeof this.hooks.buildHeaders=="function"?this.hooks.buildHeaders(t,n,i,a,this.source,this):this.source&&typeof this.source.buildRequestHeaders=="function"?this.source.buildRequestHeaders(t,n,i||{},a||{}):i||{}}async _sendWithRetry(t,n,i,a,r){let l=0;const s=Math.max(0,r.maxRetries)+1;for(;l<s;){l+=1;let o;try{o=await this._dispatch(t,n,i,a,r)}catch(c){if(l>=s)throw defaultManagedRequestError(this.source,r.action,c);continue}if(this._shouldCooldown(o,r))throw this._markCooldown(r.domainKey,r.cooldownMs),defaultManagedResponseError(this.source,r.action,o);if(o.status!==r.expectedStatus){if(l>=s||r.mutation)throw defaultManagedResponseError(this.source,r.action,o);continue}return o}throw`${r.action} failed after retries`}_dispatch(t,n,i,a,r){return typeof this.hooks.dispatch=="function"?this.hooks.dispatch(t,n,i,a,r,this.source,this):defaultManagedDispatch(t,n,i,a)}_shouldCooldown(t,n){if(t.status===403||t.status===429)return!0;if(!n.classifyBody)return!1;const i=String(t&&t.body||"");return hasNonWhitespaceText(i)?typeof this.hooks.shouldCooldown=="function"?this.hooks.shouldCooldown(t,n,this.source,this):this.source&&typeof this.source.isAbuseResponseBody=="function"?this.source.isAbuseResponseBody(i):!1:!1}_markCooldown(t,n){markCooldown(this.source.requestState,t,n)}}function createManagedRequestClient(e,t){return new ManagedRequestClient(e,t)}function hasNonWhitespaceText(e){const t=String(e||"");for(let n=0;n<t.length;n+=1){const i=t.charCodeAt(n);if(i!==32&&i!==9&&i!==10&&i!==13)return!0}return!1}function defaultRequestKey(e,t,n,i){return i?null:`${e}:${t}`}function createDomainQueue(e,t,n){const i=(e.queues.get(t)||Promise.resolve()).then(n,n),a=i.then(()=>{},()=>{});return e.queues.set(t,a),a.finally(()=>{e.queues.get(t)===a&&e.queues.delete(t)}),i}function markCooldown(e,t,n){e.cooldownUntil.set(t,Date.now()+n)}function ehentaiGetErrorMessage(e){return e==null?"Unknown error":typeof e=="string"?e:e instanceof Error&&e.message||typeof e=="object"&&e!==null&&typeof e.message=="string"&&e.message.length>0?e.message:String(e)}function ehentaiIsRedirectError(e){return ehentaiGetErrorMessage(e).toLowerCase().includes("redirect")}function ehentaiIsAbuseResponseBody(e,t){let n=String(t&&t.body||t||"");return hasNonWhitespaceText(n)?e._abuseResponsePattern.test(n):!0}function ehentaiFirstNonWhitespaceChar(e){let t=String(e||"");for(let n=0;n<t.length;n++){let i=t.charCodeAt(n);if(i!==32&&i!==9&&i!==10&&i!==13)return t[n]}return""}function ehentaiFormatRequestError(e,t){let n=ehentaiGetErrorMessage(t),i=n.toLowerCase();return i.includes("redirect")?`${e} failed: request was redirected by the server`:i.includes("timeout")||i.includes("network")||i.includes("socket")?`${e} failed: network error (${n})`:`${e} failed: ${n}`}function ehentaiFormatResponseError(e,t,n){let i=n?n.status:null,a=String(n&&n.body?n.body:"").trim();return i===403||i===429?`${t} failed: server returned ${i}`:a.length===0?`${t} failed: empty response from server`:e.isAbuseResponseBody(a)?`${t} failed: access was denied by the server`:`${t} failed: invalid status code ${i}`}function ehentaiRequireStatus(e,t,n,i){let a=i==null?200:i;if(!n||n.status!==a)throw e.formatResponseError(t,n||{})}function ehentaiRequireNonEmptyBody(e,t,n){const i=String(n&&n.body||"");if(!hasNonWhitespaceText(i))throw e.formatResponseError(t,n||{});return i}function ehentaiRequireHtmlBody(e,t,n){const i=ehentaiRequireNonEmptyBody(e,t,n);if(ehentaiFirstNonWhitespaceChar(i)!=="<")throw`${t} failed: invalid HTML response`;return i}function ehentaiParseJsonResponse(e,t,n){ehentaiRequireNonEmptyBody(e,t,n);try{return JSON.parse(n.body)}catch(i){throw`${t} failed: invalid JSON response`}}async function ehentaiWithDocument(e,t){const n=new HtmlDocument(e);try{return await t(n)}finally{n.dispose()}}function ehentaiBuildRequestHeaders(e,t,n,i,a){const r=a||{},l={...i||{}};return r.headerProfile==="json-api"&&!l["Content-Type"]&&(l["Content-Type"]="application/json"),r.headerProfile==="form-urlencoded"&&!l["Content-Type"]&&(l["Content-Type"]="application/x-www-form-urlencoded"),r.headerProfile==="gallery-view"&&!l.cookie&&(l.cookie="nw=1"),r.headerProfile==="thumbnail"&&!l.referer&&(l.referer=e.baseUrl),r.headerProfile==="forums-browser"&&(l.accept||(l.accept="text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"),l["accept-encoding"]||(l["accept-encoding"]="gzip, deflate, br"),l["accept-language"]||(l["accept-language"]="zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7")),r.refererUrl&&!l.referer&&(l.referer=r.refererUrl),r.networkClient==="dart-io"&&!l.http_client&&(l.http_client="dart:io"),l}async function ehentaiCheckEvent(e){if(e.isLogged&&e.loadSetting("ehevent")&&!e._checkingEhEvent){e._checkingEhEvent=!0;try{const t=e.loadData("lastEventTime"),n=new Date().toISOString().split("T")[0];if(t===n)return;const i=await e.requestClient.get(buildEhNewsUrl(),{},{action:"Failed to load event news",requestKey:"event-news",maxRetries:0});if(i.status!==200||e.isAbuseResponseBody(i.body))return;e.saveData("lastEventTime",n),await e.withDocument(i.body,async a=>{const r=a.getElementById("eventpane");if(r==null)return;const l=r.querySelector("div > p:nth-child(2)");l!=null&&UI.showMessage(l.text)})}catch(t){}finally{e._checkingEhEvent=!1}}}function ehentaiResolveBaseUrl(e){const t=e.loadSetting("domain");return(t!==e._cachedDomain||!e._cachedBaseUrl)&&(e._cachedDomain=t,e._cachedBaseUrl=buildBaseUrl(t),e._cachedApiUrl=buildApiUrl(e._cachedBaseUrl)),e._cachedBaseUrl}function ehentaiResolveApiUrl(e){return e._cachedApiUrl||(e._cachedApiUrl=buildApiUrl(e.baseUrl)),e._cachedApiUrl}function ehentaiParseStarsFromPosition(e){let t=String(e||""),n=0;for(;t[n]!==";"&&(n++,n!==t.length););switch(t.substring(0,n)){case"background-position:0px -1px":return 5;case"background-position:0px -21px":return 4.5;case"background-position:-16px -1px":return 4;case"background-position:-16px -21px":return 3.5;case"background-position:-32px -1px":return 3;case"background-position:-32px -21px":return 2.5;case"background-position:-48px -1px":return 2;case"background-position:-48px -21px":return 1.5;case"background-position:-64px -1px":return 1;case"background-position:-64px -21px":return .5;default:return .5}}async function ehentaiOnLoadFailed(e,t){let n;try{n=await Network.getCookies(buildEhCookieUrl())}catch(i){throw e.formatRequestError("Failed to recover session cookies",i)}throw n.forEach(i=>{i.domain=".exhentai.org"}),n=n.filter(i=>i.name!=="igneous"),Network.deleteCookies(buildExCookieUrl()),Network.setCookies(buildExCookieUrl(),n),`You may not have permission to access this page${t?` (${t})`:""}. Please check your network or try to login again.`}async function ehentaiGetGalleries(e,t,n){e.checkEHEvent().catch(()=>{});let i;try{i=await e.requestClient.get(t,{},{action:"Failed to load gallery list",requestKey:`galleries:${t}`})}catch(r){throw e.isRedirectError(r)&&await e.onLoadFailed("request was redirected"),e.formatRequestError("Failed to load gallery list",r)}if(i.status!==200)throw e.formatResponseError("Failed to load gallery list",i);if(hasNonWhitespaceText(i.body)||await e.onLoadFailed("empty response from gallery list"),ehentaiFirstNonWhitespaceChar(i.body)!=="<")throw e.isAbuseResponseBody(i.body)?"Your IP address has been banned":"Failed to load gallery list";const a=new HtmlDocument(i.body);try{return parseGalleryList({document:a,source:e,url:t,isLeaderBoard:n})}finally{a.dispose()}}function ehentaiCreateEmptyAccountStore(){return{version:1,activeProfileId:null,profiles:[]}}function ehentaiNormalizeAccountValues(e,t){let n=[];for(let i=0;i<e.accountFieldNames.length;i++)n.push(String(t&&t[i]||""));return n}function ehentaiCreateAccountCookies(e,t){let n=ehentaiNormalizeAccountValues(e,t),i=[];for(let a=0;a<e.accountFieldNames.length;a++){let r=e.accountFieldNames[a],l=n[a];i.push(new Cookie({name:r,value:l,domain:".e-hentai.org"})),i.push(new Cookie({name:r,value:l,domain:".exhentai.org"}))}return i}function ehentaiApplyCookiesFromValues(e,t){let n=e.createAccountCookies(t);Network.deleteCookies(buildEhCookieUrl()),Network.deleteCookies(buildExCookieUrl()),Network.setCookies(buildEhCookieUrl(),n),Network.setCookies(buildExCookieUrl(),n)}function ehentaiClearRuntimeCaches(e){e.responseCache.clear(),e.thumbnailCache.clear(),e.keyCache.clear(),e.galleryInfoCache.clear(),e.imageSessionCache.clear(),e.apikey=null,e.uid=null}function ehentaiClearSessionCookies(){Network.deleteCookies(buildEhCookieUrl()),Network.deleteCookies(buildForumsCookieUrl()),Network.deleteCookies(buildExCookieUrl())}function ehentaiLoadAccountStore(e){if(e._accountStoreCache)return e._accountStoreCache;let t=e.loadData("accountStore");if(!t)return e._accountStoreCache=ehentaiCreateEmptyAccountStore(),e._accountStoreCache;let n=null;if(typeof t=="string")try{n=JSON.parse(t)}catch(r){n=null}else typeof t=="object"&&(n=t);if(!n||!Array.isArray(n.profiles))return e._accountStoreCache=ehentaiCreateEmptyAccountStore(),e._accountStoreCache;let i=n.profiles.map((r,l)=>{let s=ehentaiNormalizeAccountValues(e,r&&r.values);return{id:String(r&&r.id||`${Date.now()}_${l}`),name:r&&r.name?String(r.name):"",values:s,createdAt:String(r&&r.createdAt||new Date().toISOString()),lastUsedAt:String(r&&r.lastUsedAt||new Date().toISOString())}}).filter(r=>r.values[0]&&r.values[1]),a=n.activeProfileId&&i.some(r=>r.id===n.activeProfileId)?String(n.activeProfileId):null;return e._accountStoreCache={version:1,activeProfileId:a,profiles:i},e._accountStoreCache}function ehentaiSaveAccountStore(e,t){let n={version:1,activeProfileId:t.activeProfileId||null,profiles:t.profiles||[]};e._accountStoreCache=n,e.saveData("accountStore",JSON.stringify(n))}function ehentaiGetAccountDisplayName(e,t,n){let i=t&&t.name?t.name:`${e.translate("account")} ${n+1}`,a=t&&t.values?t.values[0]:"";return a?`${i} (${a})`:i}function ehentaiUpsertAccountProfile(e,t,n){let i=ehentaiNormalizeAccountValues(e,t);if(!i[0]||!i[1])return null;let a=e.loadAccountStore(),r=new Date().toISOString(),l=a.profiles.find(o=>o.values[0]===i[0]&&o.values[1]===i[1]);if(l)return l.values=i,n&&(l.name=n),l.lastUsedAt=r,a.activeProfileId=l.id,e.saveAccountStore(a),l.id;let s=`${Date.now()}_${Math.floor(Math.random()*1e5)}`;return a.profiles.push({id:s,name:n||"",values:i,createdAt:r,lastUsedAt:r}),a.activeProfileId=s,e.saveAccountStore(a),s}async function ehentaiCaptureAccountFromCookieJar(e,t){let n=await e.collectAccountValuesFromCookieDomains();return e.upsertAccountProfile(n,t||"")}async function ehentaiCollectAccountValuesFromCookieDomains(e){let t=[buildForumsCookieUrl(),buildEhCookieUrl(),buildExCookieUrl()],n=new Map;for(let a of t){let r=[];try{r=await Network.getCookies(a)}catch(l){r=[]}for(let l of r){if(!l||!l.name)continue;let s=String(l.name),o=String(l.value||"");o.length!==0&&(n.has(s)||n.set(s,o))}}let i=[];for(let a of e.accountFieldNames)i.push(n.get(a)||"");return i}async function ehentaiActivateAccountProfile(e,t){let n=e.loadAccountStore(),i=n.profiles.find(a=>a.id===t);if(!i)throw"Account profile not found";return e.applyCookiesFromValues(i.values),e.clearRuntimeCaches(),i.lastUsedAt=new Date().toISOString(),n.activeProfileId=i.id,e.saveAccountStore(n),i}function ehentaiLogoutAccountSession(e){e.clearSessionCookies(),e.clearRuntimeCaches();let t=e.loadAccountStore();t.activeProfileId=null,e.saveAccountStore(t)}function buildRateGalleryPayload({galleryId:e,token:t,rating:n,apikey:i,apiuid:a}){return{gid:e,token:t,method:"rategallery",rating:n,apikey:i,apiuid:a}}function buildVoteCommentPayload({galleryId:e,token:t,commentId:n,isUp:i,apikey:a,apiuid:r}){return{gid:e,token:t,method:"votecomment",comment_id:n,comment_vote:i?1:-1,apikey:a,apiuid:r}}function buildImageDispatchPayload({galleryId:e,imgKey:t,page:n,mpvkey:i,nl:a}){return{gid:e,imgkey:t,method:"imagedispatch",page:n,mpvkey:i,nl:a}}function buildShowPagePayload({galleryId:e,imgKey:t,page:n,showkey:i,nl:a}){return{gid:e,imgkey:t,method:"showpage",page:n,showkey:i,nl:a}}function buildAddFavoriteForm(e){return buildFormBody({favcat:e,favnote:"",apply:"Add to Favorites",update:1})}function buildDeleteFavoriteForm(){return buildFormBody({favcat:"favdel",favnote:"",apply:"Apply Changes",update:1})}function buildCommentForm(e){return buildFormBody({commenttext_new:e})}function buildArchiveDownloadForm(e){if(e==="0")return buildFormBody({dltype:"org",dlcheck:"Download Original Archive"});if(e==="1")return buildFormBody({dltype:"res",dlcheck:"Download Resample Archive"});throw new Error("Invalid archive type")}function buildHathDownloadForm(e){return buildFormBody({hathdl_xres:e})}function domainKey(e){try{return new URL(e).hostname}catch(t){return"default"}}function thumbnailCacheKey(e,t){return`${e}::${t!=null?t:"0"}`}function ehSafeText(e,t){return e&&typeof e.text=="string"?e.text:t}function ehSafeAttr(e,t,n){return e&&e.attributes&&typeof e.attributes[t]<"u"?e.attributes[t]:n}function parseGalleryList({document:e,source:t,url:n,isLeaderBoard:i}){function a(o,c){let u=o?o.match(/\d+/):null;if(!u)return c;let h=Number(u[0]);return isNaN(h)?c:h}const r=i?1:0,l=[];for(let o of e.querySelectorAll("table.itg.gltc > tbody > tr"))try{let c=o.children.length>1+r?o.children[1+r]:null;if(!c)continue;let u=c.children.length>2?c.children[2]:null,h=ehSafeText(u&&u.children.length>0?u.children[0]:null,""),d=t.getStarsFromPosition(ehSafeAttr(u&&u.children.length>1?u.children[1]:null,"style","")),g=c;g&&g.children.length>1&&(g=g.children[1]),g&&g.children.length>0&&(g=g.children[0]),g&&g.children.length>0&&(g=g.children[0]);let p=ehSafeAttr(g,"src","");p&&p[0]==="d"&&(p=ehSafeAttr(g,"data-src",p));let m=o.children.length>2+r?o.children[2+r]:null,f=m&&m.children.length>0?m.children[0]:null,y=ehSafeText(f&&f.children.length>0?f.children[0]:null,"Unknown"),k=ehSafeAttr(f,"href",""),S="",w=0;try{if(n.includes("/favorites.php")){let v=c;v.children.length>1&&(v=v.children[1]),v.children.length>1&&(v=v.children[1]),v.children.length>1&&(v=v.children[1]),w=a(ehSafeText(v&&v.children.length>1?v.children[1]:null,""),0)}else{let v=o.children.length>3+r?o.children[3+r]:null;w=a(ehSafeText(v&&v.children.length>1?v.children[1]:null,""),0);let C=null;v&&v.children.length>0&&(C=v.children[0]),C&&C.children.length>0&&(C=C.children[0]),S=ehSafeText(C,"")}}catch(v){}let q=[],F=null,A=f&&f.children.length>1?f.children[1]:null;for(let v of A?A.children:[]){let C=ehSafeAttr(v,"title","");if(C){if(C.startsWith("language:")){let b=C.split(":")[1].trim();F=b==="translated"?F:b;continue}q.push(C)}}l.push(new Comic({id:k,title:y,subTitle:S,cover:p,tags:q,description:h,stars:d,maxPage:w,language:F}))}catch(c){}for(let o of e.querySelectorAll("div.gl1t"))try{let c=ehSafeText(o.querySelector("a"),"Unknown"),u=o.querySelectorAll("div.gl5t > div > div"),h=u.find(y=>!isNaN(Date.parse(y.text)));h=ehSafeText(h,"");let d=ehSafeAttr(o.querySelector("img"),"src",""),g=t.getStarsFromPosition(ehSafeAttr(o.querySelector("div.gl5t > div > div.ir"),"style","")),p=ehSafeAttr(o.querySelector("a"),"href",""),m=u.find(y=>y.text.includes("page")),f=a(ehSafeText(m,""),0);l.push(new Comic({id:p,title:c,cover:d,description:h,stars:g,maxPage:f}))}catch(c){}for(let o of e.querySelectorAll("table.itg.glte > tbody > tr"))try{let c=ehSafeText(o.querySelector("td.gl2e > div > a > div > div.glink"),"Unknown"),u=o.querySelectorAll("td.gl2e > div > div.gl3e > div"),h=ehSafeText(u.find(w=>!isNaN(Date.parse(w.text))),"Unknown"),d=ehSafeText(o.querySelector("td.gl2e > div > div.gl3e > div > a"),"Unknown"),g=ehSafeAttr(o.querySelector("td.gl1e > div > a > img"),"src",""),p=t.getStarsFromPosition(ehSafeAttr(o.querySelector("td.gl2e > div > div.gl3e > div.ir"),"style","")),m=ehSafeAttr(o.querySelector("td.gl1e > div > a"),"href",""),f=o.querySelectorAll("div.gt, div.gtl").map(w=>ehSafeAttr(w,"title",""));f=f.filter(w=>!!w);let y=a(ehSafeText(u.find(w=>w.text.includes("page")),""),0),k=null,S=f.find(w=>w.startsWith("language:")&&!w.includes("translated"));S&&S.includes(":")&&(k=S.split(":")[1].trim()),l.push(new Comic({id:m,title:c,subTitle:d,cover:g,tags:f,description:h,stars:p,maxPage:y,language:k}))}catch(c){}for(let o of e.querySelectorAll("table.itg.gltm > tbody > tr"))try{let c=ehSafeText(o.querySelector("td.gl3m > a > div.glink"),"Unknown"),u=o.querySelectorAll("td.gl2m > div"),h=ehSafeText(u.find(y=>!isNaN(Date.parse(y.text))),"Unknown"),d=ehSafeText(o.querySelector("td.gl5m > div > a"),"Unknown"),g=o.querySelector("td.gl2m > div > div > img"),p=ehSafeAttr(g,"src","");p&&p[0]==="d"&&(p=ehSafeAttr(g,"data-src",p));let m=t.getStarsFromPosition(ehSafeAttr(o.querySelector("td.gl4m > div.ir"),"style","")),f=ehSafeAttr(o.querySelector("td.gl3m > a"),"href","");l.push(new Comic({id:f,title:c,subTitle:d,cover:p,description:h,stars:m}))}catch(c){}const s=ehSafeAttr(e.querySelector("a#dnext"),"href",void 0);return{comics:l,next:s}}function parseGalleryDetails(e){function t(b,x){if(!b)return null;let _=x.exec(b);return _?_[0]:null}let n=new Map;for(let b of e.querySelectorAll("div#taglist > table > tbody > tr")){let x=b.children.length>0?b.children[0]:null,_=b.children.length>1?b.children[1]:null,U=ehSafeText(x,"");if(!U)continue;let P=[],D=_?_.children:[];for(let $ of D)try{let R=$.children.length>0?$.children[0]:null,E=R&&R.attributes?R.attributes.onclick:null;if(!E)continue;let N=E.split(":");if(N.length<2)continue;let H=N[1].split("'")[0];H&&P.push(H)}catch(R){}n.set(U.substring(0,U.length-1),P)}let i="1";for(let b of e.querySelectorAll("td.gdt2"))if(b.text.includes("page")){let x=t(b.text,/\d+/);x&&(i=x)}let a=ehSafeText(e.querySelector("a#favoritelink"),"")!==" Add to Favorites",r=null;if(a){let b=e.querySelector("div#fav"),x=null;if(b&&b.children.length>0&&b.children[0].attributes&&(x=b.children[0].attributes.style),x&&x.includes("background-position:0px -")){let _=x.split("background-position:0px -");if(_.length>1){let U=_[1].split("px;")[0],P=Number(U);isNaN(P)||(r=((P-2)/19).toString())}}}let l="",s=e.querySelector("div#gleft > div#gd1 > div"),o=s&&s.attributes?s.attributes.style:"",c=RegExp("https?://([-a-zA-Z0-9.]+(/\\S*)?\\.(?:jpg|jpeg|gif|png|webp))").exec(o||"");c&&(l=c[0]);let u=e.getElementById("gdn"),h=u&&u.children.length>0?u.children[0].text:void 0,d=e.getElementById("rating_label"),g=d?d.text:"",p=g?g.split(":"):[],m=p.length>1?p[1].trim():"0",f=Number(m),y=ehSafeText(e.querySelector("div.cs"),"Unknown");n.set("Category",[y]),h&&n.set("uploader",[h]);let k=ehSafeText(e.querySelector("div#gdd > table > tbody > tr > td.gdt2"),""),S=e.querySelectorAll("script").find(b=>b.text.includes("var token")),w=RegExp("var\\s+(\\w+)\\s*=\\s*(.*?);","g"),q=new Map,F=S&&S.text?S.text:"",A;for(;(A=w.exec(F))!==null;)q.set(A[1],A[2]);let v=ehSafeText(e.querySelector("h1#gn"),"Unknown"),C=ehSafeText(e.querySelector("h1#gj"),null);return C!=null&&C.trim()===""&&(C=null),{title:v,subtitle:C,coverPath:l,tags:n,stars:f,maxPage:Number(i),isFavorited:a,folder:r,time:k,token:q.get("token"),apikey:q.get("apikey"),uid:q.get("apiuid")}}function parseThumbnailPage(e,t){const n=u=>{let h=ehSafeAttr(u,"style","");if(!h)return"";let d=0,g=0,p=h.match(/width:(\d+)px/),m=h.match(/height:(\d+)px/);p&&(d=Number(p[1])),m&&(g=Number(m[1]));let f=h.split("background:transparent url(");if(f.length<2)return"";let y=f[1],k=y.split(")")[0];if(!k)return"";let S="";if(y.includes("px")){let w=y.split(") -");if(w.length>1){let q=Number(w[1].split("px")[0]);isNaN(q)||(S+=`x=${q}-${q+d}`)}}return g&&(S+=`${S?"&":""}y=0-${g}`),S&&(k+=`@${S}`),k},i=(u,h)=>e.querySelectorAll(u).map(d=>h(d)).filter(d=>!!d);let a=e.querySelectorAll("div.gdtm > div").map(u=>n(u)).filter(u=>!!u);if(a.push(...i("div.gdtl > a > img",u=>ehSafeAttr(u,"src",""))),a.length===0){const u=["div.gt100 > a > div","div.gt200 > a > div"];for(let h of u)a.push(...i(h,d=>{let g=d.children.length===0?d:d.children[0];return n(g)}))}let r=i("table.ptb > tbody > tr > td > a",u=>ehSafeAttr(u,"href","")),l=0;for(let u of r){let h=u.split("="),d=Number(h.length>1?h[1]:"");!isNaN(d)&&d>l&&(l=d)}let s=t?Number(t):0;s+=1;let o=s>l?null:s.toString(),c=i("div#gdt a",u=>ehSafeAttr(u,"href",""));return{thumbnails:a,urls:c,next:o}}function parseDispatchKey(e){let t=e.querySelectorAll("script"),n=null,i=null;for(let r of t){let l=ehSafeText(r,"");if(!n&&l.includes("showkey")&&(n=r),!i&&l.includes("mpvkey")&&(i=r),n&&i)break}if(n){let r=RegExp('showkey="(.*?)"',"g").exec(ehSafeText(n,""));if(r)return{showkey:r[1]}}let a=ehSafeText(i,"");if(a){let r="",l=[],s=a.split(";"),o=s.find(u=>u.includes("mpvkey"));if(o){let u=o.replace(/ /g,"").split("=");u.length>1&&(r=u[1].replace(/"/g,""))}let c=s.find(u=>u.includes("imagelist"));if(c){let u=c.replace(/ /g,"").split("=");if(u.length>1)try{let h=JSON.parse(u[1]);l=Array.isArray(h)?h.map(d=>d&&typeof d.k<"u"?d.k:null).filter(d=>d!=null):[]}catch(h){l=[]}}if(r||l.length>0)return{mpvkey:r,imageKeys:l}}throw"Failed to get dispatch key"}function parseComments(e){let t=[];for(let n of e.querySelectorAll("div.c1")){let i=ehSafeText(n.querySelector("div.c3 > a"),""),a=n.querySelector("div.c3"),r=a&&a.text?a.text:null,l=r?r.split("Posted on"):[],s=l.length>1?l[1]:"",o=s?s.split("by"):[],c=o.length>0?o[0]:"",u=c&&c.trim?c.trim():"unknown",h="",d=n.querySelector("div.c6");typeof APP<"u"&&APP&&APP.version||typeof appVersion<"u"?h=d&&typeof d.innerHTML=="string"?d.innerHTML:"":h=ehSafeText(d,"");let g=Number(ehSafeText(n.querySelector("div.c5 > span"),""));isNaN(g)&&(g=null);let p="0",m=ehSafeAttr(n.previousElementSibling,"name"),f=m?m.match(/\d+/):null;f&&(p=f[0]);let y=ehSafeAttr(n.querySelector(`a#comment_vote_up_${p}`),"style"),k=ehSafeAttr(n.querySelector(`a#comment_vote_down_${p}`),"style"),S=typeof y=="string"&&y.length>0,w=typeof k=="string"&&k.length>0;t.push(new Comment({id:p,content:h,time:u,userName:i,score:g,voteStatus:S?1:w?-1:0}))}return{comments:t,maxPage:1}}function parseArchiveOptions(e,t){let n=e.querySelector("div#db"),i=t.includes("exhentai")?1:3,a=[],r=e.querySelector("table");if(r){let o=r.querySelectorAll("td");for(let c of o){let u=c.querySelector("a");if(u){let h=u.attributes?u.attributes.onclick:null,d=h?h.match(/do_hathdl\('([^']+)'\)/):null;if(d){let g=d[1],p=ehSafeText(u,"Unknown"),m=c.querySelectorAll("p"),f=m.length>1?ehSafeText(m[1],"Unknown"):"Unknown",y=m.length>2?ehSafeText(m[2],"Unknown"):"Unknown";a.push({id:`h@h_${g}`,title:`H@H ${p}`,description:`Size: ${f}, Cost: ${y}`})}}}}let l=null;if(n&&n.children.length>i&&n.children[i].children.length>0&&(l=n.children[i].children[0]),l){let o=ehSafeText(l.querySelector("div > strong"),"Unknown"),c=ehSafeText(l.querySelector("p > strong"),"Unknown");a.push({id:"0",title:"Original",description:`Cost: ${o}, Size: ${c}`})}let s=null;if(n&&n.children.length>i&&n.children[i].children.length>1&&(s=n.children[i].children[1]),s){let o=ehSafeText(s.querySelector("div > strong"),"Unknown"),c=ehSafeText(s.querySelector("p > strong"),"Unknown");a.push({id:"1",title:"Resample",description:`Cost: ${o}, Size: ${c}`})}return a}function createSearchFeature(e){return{loadNext:async(t,n,i)=>{let a=[];try{a=JSON.parse(n[0])}catch(c){throw"Failed to parse search options"}let r=n[1],l=n[2],s=1023;Array.isArray(a)||(a=[a]);for(let c of a)s-=1<<Number(c);l&&!t.includes("language:")&&(t+=` language:${l}`);let o=buildSearchUrl(e.baseUrl,t,s,r);return e.getGalleries(i!=null?i:o,!1)},optionList:[{type:"multi-select",options:["0-Misc","1-Doujinshi","2-Manga","3-Artist CG","4-Game CG","5-Image Set","6-Cosplay","7-Asian Porn","8-Non-H","9-Western"],label:"Category",default:["0","1","2","3","4","5","6","7","8","9"]},{type:"dropdown",options:["-<none>","0-0","1-1","2-2","3-3","4-4","5-5"],label:"Min Stars"},{type:"dropdown",options:["-<none>","chinese-Chinese","english-English","japanese-Japanese"],label:"Language"}],enableTagsSuggestions:!0}}function createFavoritesFeature(e){return{multiFolder:!0,singleFolderForSingleComic:!0,addOrDelFavorite:async(t,n,i,a)=>{let r=e.parseUrl(t),l=r.id,s=r.token;const o=buildGalleryPopupUrl(e.baseUrl,l,s);if(i){let c=await e.requestClient.post(o,{},buildAddFavoriteForm(n),{action:"Failed to add favorite",requestKey:`favorite:add:${t}:${n}`,mutation:!0,maxRetries:0,headerProfile:"form-urlencoded"});return e.requireStatus("Failed to add favorite",c),e.requireHtmlBody("Failed to add favorite",c),"ok"}else{let c=await e.requestClient.post(o,{},buildDeleteFavoriteForm(),{action:"Failed to delete favorite",requestKey:`favorite:del:${t}`,mutation:!0,maxRetries:0,headerProfile:"form-urlencoded"});return e.requireStatus("Failed to delete favorite",c),e.requireHtmlBody("Failed to delete favorite",c),"ok"}},loadFolders:async t=>{try{await e.checkEHEvent()}catch(r){}let n=await e.requestClient.get(buildFavoritesUrl(e.baseUrl,"-1"),{},{action:"Failed to load favorite folders",requestKey:"favorites:folders"});e.requireStatus("Failed to load favorite folders",n),e.requireHtmlBody("Failed to load favorite folders",n);let i=await e.withDocument(n.body,async r=>{var l,s,o;let c=new Map;c.set("-1","All");let u=0;for(let h of r.querySelectorAll("div.fp")){if(h.text==="Show All Favorites")continue;let d=(s=(l=h.children[2])==null?void 0:l.text)!=null?s:`Favorite ${c.size}`,g=(o=h.children[0])==null?void 0:o.text;g&&(d+=` (${g})`,u+=+g),c.set((c.size-1).toString(),d)}return c.set("-1",`All (${u})`),c}),a=[];if(t){let r=await e.comic.loadInfo(t);r.isFavorite&&a.push(r.folder)}return{folders:i,favorited:a}},loadNext:async(t,n)=>{let i=buildFavoritesUrl(e.baseUrl,n);return e.getGalleries(t!=null?t:i,!1)}}}function createComicFeature(e){return{loadInfo:async t=>{if(e.galleryInfoCache.has(t))return e.galleryInfoCache.get(t);e.checkEHEvent().catch(()=>{});let n=await e.requestClient.get(t,{},{action:"Failed to load gallery details",requestKey:`gallery:${t}`,headerProfile:"gallery-view"});e.requireStatus("Failed to load gallery details",n),e.requireHtmlBody("Failed to load gallery details",n);let i=await e.withDocument(n.body,async a=>{var r;if(e.isLogged&&e.loadSetting("hvevent")){const c=a.getElementById("eventpane");if(c!=null){const u=(r=c.querySelector("div > a"))==null?void 0:r.attributes.href;u!=null&&UI.showDialog("HentaiVerse",e.translate("hentaiverse"),[{text:e.translate("cancel"),callback:()=>{}},{text:e.translate("fight"),callback:()=>{UI.launchUrl(u)}}])}}const l=parseGalleryDetails(a);let s=e.comic.parseComments(a),o=new ComicDetails({id:t,title:l.title,subTitle:l.subtitle,cover:l.coverPath,tags:l.tags,stars:l.stars,maxPage:l.maxPage,isFavorite:l.isFavorited,uploadTime:l.time,url:t,comments:s.comments});return o.folder=l.folder,o.token=l.token,e.apikey=l.apikey,e.apikey&&e.apikey[0]==='"'&&(e.apikey=e.apikey.substring(1,e.apikey.length-1)),e.uid=l.uid,o});return e.galleryInfoCache.set(t,i),i},loadThumbnails:async(t,n)=>{const i=thumbnailCacheKey(t,n);if(e.thumbnailCache.has(i))return e.thumbnailCache.get(i);let a=buildGalleryPageUrl(t,n),r=await e.requestClient.get(a,{"cache-time":"long","prevent-parallel":"true"},{action:"Failed to load thumbnails",requestKey:`thumbnails:${i}`,headerProfile:"gallery-view"});e.requireStatus("Failed to load thumbnails",r),e.requireHtmlBody("Failed to load thumbnails",r);const l=await e.withDocument(r.body,async s=>parseThumbnailPage(s,n));return e.thumbnailCache.set(i,l),l},starRating:async(t,n)=>{const i=e.parseUrl(t);let a=await e.requestClient.post(e.apiUrl,{},buildRateGalleryPayload({galleryId:i.id,token:i.token,rating:n,apikey:e.apikey,apiuid:e.uid}),{action:"Failed to submit rating",requestKey:`rate:${t}:${n}`,mutation:!0,maxRetries:0,classifyBody:!1,headerProfile:"json-api"});return e.requireStatus("Failed to submit rating",a),"ok"},getKey:async t=>{if(e.keyCache.has(t))return e.keyCache.get(t);let n=await e.requestClient.get(t,{"cache-time":"long","prevent-parallel":"true"},{action:"Failed to load dispatch key",requestKey:`key:${t}`});e.requireStatus("Failed to load dispatch key",n),e.requireHtmlBody("Failed to load dispatch key",n);const i=await e.withDocument(n.body,async a=>parseDispatchKey(a));return e.keyCache.set(t,i),i},loadEp:async(t,n)=>{let i=await e.comic.loadInfo(t);return{images:Array.from({length:i.maxPage},(a,r)=>r.toString())}},onImageLoad:async(t,n,i,a)=>e.imageSessions.load({image:t,comicId:n,epId:i,nl:a,attempt:0}),onThumbnailLoad:t=>(t=normalizeThumbnailHost(t),{url:t,headers:e.buildRequestHeaders("GET",t,{},{headerProfile:"thumbnail"})}),parseComments:t=>parseComments(t),loadComments:async(t,n,i,a)=>{let r=await e.requestClient.get(buildCommentsUrl(t),{},{action:"Failed to load comments",requestKey:`comments:${t}`,headerProfile:"gallery-view"});return e.requireStatus("Failed to load comments",r),e.requireHtmlBody("Failed to load comments",r),e.withDocument(r.body,async l=>e.comic.parseComments(l))},sendComment:async(t,n,i,a)=>{let r=await e.requestClient.post(t,{},buildCommentForm(i),{action:"Failed to submit comment",requestKey:`comment:${t}`,mutation:!0,maxRetries:0,headerProfile:"form-urlencoded",refererUrl:t});if(r.status>=400)throw e.formatResponseError("Failed to submit comment",r);return e.requireHtmlBody("Failed to submit comment",r),await e.withDocument(r.body,async l=>{const s=l.querySelector("p.br");if(s)throw s.text}),"ok"},voteComment:async(t,n,i,a,r)=>{if(e.apikey==null||e.uid==null)throw"Login required";const l=e.parseUrl(t);let s=await e.requestClient.post(e.apiUrl,{},buildVoteCommentPayload({galleryId:l.id,token:l.token,commentId:i,isUp:a,apikey:e.apikey,apiuid:e.uid}),{action:"Failed to vote comment",requestKey:`vote:${t}:${i}:${a?"up":"down"}`,mutation:!0,maxRetries:0,classifyBody:!1,headerProfile:"json-api"});e.requireStatus("Failed to vote comment",s);let o=e.parseJsonResponse("Failed to vote comment",s);if(o.error)throw o.error;return o.comment_score},archive:{getArchives:async t=>{await e.comic.loadInfo(t);let n=e.parseUrl(t),i=n.id,a=n.token;const r=buildArchiverUrl(e.baseUrl,i,a);let l=await e.requestClient.get(r,{},{action:"Failed to load archive options",requestKey:`archive:options:${t}`});return e.requireStatus("Failed to load archive options",l),e.requireHtmlBody("Failed to load archive options",l),e.withDocument(l.body,async s=>parseArchiveOptions(s,e.baseUrl))},getDownloadUrl:async(t,n)=>{let i=e.parseUrl(t),a=i.id,r=i.token;const l=buildArchiverUrl(e.baseUrl,a,r);if(n.startsWith("h@h_")){let d=n.substring(4),g=await e.requestClient.post(l,{},buildHathDownloadForm(d),{action:"Failed to send H@H download command",requestKey:`archive:hath:${t}:${d}`,mutation:!0,maxRetries:0,headerProfile:"form-urlencoded"});e.requireStatus("Failed to send H@H download command",g),e.requireHtmlBody("Failed to send H@H download command",g),await e.withDocument(g.body,async m=>{let f=m.querySelector("p.br");if(f){let y=f.text;throw y.includes("H@H client")?"You need an H@H client associated with your account to use this feature":y.includes("offline")?"Your H@H client appears to be offline. Please start it and try again":y.includes("resolution")?"This gallery cannot be downloaded at the selected resolution":y}});let p=d==="org"?"Original":d==="800"?"800x":d==="1280"?"1280x":d==="1920"?"1920x":d==="2560"?"2560x":d;return""}let s=await e.requestClient.post(l,{},buildArchiveDownloadForm(n),{action:"Failed to create archive download",requestKey:`archive:create:${t}:${n}`,mutation:!0,maxRetries:0,headerProfile:"form-urlencoded"});e.requireStatus("Failed to create archive download",s),e.requireHtmlBody("Failed to create archive download",s);let o=await e.withDocument(s.body,async d=>{var g;return(g=d.querySelector("a"))==null?void 0:g.attributes.href});if(!o)throw"Failed to get download link";let c=await e.requestClient.get(o,{},{action:"Failed to load archive download page",requestKey:`archive:page:${o}`,networkClient:"dart-io"});e.requireStatus("Failed to load archive download page",c),e.requireHtmlBody("Failed to load archive download page",c);let u=await e.withDocument(c.body,async d=>{var g;return(g=d.querySelector("a"))==null?void 0:g.attributes.href}),h=buildArchiveResultUrl(o,u);if(!h)throw"Failed to build final download URL";if((await e.requestClient.head(h,{},{action:"Failed to validate archive link",requestKey:`archive:head:${h}`,classifyBody:!1,networkClient:"dart-io"})).status===410)throw"IP quota exhausted.";return h}},onClickTag:(t,n)=>t=="Category"?{page:"search",attributes:{keyword:"",options:[["misc","doujinshi","manga","artist cg","game cg","image set","cosplay","asian porn","non-h","western"].indexOf(n.toLowerCase()).toString(),"",""]}}:(n.includes(" ")&&(n=`"${n}"`),{action:"search",keyword:`${t}:${n}`,param:null}),link:{domains:["e-hentai.org","exhentai.org"],linkToId:t=>normalizeGalleryLink(e.baseUrl,t)},enableTagsTranslate:!0}}function createSettings(e){return Object.freeze({domain:{title:"domain",type:"select",options:[{value:"e-hentai.org"},{value:"exhentai.org"}],default:"e-hentai.org"},ehevent:{title:"ehevent",type:"switch",default:!1},hvevent:{title:"hvevent",type:"switch",default:!1},account_switch:{title:"accountSwitch",type:"callback",buttonText:"accountSwitchButton",callback:async()=>{let t=e.loadAccountStore();if(!t.profiles.length){UI.showMessage(e.translate("noSavedAccounts"));return}let n=t.profiles.map((l,s)=>{let o=e.getAccountDisplayName(l,s);return t.activeProfileId===l.id?`${o} *`:o}),i=t.profiles.findIndex(l=>l.id===t.activeProfileId);i<0&&(i=0);let a=await UI.showSelectDialog(e.translate("accountSwitch"),n,i);if(a==null||a<0||a>=t.profiles.length)return;let r=t.profiles[a];await e.activateAccountProfile(r.id),UI.showMessage(e.translate("accountSwitched"))}}})}function freezeLocaleTable(e){return Object.freeze(e)}const commonKeys=freezeLocaleTable({"H@H Original":"H@H Original","H@H 800x":"H@H 800x","H@H 1280x":"H@H 1280x","H@H 1920x":"H@H 1920x","H@H 2560x":"H@H 2560x"}),enBase=freezeLocaleTable({domain:"Domain",ehevent:"Trigger Dawn Event",hvevent:"HV Encounter Alert",hentaiverse:"You have encountered a monster!",fight:"Fight",cancel:"Cancel",language:"Language",artist:"Artist",male:"Male",female:"Female",mixed:"Mixed",other:"Other",parody:"Parody",character:"Character",group:"Group",cosplayer:"Cosplayer",reclass:"Reclass",uploader:"Uploader",Languages:"Languages",Artists:"Artists",Characters:"Characters",Groups:"Groups",Tags:"Tags",Parodies:"Parodies",Categories:"Categories",Category:"Category","Min Stars":"Min Stars",Language:"Language",Original:"Original",Resample:"Resample",account:"Account",accountSwitch:"Switch Account",accountSwitchButton:"Choose Account",noSavedAccounts:"No saved accounts",accountSwitched:"Account switched"}),zhCNBase=freezeLocaleTable({domain:"域名",ehevent:"触发黎明事件",hvevent:"提示HV遭遇战",hentaiverse:"你遇到了怪物！",fight:"战斗",cancel:"取消",language:"语言",artist:"画师",male:"男性",female:"女性",mixed:"混合",other:"其它",parody:"原作",character:"角色",group:"团队",cosplayer:"Coser",reclass:"重新分类",uploader:"上传者",Languages:"语言",Artists:"画师",Characters:"角色",Groups:"团队",Tags:"标签",Parodies:"原作",Categories:"分类",Category:"分类","Min Stars":"最少星星",Language:"语言",Original:"原版",Resample:"重采样",account:"账号",accountSwitch:"切换账号",accountSwitchButton:"选择账号",noSavedAccounts:"没有已保存的账号",accountSwitched:"已切换账号"}),zhTWBase=freezeLocaleTable({domain:"域名",ehevent:"觸發黎明事件",hvevent:"提示HV遭遇戰",hentaiverse:"你遇到了怪物！",fight:"戰鬥",cancel:"取消",language:"語言",artist:"畫師",male:"男性",female:"女性",mixed:"混合",other:"其他",parody:"原作",character:"角色",group:"團隊",cosplayer:"Coser",reclass:"重新分類",uploader:"上傳者",Languages:"語言",Artists:"畫師",Characters:"角色",Groups:"團隊",Tags:"標籤",Parodies:"原作",Categories:"分類",Category:"分類","Min Stars":"最少星星",Language:"語言",Original:"原版",Resample:"重採樣",account:"帳號",accountSwitch:"切換帳號",accountSwitchButton:"選擇帳號",noSavedAccounts:"沒有已儲存的帳號",accountSwitched:"已切換帳號"}),enLocale=freezeLocaleTable({...enBase,...commonKeys}),zhCNLocale=freezeLocaleTable({...zhCNBase,...commonKeys}),zhTWLocale=freezeLocaleTable({...zhTWBase,...commonKeys}),i18n=Object.freeze({zh_CN:zhCNLocale,zh_Hans:zhCNLocale,zh_TW:zhTWLocale,zh_HK:zhTWLocale,en_US:enLocale,en:enLocale});function createEhentaiAccountFeature(e){return{loginWithWebview:{url:buildForumsLoginUrl(),checkStatus:(t,n)=>n==="E-Hentai Forums",onLoginSuccess:async()=>{let t=await Network.getCookies(buildForumsCookieUrl()),n=[];t.forEach(i=>{if(!i||!i.name||!e.accountFieldNames.includes(String(i.name)))return;let a=String(i.value||"");a.length!==0&&(n.push(new Cookie({name:String(i.name),value:a,domain:".e-hentai.org"})),n.push(new Cookie({name:String(i.name),value:a,domain:".exhentai.org"})))}),n.length>0&&(Network.setCookies(buildEhCookieUrl(),n),Network.setCookies(buildExCookieUrl(),n));try{await e.captureAccountFromCookieJar("")}catch(i){}}},loginWithCookies:{fields:["ipb_member_id","ipb_pass_hash","igneous","star"],validate:async t=>{if(t.length!==4||t[0].length===0||t[1].length===0)return!1;e.applyCookiesFromValues(t);let n=await e.requestClient.get(buildForumsHomeUrl(),{},{action:"Failed to validate forum cookies",requestKey:"forums:cookie-validate",classifyBody:!1,headerProfile:"forums-browser",refererUrl:buildForumsIndexRefererUrl()});if(n.status!==200)return!1;let i=null;return await e.withDocument(n.body,async a=>{let r=a.querySelector("div#userlinks > p.home > b > a");return r?(i=r.text,!0):!1})?(e.upsertAccountProfile(t,i||""),!0):!1}},logout:()=>{e.logoutAccountSession()},registerWebsite:null}}const EHENTAI_EXPLORE_PAGES=[{title:"eh latest",url:e=>e.baseUrl},{title:"eh popular",url:e=>buildPopularUrl(e.baseUrl)},{title:"eh watched",url:e=>buildWatchedUrl(e.baseUrl),requiresLogin:!0}],EHENTAI_RANKING=[["15","yesterday"],["13","month"],["12","year"],["11","all"]];function createMappedExploreFeature(e,t){return t.map(n=>({title:n.title,type:"multiPageComicList",loadNext:async i=>{if(n.requiresLogin&&!e.isLogged)return UI.showMessage("Need login first"),{comics:[],next:null};let a=i!=null?i:n.url(e);return e.getGalleries(a,!1)}}))}function createEhentaiExploreFeature(e){return createMappedExploreFeature(e,EHENTAI_EXPLORE_PAGES)}function createEhentaiCategory(){return{title:"ehentai",parts:[],enableRankingPage:!0}}function createEhentaiCategoryComics(e){return{ranking:{options:EHENTAI_RANKING.map(t=>`${t[0]}-${t[1]}`),load:async(t,n)=>{let i=(await e.getGalleries(buildToplistUrl(buildBaseUrl("e-hentai.org"),t,n-1),!0)).comics;return e.loadSetting("domain")==="exhentai.org"&&i.forEach(a=>{a.id=a.id.replace("e-hentai","exhentai")}),{comics:i,maxPage:200}}}}}class EhentaiRequestClient{constructor(t){this.source=t,this._managedClient=null}get(t,n={},i={}){return this._getManagedClient().get(t,n,i)}post(t,n={},i=null,a={}){return this._getManagedClient().post(t,n,i,a)}head(t,n={},i={}){return this._getManagedClient().head(t,n,i)}_getManagedClient(){return this._managedClient||(this._managedClient=createManagedRequestClient(this.source,{domainKeyResolver:t=>domainKey(t),shouldCooldown:(t,n,i)=>{if(!n.classifyBody)return!1;const a=String(t&&t.body||"");return hasNonWhitespaceText(a)?i.isAbuseResponseBody(a):!1}})),this._managedClient}}class ImageLoadingSessionManager{constructor(t){this.source=t,this.pendingSessions=new Map}async ensureSession(t){const n=this.source.imageSessionCache.get(t);if(n)return n;if(this.pendingSessions.has(t))return this.pendingSessions.get(t);const i=this._createSession(t);this.pendingSessions.set(t,i);try{return await i}finally{this.pendingSessions.delete(t)}}async _createSession(t){const n=await this.source.comic.loadThumbnails(t,null);if(!n.urls||n.urls.length===0)throw"Failed to load image session: no thumbnail page URLs";const i=await this.source.comic.getKey(n.urls[0]),a={comicId:t,firstPage:n,key:i,attempts:new Map};return this.source.imageSessionCache.set(t,a),a}async getPageUrl(t,n){var i;if(n<0)throw`Invalid page index: ${n}`;if(n<t.firstPage.urls.length)return t.firstPage.urls[n];const a=t.firstPage.thumbnails.length;if(!a)throw"Failed to resolve page URL: empty thumbnail page";const r=Math.floor(n/a),l=n%a,s=(i=(await this.source.comic.loadThumbnails(t.comicId,r.toString())).urls)==null?void 0:i[l];if(!s)throw`Failed to resolve page URL for page ${n}`;return s}async dispatchImage({comicId:t,page:n,nl:i}){var a;const r=await this.ensureSession(t),l=this.source.parseUrl(t),s=i||"initial";if(r.key.mpvkey){const p=(a=r.key.imageKeys)==null?void 0:a[n];if(!p)throw`Failed to dispatch image: missing mpv image key for page ${n}`;const m=buildImageDispatchPayload({galleryId:l.id,imgKey:p,page:n+1,mpvkey:r.key.mpvkey,nl:i}),f=await this.source.requestClient.post(this.source.apiUrl,{},m,{action:"Failed to dispatch image",requestKey:`image:mpv:${t}:${n}:${p}:${s}`,mutation:!0,allowDedup:!1,maxRetries:0,classifyBody:!1,headerProfile:"json-api"}),y=this.source.parseJsonResponse("Failed to dispatch image",f),k=String(y.i||""),S=String(y.s||"");if(!k)throw"Failed to dispatch image: response missing image URL";return{url:k,nl:S}}const o=await this.getPageUrl(r,n),c=imageKeyFromPageUrl(o);if(!c)throw`Failed to dispatch image: missing showpage image key for page ${n}`;const u=buildShowPagePayload({galleryId:l.id,imgKey:c,page:n+1,showkey:r.key.showkey,nl:i}),h=await this.source.requestClient.post(this.source.apiUrl,{},u,{action:"Failed to dispatch image",requestKey:`image:show:${t}:${n}:${c}:${s}`,mutation:!0,allowDedup:!1,maxRetries:0,classifyBody:!1,headerProfile:"json-api"}),d=this.source.parseJsonResponse("Failed to dispatch image",h),g=this._parseNl(d.i6);return{url:this._parseImageSrc(d.i3),nl:g}}_parseNl(t){const n=String(t||""),i=/nl\('([^']+)'\)/.exec(n);return i?i[1]:null}_parseImageSrc(t){const n=String(t||""),i=/<img\b[^>]*\bsrc="([^"]+)"/i.exec(n);if(!i||!i[1])throw"Failed to parse image URL from dispatch response";return i[1]}createRetry({image:t,comicId:n,epId:i,nl:a,attempt:r}){return!a||r>=2?null:async()=>this.source.imageSessions.load({image:t,comicId:n,epId:i,nl:a,attempt:r+1})}async load({image:t,comicId:n,epId:i,nl:a,attempt:r=0}){const l=Number(t),s=await this.dispatchImage({comicId:n,page:l,nl:a});return{url:s.url,headers:this.source.buildRequestHeaders("GET",s.url,{},{headerProfile:"thumbnail"}),onLoadFailed:this.createRetry({image:t,comicId:n,epId:i,nl:s.nl,attempt:r})}}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(e,t,n){const i=String(e==null?"":e).trim()||t;return n?i.replace(/^\/+|\/+$/g,""):i}function resolvePluginUpdateUrl(e){const t=__veneraGetRuntimeGlobal(),n=t.__VENERA_RELEASE_AUTHORITY__&&typeof t.__VENERA_RELEASE_AUTHORITY__=="object"?t.__VENERA_RELEASE_AUTHORITY__:{},i=__veneraNormalizeAuthorityPart(n.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),a=__veneraNormalizeAuthorityPart(n.providerPath,"gh",!0),r=__veneraNormalizeAuthorityPart(n.repository,"mythic3011/venera-configs",!0),l=__veneraNormalizeAuthorityPart(n.releaseRef,"main",!1),s=__veneraNormalizeAuthorityPart(n.artifactPathPrefix,"dist/plugins",!0),o=String(e||"").replace(/^\/+/,"");if(!o)return`${i}/${a}/${r}@${l}`;const c=s?`${s}/${o}`:o,u=o.startsWith(`${s}/`)?o:c;return`${i}/${a}/${r}@${l}/${u}`}
+class Ehentai extends ComicSource {
+  constructor() {
+    super();
+    this.name = "ehentai";
+    this.key = "ehentai";
+    this.version = "1.2.0";
+    this.minAppVersion = "1.5.3";
+    this.url = resolvePluginUpdateUrl("ehentai.js");
+    this.apikey = null;
+    this.uid = null;
+    this._accountFieldNames = [
+      "ipb_member_id",
+      "ipb_pass_hash",
+      "igneous",
+      "star"
+    ];
+    this._cachedDomain = null;
+    this._cachedBaseUrl = null;
+    this._cachedApiUrl = null;
+    this._accountStoreCache = null;
+    this._abuseResponsePattern = /your ip address has been banned|access denied|request denied|temporarily banned/i;
+    this.requestState = {
+      queues: /* @__PURE__ */ new Map(),
+      inflight: /* @__PURE__ */ new Map(),
+      cooldownUntil: /* @__PURE__ */ new Map()
+    };
+    this.responseCache = /* @__PURE__ */ new Map();
+    this.thumbnailCache = /* @__PURE__ */ new Map();
+    this.keyCache = /* @__PURE__ */ new Map();
+    this.galleryInfoCache = /* @__PURE__ */ new Map();
+    this.imageSessionCache = /* @__PURE__ */ new Map();
+    this.account = createEhentaiAccountFeature(this);
+    this.explore = createEhentaiExploreFeature(this);
+    this.category = createEhentaiCategory();
+    this.categoryComics = createEhentaiCategoryComics(this);
+    this.search = createSearchFeature(this);
+    this.favorites = createFavoritesFeature(this);
+    this.comic = createComicFeature(this);
+    this.settings = createSettings(this);
+    this.translation = i18n;
+  }
+  parseUrl(url) {
+    return parseGalleryUrl(url);
+  }
+  get requestClient() {
+    if (!this._requestClient) {
+      this._requestClient = new EhentaiRequestClient(this);
+    }
+    return this._requestClient;
+  }
+  get imageSessions() {
+    if (!this._imageSessions) {
+      this._imageSessions = new ImageLoadingSessionManager(this);
+    }
+    return this._imageSessions;
+  }
+  getErrorMessage(error) {
+    return ehentaiGetErrorMessage(error);
+  }
+  isRedirectError(error) {
+    return ehentaiIsRedirectError(error);
+  }
+  isAbuseResponseBody(body) {
+    return ehentaiIsAbuseResponseBody(this, body);
+  }
+  hasNonWhitespace(text) {
+    return hasNonWhitespaceText(text);
+  }
+  firstNonWhitespaceChar(text) {
+    return ehentaiFirstNonWhitespaceChar(text);
+  }
+  formatRequestError(action, error) {
+    return ehentaiFormatRequestError(action, error);
+  }
+  formatResponseError(action, response) {
+    return ehentaiFormatResponseError(this, action, response);
+  }
+  requireStatus(action, response, expectedStatus = 200) {
+    return ehentaiRequireStatus(this, action, response, expectedStatus);
+  }
+  requireNonEmptyBody(action, response) {
+    return ehentaiRequireNonEmptyBody(this, action, response);
+  }
+  requireHtmlBody(action, response) {
+    return ehentaiRequireHtmlBody(this, action, response);
+  }
+  parseJsonResponse(action, response) {
+    return ehentaiParseJsonResponse(this, action, response);
+  }
+  async withDocument(html, parser) {
+    return ehentaiWithDocument(html, parser);
+  }
+  buildRequestHeaders(method, url, headers, options) {
+    return ehentaiBuildRequestHeaders(this, method, url, headers, options);
+  }
+  async checkEHEvent() {
+    return ehentaiCheckEvent(this);
+  }
+  get baseUrl() {
+    return ehentaiResolveBaseUrl(this);
+  }
+  get apiUrl() {
+    return ehentaiResolveApiUrl(this);
+  }
+  get accountFieldNames() {
+    return this._accountFieldNames;
+  }
+  normalizeAccountValues(values) {
+    return ehentaiNormalizeAccountValues(this, values);
+  }
+  createAccountCookies(values) {
+    return ehentaiCreateAccountCookies(this, values);
+  }
+  applyCookiesFromValues(values) {
+    return ehentaiApplyCookiesFromValues(this, values);
+  }
+  clearRuntimeCaches() {
+    return ehentaiClearRuntimeCaches(this);
+  }
+  clearSessionCookies() {
+    return ehentaiClearSessionCookies();
+  }
+  loadAccountStore() {
+    return ehentaiLoadAccountStore(this);
+  }
+  saveAccountStore(store) {
+    return ehentaiSaveAccountStore(this, store);
+  }
+  getAccountDisplayName(profile, index) {
+    return ehentaiGetAccountDisplayName(this, profile, index);
+  }
+  upsertAccountProfile(values, preferredName) {
+    return ehentaiUpsertAccountProfile(this, values, preferredName);
+  }
+  async captureAccountFromCookieJar(preferredName) {
+    return ehentaiCaptureAccountFromCookieJar(this, preferredName);
+  }
+  async collectAccountValuesFromCookieDomains() {
+    return ehentaiCollectAccountValuesFromCookieDomains(this);
+  }
+  async activateAccountProfile(profileId) {
+    return ehentaiActivateAccountProfile(this, profileId);
+  }
+  logoutAccountSession() {
+    return ehentaiLogoutAccountSession(this);
+  }
+  getStarsFromPosition(position) {
+    return ehentaiParseStarsFromPosition(position);
+  }
+  async onLoadFailed(reason = null) {
+    return ehentaiOnLoadFailed(this, reason);
+  }
+  async getGalleries(url, isLeaderBoard) {
+    return ehentaiGetGalleries(this, url, isLeaderBoard);
+  }
+}
+function hasValue(value) {
+  return value !== null && value !== void 0 && value !== "";
+}
+function buildEncodedPairs(params, includeValue) {
+  return Object.entries(params).filter(([, value]) => includeValue(value)).map(
+    ([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`
+  ).join("&");
+}
+function buildQuery(params) {
+  return buildEncodedPairs(params, hasValue);
+}
+function buildFormBody(params) {
+  return buildEncodedPairs(params, (value) => value !== null && value !== void 0);
+}
+const URL_HOSTS = {
+  EH: "e-hentai.org",
+  EX: "exhentai.org",
+  FORUMS: "forums.e-hentai.org",
+  API_EH: "api.e-hentai.org"
+};
+function buildBaseUrl(domain) {
+  return `https://${domain}`;
+}
+function buildPathUrl(baseUrl, path) {
+  const normalizedPath = String(path || "").replace(/^\/+/, "");
+  if (!normalizedPath) {
+    return String(baseUrl);
+  }
+  return `${baseUrl}/${normalizedPath}`;
+}
+function buildPathQueryUrl(baseUrl, path, params, keepTrailingQuestion = false) {
+  const base = buildPathUrl(baseUrl, path);
+  const query = buildQuery(params || {});
+  if (!query) {
+    return keepTrailingQuestion ? `${base}?` : base;
+  }
+  return `${base}?${query}`;
+}
+function buildApiUrl(baseUrl) {
+  if (baseUrl.includes(URL_HOSTS.EX)) {
+    return buildPathUrl(
+      buildBaseUrl(URL_HOSTS.EX),
+      "api.php"
+    );
+  }
+  return buildPathUrl(
+    buildBaseUrl(URL_HOSTS.API_EH),
+    "api.php"
+  );
+}
+function buildEhNewsUrl() {
+  return buildPathUrl(
+    buildBaseUrl(URL_HOSTS.EH),
+    "news.php"
+  );
+}
+function buildForumsLoginUrl() {
+  return buildPathQueryUrl(
+    buildBaseUrl(URL_HOSTS.FORUMS),
+    "index.php",
+    { act: "Login", CODE: "00" }
+  );
+}
+function buildForumsHomeUrl() {
+  return `${buildPathUrl(
+    buildBaseUrl(URL_HOSTS.FORUMS),
+    ""
+  )}/`;
+}
+function buildForumsIndexRefererUrl() {
+  return buildPathQueryUrl(
+    buildBaseUrl(URL_HOSTS.FORUMS),
+    "index.php",
+    {},
+    true
+  );
+}
+function buildEhCookieUrl() {
+  return buildBaseUrl(URL_HOSTS.EH);
+}
+function buildExCookieUrl() {
+  return buildBaseUrl(URL_HOSTS.EX);
+}
+function buildForumsCookieUrl() {
+  return buildBaseUrl(URL_HOSTS.FORUMS);
+}
+function buildPopularUrl(baseUrl) {
+  return buildPathUrl(baseUrl, "popular");
+}
+function buildWatchedUrl(baseUrl) {
+  return buildPathUrl(baseUrl, "watched");
+}
+function buildGalleryPageUrl(comicId, pageToken) {
+  if (!hasValue(pageToken)) {
+    return comicId;
+  }
+  return buildPathQueryUrl(comicId, "", { p: pageToken });
+}
+function parseGalleryUrl(url) {
+  const clean = String(url || "").split("?")[0].split("#")[0];
+  const segments = clean.split("/");
+  return { id: segments[4], token: segments[5] };
+}
+function buildFavoritesUrl(baseUrl, folderId) {
+  if (!hasValue(folderId) || folderId === "-1") {
+    return buildPathUrl(baseUrl, "favorites.php");
+  }
+  return buildPathQueryUrl(baseUrl, "favorites.php", {
+    favcat: folderId
+  });
+}
+function buildSearchUrl(baseUrl, keyword, fcats, stars) {
+  const query = {
+    f_search: keyword,
+    f_cats: fcats ? String(fcats) : null,
+    f_srdd: stars || null
+  };
+  return buildPathQueryUrl(baseUrl, "", query);
+}
+function buildToplistUrl(baseUrl, option, page) {
+  return buildPathQueryUrl(baseUrl, "toplist.php", {
+    tl: option,
+    p: page
+  });
+}
+function buildGalleryPopupUrl(baseUrl, galleryId, token) {
+  return buildPathQueryUrl(baseUrl, "gallerypopups.php", {
+    gid: galleryId,
+    t: token,
+    act: "addfav"
+  });
+}
+function buildArchiverUrl(baseUrl, gid, token) {
+  return buildPathQueryUrl(baseUrl, "archiver.php", {
+    gid,
+    token
+  });
+}
+function buildCommentsUrl(comicId) {
+  return buildPathQueryUrl(comicId, "", { hc: 1 });
+}
+function extractHost(url) {
+  const regex = /^(?:https?:\/\/)?(?:www\.)?([^\/]+)/i;
+  const match = String(url || "").match(regex);
+  return match ? match[1] : null;
+}
+function buildArchiveResultUrl(downloadPageUrl, hrefPath) {
+  const host = extractHost(downloadPageUrl);
+  if (!host || !hrefPath) {
+    return null;
+  }
+  return `${buildBaseUrl(host)}${String(hrefPath)}`;
+}
+function normalizeGalleryLink(baseUrl, url) {
+  const parsed = parseGalleryUrl(url);
+  if (!hasValue(parsed.id) || !hasValue(parsed.token)) {
+    return null;
+  }
+  return `${baseUrl}/g/${parsed.id}/${parsed.token}/`;
+}
+function normalizeThumbnailHost(url) {
+  if (String(url || "").includes("s.exhentai.org")) {
+    return String(url).replace("s.exhentai.org", "ehgt.org");
+  }
+  return url;
+}
+function imageKeyFromPageUrl(url) {
+  return String(url || "").split("/")[4] || "";
+}
+function defaultManagedDomainKey(url) {
+  try {
+    return new URL(String(url || "")).hostname || "default";
+  } catch (_) {
+    return "default";
+  }
+}
+function defaultManagedDispatch(method, url, headers, body) {
+  if (method === "GET") {
+    return Network.get(url, headers);
+  }
+  if (method === "POST") {
+    return Network.post(url, headers, body);
+  }
+  return Network.sendRequest(method, url, headers, body);
+}
+function defaultManagedRequestError(source, action, error) {
+  if (source && typeof source.formatRequestError === "function") {
+    return source.formatRequestError(action, error);
+  }
+  return `${action}: ${String(error)}`;
+}
+function defaultManagedResponseError(source, action, response) {
+  if (source && typeof source.formatResponseError === "function") {
+    return source.formatResponseError(action, response);
+  }
+  return `${action}: status=${response && response.status}`;
+}
+function normalizeManagedRequestHooks(hooks) {
+  return hooks && typeof hooks === "object" && !Array.isArray(hooks) ? hooks : {};
+}
+class ManagedRequestClient {
+  constructor(source, hooks) {
+    if (!source || typeof source !== "object") {
+      throw new Error("ManagedRequestClient requires plugin source");
+    }
+    if (!source.requestState || typeof source.requestState !== "object") {
+      throw new Error("ManagedRequestClient requires source.requestState");
+    }
+    this.source = source;
+    this.hooks = normalizeManagedRequestHooks(hooks);
+  }
+  get(url, headers, options) {
+    return this.send("GET", url, headers || {}, null, options || {});
+  }
+  post(url, headers, body, options) {
+    return this.send(
+      "POST",
+      url,
+      headers || {},
+      body == null ? null : body,
+      options || {}
+    );
+  }
+  head(url, headers, options) {
+    return this.send("HEAD", url, headers || {}, null, options || {});
+  }
+  async send(method, url, headers, body, options) {
+    const source = this.source;
+    const settings = options && typeof options === "object" && !Array.isArray(options) ? options : {};
+    const isMutation = settings.mutation == null ? method !== "GET" : settings.mutation === true;
+    const requestKey = settings.requestKey || defaultRequestKey(method, url, body, isMutation);
+    const domainKeyResolver = typeof this.hooks.domainKeyResolver === "function" ? this.hooks.domainKeyResolver : defaultManagedDomainKey;
+    const resolved = {
+      action: settings.action || `${method} ${url}`,
+      requestKey,
+      domainKey: settings.domainKey || domainKeyResolver(url, method, body, settings, source, this),
+      expectedStatus: settings.expectedStatus == null ? 200 : settings.expectedStatus,
+      maxRetries: settings.maxRetries == null ? method === "GET" ? 1 : 0 : settings.maxRetries,
+      cooldownMs: settings.cooldownMs == null ? 6e4 : settings.cooldownMs,
+      classifyBody: settings.classifyBody == null ? true : settings.classifyBody,
+      mutation: isMutation,
+      allowDedup: settings.allowDedup == null ? !isMutation : settings.allowDedup
+    };
+    const cooldownUntil = source.requestState.cooldownUntil.get(
+      resolved.domainKey
+    );
+    if (cooldownUntil && cooldownUntil > Date.now()) {
+      throw `${resolved.action} blocked: temporary cooldown in effect`;
+    }
+    const finalHeaders = this._resolveHeaders(
+      method,
+      url,
+      headers || {},
+      resolved
+    );
+    const inflightKey = resolved.requestKey;
+    if (resolved.allowDedup && inflightKey && source.requestState.inflight.has(inflightKey)) {
+      return source.requestState.inflight.get(inflightKey);
+    }
+    const run = createDomainQueue(
+      source.requestState,
+      resolved.domainKey,
+      () => {
+        return this._sendWithRetry(method, url, finalHeaders, body, resolved);
+      }
+    );
+    if (resolved.allowDedup && inflightKey) {
+      source.requestState.inflight.set(inflightKey, run);
+    }
+    try {
+      return await run;
+    } finally {
+      if (resolved.allowDedup && inflightKey) {
+        source.requestState.inflight.delete(inflightKey);
+      }
+    }
+  }
+  _resolveHeaders(method, url, headers, options) {
+    if (typeof this.hooks.buildHeaders === "function") {
+      return this.hooks.buildHeaders(
+        method,
+        url,
+        headers,
+        options,
+        this.source,
+        this
+      );
+    }
+    if (this.source && typeof this.source.buildRequestHeaders === "function") {
+      return this.source.buildRequestHeaders(
+        method,
+        url,
+        headers || {},
+        options || {}
+      );
+    }
+    return headers || {};
+  }
+  async _sendWithRetry(method, url, headers, body, options) {
+    let attempt = 0;
+    const maxAttempts = Math.max(0, options.maxRetries) + 1;
+    while (attempt < maxAttempts) {
+      attempt += 1;
+      let response;
+      try {
+        response = await this._dispatch(method, url, headers, body, options);
+      } catch (error) {
+        if (attempt >= maxAttempts) {
+          throw defaultManagedRequestError(this.source, options.action, error);
+        }
+        continue;
+      }
+      if (this._shouldCooldown(response, options)) {
+        this._markCooldown(options.domainKey, options.cooldownMs);
+        throw defaultManagedResponseError(
+          this.source,
+          options.action,
+          response
+        );
+      }
+      if (response.status !== options.expectedStatus) {
+        if (attempt >= maxAttempts || options.mutation) {
+          throw defaultManagedResponseError(
+            this.source,
+            options.action,
+            response
+          );
+        }
+        continue;
+      }
+      return response;
+    }
+    throw `${options.action} failed after retries`;
+  }
+  _dispatch(method, url, headers, body, options) {
+    if (typeof this.hooks.dispatch === "function") {
+      return this.hooks.dispatch(
+        method,
+        url,
+        headers,
+        body,
+        options,
+        this.source,
+        this
+      );
+    }
+    return defaultManagedDispatch(method, url, headers, body);
+  }
+  _shouldCooldown(response, options) {
+    if (response.status === 403 || response.status === 429) {
+      return true;
+    }
+    if (!options.classifyBody) {
+      return false;
+    }
+    const body = String(response && response.body || "");
+    if (!hasNonWhitespaceText(body)) {
+      return false;
+    }
+    if (typeof this.hooks.shouldCooldown === "function") {
+      return this.hooks.shouldCooldown(response, options, this.source, this);
+    }
+    if (this.source && typeof this.source.isAbuseResponseBody === "function") {
+      return this.source.isAbuseResponseBody(body);
+    }
+    return false;
+  }
+  _markCooldown(domainKey2, cooldownMs) {
+    markCooldown(this.source.requestState, domainKey2, cooldownMs);
+  }
+}
+function createManagedRequestClient(source, hooks) {
+  return new ManagedRequestClient(source, hooks);
+}
+function hasNonWhitespaceText(text) {
+  const value = String(text || "");
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code !== 32 && code !== 9 && code !== 10 && code !== 13) {
+      return true;
+    }
+  }
+  return false;
+}
+function defaultRequestKey(method, url, body, isMutation) {
+  if (!isMutation) {
+    return `${method}:${url}`;
+  }
+  return null;
+}
+function createDomainQueue(requestState, domainKey2, task) {
+  const tail = requestState.queues.get(domainKey2) || Promise.resolve();
+  const run = tail.then(task, task);
+  const queueNext = run.then(
+    () => void 0,
+    () => void 0
+  );
+  requestState.queues.set(domainKey2, queueNext);
+  queueNext.finally(() => {
+    if (requestState.queues.get(domainKey2) === queueNext) {
+      requestState.queues.delete(domainKey2);
+    }
+  });
+  return run;
+}
+function markCooldown(requestState, domainKey2, cooldownMs) {
+  requestState.cooldownUntil.set(domainKey2, Date.now() + cooldownMs);
+}
+function ehentaiGetErrorMessage(error) {
+  if (error == null) {
+    return "Unknown error";
+  }
+  if (typeof error === "string") {
+    return error;
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  if (typeof error === "object" && error !== null && typeof error.message === "string" && error.message.length > 0) {
+    return error.message;
+  }
+  return String(error);
+}
+function ehentaiIsRedirectError(error) {
+  return ehentaiGetErrorMessage(error).toLowerCase().includes("redirect");
+}
+function ehentaiIsAbuseResponseBody(source, body) {
+  let text = String(body && body.body || body || "");
+  if (!hasNonWhitespaceText(text)) {
+    return true;
+  }
+  return source._abuseResponsePattern.test(text);
+}
+function ehentaiFirstNonWhitespaceChar(text) {
+  let value = String(text || "");
+  for (let i = 0; i < value.length; i++) {
+    let code = value.charCodeAt(i);
+    if (code !== 32 && code !== 9 && code !== 10 && code !== 13) {
+      return value[i];
+    }
+  }
+  return "";
+}
+function ehentaiFormatRequestError(action, error) {
+  let message = ehentaiGetErrorMessage(error);
+  let lowered = message.toLowerCase();
+  if (lowered.includes("redirect")) {
+    return `${action} failed: request was redirected by the server`;
+  }
+  if (lowered.includes("timeout") || lowered.includes("network") || lowered.includes("socket")) {
+    return `${action} failed: network error (${message})`;
+  }
+  return `${action} failed: ${message}`;
+}
+function ehentaiFormatResponseError(source, action, response) {
+  let status = response ? response.status : null;
+  let body = String(response && response.body ? response.body : "").trim();
+  if (status === 403 || status === 429) {
+    return `${action} failed: server returned ${status}`;
+  }
+  if (body.length === 0) {
+    return `${action} failed: empty response from server`;
+  }
+  if (source.isAbuseResponseBody(body)) {
+    return `${action} failed: access was denied by the server`;
+  }
+  return `${action} failed: invalid status code ${status}`;
+}
+function ehentaiRequireStatus(source, action, response, expectedStatus) {
+  let targetStatus = expectedStatus == null ? 200 : expectedStatus;
+  if (!response || response.status !== targetStatus) {
+    throw source.formatResponseError(action, response || {});
+  }
+}
+function ehentaiRequireNonEmptyBody(source, action, response) {
+  const body = String(response && response.body || "");
+  if (!hasNonWhitespaceText(body)) {
+    throw source.formatResponseError(action, response || {});
+  }
+  return body;
+}
+function ehentaiRequireHtmlBody(source, action, response) {
+  const body = ehentaiRequireNonEmptyBody(source, action, response);
+  if (ehentaiFirstNonWhitespaceChar(body) !== "<") {
+    throw `${action} failed: invalid HTML response`;
+  }
+  return body;
+}
+function ehentaiParseJsonResponse(source, action, response) {
+  ehentaiRequireNonEmptyBody(source, action, response);
+  try {
+    return JSON.parse(response.body);
+  } catch (_) {
+    throw `${action} failed: invalid JSON response`;
+  }
+}
+async function ehentaiWithDocument(html, parser) {
+  const document = new HtmlDocument(html);
+  try {
+    return await parser(document);
+  } finally {
+    document.dispose();
+  }
+}
+function ehentaiBuildRequestHeaders(source, method, url, headers, options) {
+  const settings = options || {};
+  const merged = { ...headers || {} };
+  if (settings.headerProfile === "json-api" && !merged["Content-Type"]) {
+    merged["Content-Type"] = "application/json";
+  }
+  if (settings.headerProfile === "form-urlencoded" && !merged["Content-Type"]) {
+    merged["Content-Type"] = "application/x-www-form-urlencoded";
+  }
+  if (settings.headerProfile === "gallery-view" && !merged.cookie) {
+    merged.cookie = "nw=1";
+  }
+  if (settings.headerProfile === "thumbnail" && !merged.referer) {
+    merged.referer = source.baseUrl;
+  }
+  if (settings.headerProfile === "forums-browser") {
+    if (!merged.accept) {
+      merged.accept = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7";
+    }
+    if (!merged["accept-encoding"]) {
+      merged["accept-encoding"] = "gzip, deflate, br";
+    }
+    if (!merged["accept-language"]) {
+      merged["accept-language"] = "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7";
+    }
+  }
+  if (settings.refererUrl && !merged.referer) {
+    merged.referer = settings.refererUrl;
+  }
+  if (settings.networkClient === "dart-io" && !merged.http_client) {
+    merged.http_client = "dart:io";
+  }
+  return merged;
+}
+async function ehentaiCheckEvent(source) {
+  if (!source.isLogged) {
+    return;
+  }
+  if (!source.loadSetting("ehevent")) {
+    return;
+  }
+  if (source._checkingEhEvent) {
+    return;
+  }
+  source._checkingEhEvent = true;
+  try {
+    const lastEvent = source.loadData("lastEventTime");
+    const newTime = (/* @__PURE__ */ new Date()).toISOString().split("T")[0];
+    if (lastEvent === newTime) {
+      return;
+    }
+    const res = await source.requestClient.get(
+      buildEhNewsUrl(),
+      {},
+      {
+        action: "Failed to load event news",
+        requestKey: "event-news",
+        maxRetries: 0
+      }
+    );
+    if (res.status !== 200 || source.isAbuseResponseBody(res.body)) {
+      return;
+    }
+    source.saveData("lastEventTime", newTime);
+    await source.withDocument(res.body, async (document) => {
+      const eventPane = document.getElementById("eventpane");
+      if (eventPane == null) {
+        return;
+      }
+      const dawnInfo = eventPane.querySelector("div > p:nth-child(2)");
+      if (dawnInfo == null) {
+        return;
+      }
+      UI.showMessage(dawnInfo.text);
+    });
+  } catch (_) {
+  } finally {
+    source._checkingEhEvent = false;
+  }
+}
+function ehentaiResolveBaseUrl(source) {
+  const domain = source.loadSetting("domain");
+  if (domain !== source._cachedDomain || !source._cachedBaseUrl) {
+    source._cachedDomain = domain;
+    source._cachedBaseUrl = buildBaseUrl(domain);
+    source._cachedApiUrl = buildApiUrl(source._cachedBaseUrl);
+  }
+  return source._cachedBaseUrl;
+}
+function ehentaiResolveApiUrl(source) {
+  if (!source._cachedApiUrl) {
+    source._cachedApiUrl = buildApiUrl(source.baseUrl);
+  }
+  return source._cachedApiUrl;
+}
+function ehentaiParseStarsFromPosition(position) {
+  let value = String(position || "");
+  let i = 0;
+  while (value[i] !== ";") {
+    i++;
+    if (i === value.length) {
+      break;
+    }
+  }
+  switch (value.substring(0, i)) {
+    case "background-position:0px -1px":
+      return 5;
+    case "background-position:0px -21px":
+      return 4.5;
+    case "background-position:-16px -1px":
+      return 4;
+    case "background-position:-16px -21px":
+      return 3.5;
+    case "background-position:-32px -1px":
+      return 3;
+    case "background-position:-32px -21px":
+      return 2.5;
+    case "background-position:-48px -1px":
+      return 2;
+    case "background-position:-48px -21px":
+      return 1.5;
+    case "background-position:-64px -1px":
+      return 1;
+    case "background-position:-64px -21px":
+      return 0.5;
+    default:
+      return 0.5;
+  }
+}
+async function ehentaiOnLoadFailed(source, reason) {
+  let cookies;
+  try {
+    cookies = await Network.getCookies(buildEhCookieUrl());
+  } catch (error) {
+    throw source.formatRequestError("Failed to recover session cookies", error);
+  }
+  cookies.forEach((cookie) => {
+    cookie.domain = ".exhentai.org";
+  });
+  cookies = cookies.filter((item) => item.name !== "igneous");
+  Network.deleteCookies(buildExCookieUrl());
+  Network.setCookies(buildExCookieUrl(), cookies);
+  let suffix = reason ? ` (${reason})` : "";
+  throw `You may not have permission to access this page${suffix}. Please check your network or try to login again.`;
+}
+async function ehentaiGetGalleries(source, url, isLeaderBoard) {
+  source.checkEHEvent().catch(() => {
+  });
+  let res;
+  try {
+    res = await source.requestClient.get(
+      url,
+      {},
+      {
+        action: "Failed to load gallery list",
+        requestKey: `galleries:${url}`
+      }
+    );
+  } catch (error) {
+    if (source.isRedirectError(error)) {
+      await source.onLoadFailed("request was redirected");
+    }
+    throw source.formatRequestError("Failed to load gallery list", error);
+  }
+  if (res.status !== 200) {
+    throw source.formatResponseError("Failed to load gallery list", res);
+  }
+  if (!hasNonWhitespaceText(res.body)) {
+    await source.onLoadFailed("empty response from gallery list");
+  }
+  if (ehentaiFirstNonWhitespaceChar(res.body) !== "<") {
+    if (source.isAbuseResponseBody(res.body)) {
+      throw "Your IP address has been banned";
+    }
+    throw "Failed to load gallery list";
+  }
+  const document = new HtmlDocument(res.body);
+  try {
+    return parseGalleryList({
+      document,
+      source,
+      url,
+      isLeaderBoard
+    });
+  } finally {
+    document.dispose();
+  }
+}
+function ehentaiCreateEmptyAccountStore() {
+  return {
+    version: 1,
+    activeProfileId: null,
+    profiles: []
+  };
+}
+function ehentaiNormalizeAccountValues(source, values) {
+  let normalized = [];
+  for (let i = 0; i < source.accountFieldNames.length; i++) {
+    normalized.push(String(values && values[i] || ""));
+  }
+  return normalized;
+}
+function ehentaiCreateAccountCookies(source, values) {
+  let normalized = ehentaiNormalizeAccountValues(source, values);
+  let cookies = [];
+  for (let i = 0; i < source.accountFieldNames.length; i++) {
+    let name = source.accountFieldNames[i];
+    let value = normalized[i];
+    cookies.push(
+      new Cookie({
+        name,
+        value,
+        domain: ".e-hentai.org"
+      })
+    );
+    cookies.push(
+      new Cookie({
+        name,
+        value,
+        domain: ".exhentai.org"
+      })
+    );
+  }
+  return cookies;
+}
+function ehentaiApplyCookiesFromValues(source, values) {
+  let cookies = source.createAccountCookies(values);
+  Network.deleteCookies(buildEhCookieUrl());
+  Network.deleteCookies(buildExCookieUrl());
+  Network.setCookies(buildEhCookieUrl(), cookies);
+  Network.setCookies(buildExCookieUrl(), cookies);
+}
+function ehentaiClearRuntimeCaches(source) {
+  source.responseCache.clear();
+  source.thumbnailCache.clear();
+  source.keyCache.clear();
+  source.galleryInfoCache.clear();
+  source.imageSessionCache.clear();
+  source.apikey = null;
+  source.uid = null;
+}
+function ehentaiClearSessionCookies() {
+  Network.deleteCookies(buildEhCookieUrl());
+  Network.deleteCookies(buildForumsCookieUrl());
+  Network.deleteCookies(buildExCookieUrl());
+}
+function ehentaiLoadAccountStore(source) {
+  if (source._accountStoreCache) {
+    return source._accountStoreCache;
+  }
+  let raw = source.loadData("accountStore");
+  if (!raw) {
+    source._accountStoreCache = ehentaiCreateEmptyAccountStore();
+    return source._accountStoreCache;
+  }
+  let parsed = null;
+  if (typeof raw === "string") {
+    try {
+      parsed = JSON.parse(raw);
+    } catch (_) {
+      parsed = null;
+    }
+  } else if (typeof raw === "object") {
+    parsed = raw;
+  }
+  if (!parsed || !Array.isArray(parsed.profiles)) {
+    source._accountStoreCache = ehentaiCreateEmptyAccountStore();
+    return source._accountStoreCache;
+  }
+  let profiles = parsed.profiles.map((profile, index) => {
+    let values = ehentaiNormalizeAccountValues(source, profile && profile.values);
+    return {
+      id: String(profile && profile.id || `${Date.now()}_${index}`),
+      name: profile && profile.name ? String(profile.name) : "",
+      values,
+      createdAt: String(
+        profile && profile.createdAt || (/* @__PURE__ */ new Date()).toISOString()
+      ),
+      lastUsedAt: String(
+        profile && profile.lastUsedAt || (/* @__PURE__ */ new Date()).toISOString()
+      )
+    };
+  }).filter((profile) => profile.values[0] && profile.values[1]);
+  let activeProfileId = parsed.activeProfileId && profiles.some((profile) => profile.id === parsed.activeProfileId) ? String(parsed.activeProfileId) : null;
+  source._accountStoreCache = {
+    version: 1,
+    activeProfileId,
+    profiles
+  };
+  return source._accountStoreCache;
+}
+function ehentaiSaveAccountStore(source, store) {
+  let normalized = {
+    version: 1,
+    activeProfileId: store.activeProfileId || null,
+    profiles: store.profiles || []
+  };
+  source._accountStoreCache = normalized;
+  source.saveData("accountStore", JSON.stringify(normalized));
+}
+function ehentaiGetAccountDisplayName(source, profile, index) {
+  let base = profile && profile.name ? profile.name : `${source.translate("account")} ${index + 1}`;
+  let memberId = profile && profile.values ? profile.values[0] : "";
+  return memberId ? `${base} (${memberId})` : base;
+}
+function ehentaiUpsertAccountProfile(source, values, preferredName) {
+  let normalized = ehentaiNormalizeAccountValues(source, values);
+  if (!normalized[0] || !normalized[1]) {
+    return null;
+  }
+  let store = source.loadAccountStore();
+  let now = (/* @__PURE__ */ new Date()).toISOString();
+  let existing = store.profiles.find((profile) => {
+    return profile.values[0] === normalized[0] && profile.values[1] === normalized[1];
+  });
+  if (existing) {
+    existing.values = normalized;
+    if (preferredName) {
+      existing.name = preferredName;
+    }
+    existing.lastUsedAt = now;
+    store.activeProfileId = existing.id;
+    source.saveAccountStore(store);
+    return existing.id;
+  }
+  let id = `${Date.now()}_${Math.floor(Math.random() * 1e5)}`;
+  store.profiles.push({
+    id,
+    name: preferredName || "",
+    values: normalized,
+    createdAt: now,
+    lastUsedAt: now
+  });
+  store.activeProfileId = id;
+  source.saveAccountStore(store);
+  return id;
+}
+async function ehentaiCaptureAccountFromCookieJar(source, preferredName) {
+  let values = await source.collectAccountValuesFromCookieDomains();
+  return source.upsertAccountProfile(values, preferredName || "");
+}
+async function ehentaiCollectAccountValuesFromCookieDomains(source) {
+  let domains = [
+    buildForumsCookieUrl(),
+    buildEhCookieUrl(),
+    buildExCookieUrl()
+  ];
+  let byName = /* @__PURE__ */ new Map();
+  for (let domain of domains) {
+    let cookies = [];
+    try {
+      cookies = await Network.getCookies(domain);
+    } catch (_) {
+      cookies = [];
+    }
+    for (let cookie of cookies) {
+      if (!cookie || !cookie.name) {
+        continue;
+      }
+      let name = String(cookie.name);
+      let value = String(cookie.value || "");
+      if (value.length === 0) {
+        continue;
+      }
+      if (!byName.has(name)) {
+        byName.set(name, value);
+      }
+    }
+  }
+  let values = [];
+  for (let key of source.accountFieldNames) {
+    values.push(byName.get(key) || "");
+  }
+  return values;
+}
+async function ehentaiActivateAccountProfile(source, profileId) {
+  let store = source.loadAccountStore();
+  let profile = store.profiles.find((item) => item.id === profileId);
+  if (!profile) {
+    throw "Account profile not found";
+  }
+  source.applyCookiesFromValues(profile.values);
+  source.clearRuntimeCaches();
+  profile.lastUsedAt = (/* @__PURE__ */ new Date()).toISOString();
+  store.activeProfileId = profile.id;
+  source.saveAccountStore(store);
+  return profile;
+}
+function ehentaiLogoutAccountSession(source) {
+  source.clearSessionCookies();
+  source.clearRuntimeCaches();
+  let store = source.loadAccountStore();
+  store.activeProfileId = null;
+  source.saveAccountStore(store);
+}
+function buildRateGalleryPayload({
+  galleryId,
+  token,
+  rating,
+  apikey,
+  apiuid
+}) {
+  return {
+    gid: galleryId,
+    token,
+    method: "rategallery",
+    rating,
+    apikey,
+    apiuid
+  };
+}
+function buildVoteCommentPayload({
+  galleryId,
+  token,
+  commentId,
+  isUp,
+  apikey,
+  apiuid
+}) {
+  return {
+    gid: galleryId,
+    token,
+    method: "votecomment",
+    comment_id: commentId,
+    comment_vote: isUp ? 1 : -1,
+    apikey,
+    apiuid
+  };
+}
+function buildImageDispatchPayload({
+  galleryId,
+  imgKey,
+  page,
+  mpvkey,
+  nl
+}) {
+  return {
+    gid: galleryId,
+    imgkey: imgKey,
+    method: "imagedispatch",
+    page,
+    mpvkey,
+    nl
+  };
+}
+function buildShowPagePayload({
+  galleryId,
+  imgKey,
+  page,
+  showkey,
+  nl
+}) {
+  return {
+    gid: galleryId,
+    imgkey: imgKey,
+    method: "showpage",
+    page,
+    showkey,
+    nl
+  };
+}
+function buildAddFavoriteForm(folderId) {
+  return buildFormBody({
+    favcat: folderId,
+    favnote: "",
+    apply: "Add to Favorites",
+    update: 1
+  });
+}
+function buildDeleteFavoriteForm() {
+  return buildFormBody({
+    favcat: "favdel",
+    favnote: "",
+    apply: "Apply Changes",
+    update: 1
+  });
+}
+function buildCommentForm(content) {
+  return buildFormBody({
+    commenttext_new: content
+  });
+}
+function buildArchiveDownloadForm(aid) {
+  if (aid === "0") {
+    return buildFormBody({
+      dltype: "org",
+      dlcheck: "Download Original Archive"
+    });
+  }
+  if (aid === "1") {
+    return buildFormBody({
+      dltype: "res",
+      dlcheck: "Download Resample Archive"
+    });
+  }
+  throw new Error("Invalid archive type");
+}
+function buildHathDownloadForm(resolution) {
+  return buildFormBody({
+    hathdl_xres: resolution
+  });
+}
+function domainKey(url) {
+  try {
+    return new URL(url).hostname;
+  } catch (_) {
+    return "default";
+  }
+}
+function thumbnailCacheKey(comicId, pageToken) {
+  return `${comicId}::${pageToken != null ? pageToken : "0"}`;
+}
+function ehSafeText(node, fallback) {
+  if (node && typeof node.text === "string") {
+    return node.text;
+  }
+  return fallback;
+}
+function ehSafeAttr(node, key, fallback) {
+  if (node && node.attributes && typeof node.attributes[key] !== "undefined") {
+    return node.attributes[key];
+  }
+  return fallback;
+}
+function parseGalleryList({
+  document,
+  source,
+  url,
+  isLeaderBoard
+}) {
+  function firstNumber(text, fallback) {
+    let match = text ? text.match(/\d+/) : null;
+    if (!match) {
+      return fallback;
+    }
+    let value = Number(match[0]);
+    return isNaN(value) ? fallback : value;
+  }
+  const t = isLeaderBoard ? 1 : 0;
+  const galleries = [];
+  for (let item of document.querySelectorAll("table.itg.gltc > tbody > tr")) {
+    try {
+      let infoCell = item.children.length > 1 + t ? item.children[1 + t] : null;
+      if (!infoCell) {
+        continue;
+      }
+      let metaContainer = infoCell.children.length > 2 ? infoCell.children[2] : null;
+      let time = ehSafeText(metaContainer && metaContainer.children.length > 0 ? metaContainer.children[0] : null, "");
+      let stars = source.getStarsFromPosition(
+        ehSafeAttr(metaContainer && metaContainer.children.length > 1 ? metaContainer.children[1] : null, "style", "")
+      );
+      let coverNode = infoCell;
+      if (coverNode && coverNode.children.length > 1) {
+        coverNode = coverNode.children[1];
+      }
+      if (coverNode && coverNode.children.length > 0) {
+        coverNode = coverNode.children[0];
+      }
+      if (coverNode && coverNode.children.length > 0) {
+        coverNode = coverNode.children[0];
+      }
+      let cover = ehSafeAttr(coverNode, "src", "");
+      if (cover && cover[0] === "d") {
+        cover = ehSafeAttr(coverNode, "data-src", cover);
+      }
+      let detailsCell = item.children.length > 2 + t ? item.children[2 + t] : null;
+      let detailsRoot = detailsCell && detailsCell.children.length > 0 ? detailsCell.children[0] : null;
+      let title = ehSafeText(detailsRoot && detailsRoot.children.length > 0 ? detailsRoot.children[0] : null, "Unknown");
+      let link = ehSafeAttr(detailsRoot, "href", "");
+      let uploader = "";
+      let pages = 0;
+      try {
+        if (url.includes("/favorites.php")) {
+          let favNode = infoCell;
+          if (favNode.children.length > 1) favNode = favNode.children[1];
+          if (favNode.children.length > 1) favNode = favNode.children[1];
+          if (favNode.children.length > 1) favNode = favNode.children[1];
+          pages = firstNumber(ehSafeText(favNode && favNode.children.length > 1 ? favNode.children[1] : null, ""), 0);
+        } else {
+          let uploaderCell = item.children.length > 3 + t ? item.children[3 + t] : null;
+          pages = firstNumber(ehSafeText(uploaderCell && uploaderCell.children.length > 1 ? uploaderCell.children[1] : null, ""), 0);
+          let uploaderAnchor = null;
+          if (uploaderCell && uploaderCell.children.length > 0) {
+            uploaderAnchor = uploaderCell.children[0];
+          }
+          if (uploaderAnchor && uploaderAnchor.children.length > 0) {
+            uploaderAnchor = uploaderAnchor.children[0];
+          }
+          uploader = ehSafeText(uploaderAnchor, "");
+        }
+      } catch (_) {
+      }
+      let tags = [];
+      let language = null;
+      let tagContainer = detailsRoot && detailsRoot.children.length > 1 ? detailsRoot.children[1] : null;
+      for (let node of tagContainer ? tagContainer.children : []) {
+        let tag = ehSafeAttr(node, "title", "");
+        if (!tag) {
+          continue;
+        }
+        if (tag.startsWith("language:")) {
+          let l = tag.split(":")[1].trim();
+          language = l === "translated" ? language : l;
+          continue;
+        }
+        tags.push(tag);
+      }
+      galleries.push(
+        new Comic({
+          id: link,
+          title,
+          subTitle: uploader,
+          cover,
+          tags,
+          description: time,
+          stars,
+          maxPage: pages,
+          language
+        })
+      );
+    } catch (_) {
+    }
+  }
+  for (let item of document.querySelectorAll("div.gl1t")) {
+    try {
+      let title = ehSafeText(item.querySelector("a"), "Unknown");
+      let gl5Rows = item.querySelectorAll("div.gl5t > div > div");
+      let time = gl5Rows.find((element) => !isNaN(Date.parse(element.text)));
+      time = ehSafeText(time, "");
+      let coverPath = ehSafeAttr(item.querySelector("img"), "src", "");
+      let stars = source.getStarsFromPosition(
+        ehSafeAttr(item.querySelector("div.gl5t > div > div.ir"), "style", "")
+      );
+      let link = ehSafeAttr(item.querySelector("a"), "href", "");
+      let pageElement = gl5Rows.find((element) => element.text.includes("page"));
+      let pages = firstNumber(ehSafeText(pageElement, ""), 0);
+      galleries.push(
+        new Comic({
+          id: link,
+          title,
+          cover: coverPath,
+          description: time,
+          stars,
+          maxPage: pages
+        })
+      );
+    } catch (_) {
+    }
+  }
+  for (let item of document.querySelectorAll("table.itg.glte > tbody > tr")) {
+    try {
+      let title = ehSafeText(item.querySelector("td.gl2e > div > a > div > div.glink"), "Unknown");
+      let gl3Rows = item.querySelectorAll("td.gl2e > div > div.gl3e > div");
+      let time = ehSafeText(
+        gl3Rows.find((element) => !isNaN(Date.parse(element.text))),
+        "Unknown"
+      );
+      let uploader = ehSafeText(item.querySelector("td.gl2e > div > div.gl3e > div > a"), "Unknown");
+      let coverPath = ehSafeAttr(item.querySelector("td.gl1e > div > a > img"), "src", "");
+      let stars = source.getStarsFromPosition(
+        ehSafeAttr(item.querySelector("td.gl2e > div > div.gl3e > div.ir"), "style", "")
+      );
+      let link = ehSafeAttr(item.querySelector("td.gl1e > div > a"), "href", "");
+      let tags = item.querySelectorAll("div.gt, div.gtl").map((e) => ehSafeAttr(e, "title", ""));
+      tags = tags.filter((tag) => !!tag);
+      let pages = firstNumber(
+        ehSafeText(
+          gl3Rows.find((element) => element.text.includes("page")),
+          ""
+        ),
+        0
+      );
+      let language = null;
+      let languageTag = tags.find((e) => e.startsWith("language:") && !e.includes("translated"));
+      if (languageTag && languageTag.includes(":")) {
+        language = languageTag.split(":")[1].trim();
+      }
+      galleries.push(
+        new Comic({
+          id: link,
+          title,
+          subTitle: uploader,
+          cover: coverPath,
+          tags,
+          description: time,
+          stars,
+          maxPage: pages,
+          language
+        })
+      );
+    } catch (_) {
+    }
+  }
+  for (let item of document.querySelectorAll("table.itg.gltm > tbody > tr")) {
+    try {
+      let title = ehSafeText(item.querySelector("td.gl3m > a > div.glink"), "Unknown");
+      let gl2Rows = item.querySelectorAll("td.gl2m > div");
+      let time = ehSafeText(
+        gl2Rows.find((element) => !isNaN(Date.parse(element.text))),
+        "Unknown"
+      );
+      let uploader = ehSafeText(item.querySelector("td.gl5m > div > a"), "Unknown");
+      let coverNode = item.querySelector("td.gl2m > div > div > img");
+      let coverPath = ehSafeAttr(coverNode, "src", "");
+      if (coverPath && coverPath[0] === "d") {
+        coverPath = ehSafeAttr(coverNode, "data-src", coverPath);
+      }
+      let stars = source.getStarsFromPosition(
+        ehSafeAttr(item.querySelector("td.gl4m > div.ir"), "style", "")
+      );
+      let link = ehSafeAttr(item.querySelector("td.gl3m > a"), "href", "");
+      galleries.push(
+        new Comic({
+          id: link,
+          title,
+          subTitle: uploader,
+          cover: coverPath,
+          description: time,
+          stars
+        })
+      );
+    } catch (_) {
+    }
+  }
+  const next = ehSafeAttr(document.querySelector("a#dnext"), "href", void 0);
+  return { comics: galleries, next };
+}
+function parseGalleryDetails(document) {
+  function firstMatch(text, regExp) {
+    if (!text) {
+      return null;
+    }
+    let match2 = regExp.exec(text);
+    return match2 ? match2[0] : null;
+  }
+  let tags = /* @__PURE__ */ new Map();
+  for (let tr of document.querySelectorAll(
+    "div#taglist > table > tbody > tr"
+  )) {
+    let keyNode = tr.children.length > 0 ? tr.children[0] : null;
+    let valuesNode = tr.children.length > 1 ? tr.children[1] : null;
+    let keyText = ehSafeText(keyNode, "");
+    if (!keyText) {
+      continue;
+    }
+    let values = [];
+    let children = valuesNode ? valuesNode.children : [];
+    for (let e of children) {
+      try {
+        let target = e.children.length > 0 ? e.children[0] : null;
+        let onclick = target && target.attributes ? target.attributes["onclick"] : null;
+        if (!onclick) {
+          continue;
+        }
+        let parts = onclick.split(":");
+        if (parts.length < 2) {
+          continue;
+        }
+        let value = parts[1].split("'")[0];
+        if (value) {
+          values.push(value);
+        }
+      } catch (_) {
+      }
+    }
+    tags.set(keyText.substring(0, keyText.length - 1), values);
+  }
+  let maxPage = "1";
+  for (let element of document.querySelectorAll("td.gdt2")) {
+    if (element.text.includes("page")) {
+      let matched = firstMatch(element.text, /\d+/);
+      if (matched) {
+        maxPage = matched;
+      }
+    }
+  }
+  let isFavorited = ehSafeText(document.querySelector("a#favoritelink"), "") !== " Add to Favorites";
+  let folder = null;
+  if (isFavorited) {
+    let favNode = document.querySelector("div#fav");
+    let style = null;
+    if (favNode && favNode.children.length > 0 && favNode.children[0].attributes) {
+      style = favNode.children[0].attributes["style"];
+    }
+    if (style && style.includes("background-position:0px -")) {
+      let parts = style.split("background-position:0px -");
+      if (parts.length > 1) {
+        let positionText = parts[1].split("px;")[0];
+        let position = Number(positionText);
+        if (!isNaN(position)) {
+          folder = ((position - 2) / 19).toString();
+        }
+      }
+    }
+  }
+  let coverPath = "";
+  let coverNode = document.querySelector("div#gleft > div#gd1 > div");
+  let coverStyle = coverNode && coverNode.attributes ? coverNode.attributes["style"] : "";
+  let coverMatch = RegExp(
+    "https?://([-a-zA-Z0-9.]+(/\\S*)?\\.(?:jpg|jpeg|gif|png|webp))"
+  ).exec(coverStyle || "");
+  if (coverMatch) {
+    coverPath = coverMatch[0];
+  }
+  let uploaderNode = document.getElementById("gdn");
+  let uploader = uploaderNode && uploaderNode.children.length > 0 ? uploaderNode.children[0].text : void 0;
+  let _ratingLabel = document.getElementById("rating_label");
+  let _labelText = _ratingLabel ? _ratingLabel.text : "";
+  let _parts = _labelText ? _labelText.split(":") : [];
+  let _star = _parts.length > 1 ? _parts[1].trim() : "0";
+  let stars = Number(_star);
+  let category = ehSafeText(document.querySelector("div.cs"), "Unknown");
+  tags.set("Category", [category]);
+  if (uploader) {
+    tags.set("uploader", [uploader]);
+  }
+  let time = ehSafeText(
+    document.querySelector("div#gdd > table > tbody > tr > td.gdt2"),
+    ""
+  );
+  let script = document.querySelectorAll("script").find((e) => e.text.includes("var token"));
+  let reg = RegExp("var\\s+(\\w+)\\s*=\\s*(.*?);", "g");
+  let variables = /* @__PURE__ */ new Map();
+  let scriptText = script && script.text ? script.text : "";
+  let match;
+  while ((match = reg.exec(scriptText)) !== null) {
+    variables.set(match[1], match[2]);
+  }
+  let title = ehSafeText(document.querySelector("h1#gn"), "Unknown");
+  let subtitle = ehSafeText(document.querySelector("h1#gj"), null);
+  if (subtitle != null && subtitle.trim() === "") {
+    subtitle = null;
+  }
+  return {
+    title,
+    subtitle,
+    coverPath,
+    tags,
+    stars,
+    maxPage: Number(maxPage),
+    isFavorited,
+    folder,
+    time,
+    token: variables.get("token"),
+    apikey: variables.get("apikey"),
+    uid: variables.get("apiuid")
+  };
+}
+function parseThumbnailPage(document, next) {
+  const parseImageUrl = (e) => {
+    let style = ehSafeAttr(e, "style", "");
+    if (!style) {
+      return "";
+    }
+    let width = 0;
+    let height = 0;
+    let widthMatch = style.match(/width:(\d+)px/);
+    let heightMatch = style.match(/height:(\d+)px/);
+    if (widthMatch) {
+      width = Number(widthMatch[1]);
+    }
+    if (heightMatch) {
+      height = Number(heightMatch[1]);
+    }
+    let styleParts = style.split("background:transparent url(");
+    if (styleParts.length < 2) {
+      return "";
+    }
+    let r = styleParts[1];
+    let url = r.split(")")[0];
+    if (!url) {
+      return "";
+    }
+    let range = "";
+    if (r.includes("px")) {
+      let positionParts = r.split(") -");
+      if (positionParts.length > 1) {
+        let position = Number(positionParts[1].split("px")[0]);
+        if (!isNaN(position)) {
+          range += `x=${position}-${position + width}`;
+        }
+      }
+    }
+    if (height) range += `${range ? "&" : ""}y=0-${height}`;
+    if (range) url += `@${range}`;
+    return url;
+  };
+  const collectImageUrls = (selector, extractor) => {
+    return document.querySelectorAll(selector).map((node) => extractor(node)).filter((url) => !!url);
+  };
+  let images = document.querySelectorAll("div.gdtm > div").map((e) => parseImageUrl(e)).filter((url) => !!url);
+  images.push(
+    ...collectImageUrls("div.gdtl > a > img", (e) => ehSafeAttr(e, "src", ""))
+  );
+  if (images.length === 0) {
+    const fallbackSelectors = ["div.gt100 > a > div", "div.gt200 > a > div"];
+    for (let selector of fallbackSelectors) {
+      images.push(
+        ...collectImageUrls(selector, (e) => {
+          let target = e.children.length === 0 ? e : e.children[0];
+          return parseImageUrl(target);
+        })
+      );
+    }
+  }
+  let urls = collectImageUrls(
+    "table.ptb > tbody > tr > td > a",
+    (e) => ehSafeAttr(e, "href", "")
+  );
+  let maxPage = 0;
+  for (let e of urls) {
+    let parts = e.split("=");
+    let n = Number(parts.length > 1 ? parts[1] : "");
+    if (!isNaN(n) && n > maxPage) {
+      maxPage = n;
+    }
+  }
+  let current = next ? Number(next) : 0;
+  current += 1;
+  let nextToken = current > maxPage ? null : current.toString();
+  let imagePageUrls = collectImageUrls("div#gdt a", (e) => ehSafeAttr(e, "href", ""));
+  return {
+    thumbnails: images,
+    urls: imagePageUrls,
+    next: nextToken
+  };
+}
+function parseDispatchKey(document) {
+  let scripts = document.querySelectorAll("script");
+  let showScript = null;
+  let mpvScriptNode = null;
+  for (let script of scripts) {
+    let text = ehSafeText(script, "");
+    if (!showScript && text.includes("showkey")) {
+      showScript = script;
+    }
+    if (!mpvScriptNode && text.includes("mpvkey")) {
+      mpvScriptNode = script;
+    }
+    if (showScript && mpvScriptNode) {
+      break;
+    }
+  }
+  if (showScript) {
+    let reg = RegExp('showkey="(.*?)"', "g");
+    let match = reg.exec(ehSafeText(showScript, ""));
+    if (match) {
+      return { showkey: match[1] };
+    }
+  }
+  let scriptText = ehSafeText(mpvScriptNode, "");
+  if (scriptText) {
+    let mpvkey = "";
+    let imageKeys = [];
+    let statements = scriptText.split(";");
+    let mpvStatement = statements.find((e) => e.includes("mpvkey"));
+    if (mpvStatement) {
+      let cleaned = mpvStatement.replace(/ /g, "");
+      let parts = cleaned.split("=");
+      if (parts.length > 1) {
+        mpvkey = parts[1].replace(/"/g, "");
+      }
+    }
+    let imageStatement = statements.find((e) => e.includes("imagelist"));
+    if (imageStatement) {
+      let cleaned = imageStatement.replace(/ /g, "");
+      let parts = cleaned.split("=");
+      if (parts.length > 1) {
+        try {
+          let parsed = JSON.parse(parts[1]);
+          imageKeys = Array.isArray(parsed) ? parsed.map((e) => e && typeof e.k !== "undefined" ? e.k : null).filter((k) => k != null) : [];
+        } catch (_) {
+          imageKeys = [];
+        }
+      }
+    }
+    if (mpvkey || imageKeys.length > 0) {
+      return { mpvkey, imageKeys };
+    }
+  }
+  throw "Failed to get dispatch key";
+}
+function parseComments(document) {
+  let comments = [];
+  for (let c of document.querySelectorAll("div.c1")) {
+    let name = ehSafeText(c.querySelector("div.c3 > a"), "");
+    let _c3 = c.querySelector("div.c3");
+    let _text = _c3 && _c3.text ? _c3.text : null;
+    let _posted = _text ? _text.split("Posted on") : [];
+    let _afterPosted = _posted.length > 1 ? _posted[1] : "";
+    let _byParts = _afterPosted ? _afterPosted.split("by") : [];
+    let _afterBy = _byParts.length > 0 ? _byParts[0] : "";
+    let time = _afterBy && _afterBy.trim ? _afterBy.trim() : "unknown";
+    let content = "";
+    let contentNode = c.querySelector("div.c6");
+    if (typeof APP !== "undefined" && APP && APP.version || typeof appVersion !== "undefined") {
+      content = contentNode && typeof contentNode.innerHTML === "string" ? contentNode.innerHTML : "";
+    } else {
+      content = ehSafeText(contentNode, "");
+    }
+    let score = Number(ehSafeText(c.querySelector("div.c5 > span"), ""));
+    if (isNaN(score)) {
+      score = null;
+    }
+    let id = "0";
+    let previousName = ehSafeAttr(c.previousElementSibling, "name");
+    let idMatch = previousName ? previousName.match(/\d+/) : null;
+    if (idMatch) {
+      id = idMatch[0];
+    }
+    let upStyle = ehSafeAttr(c.querySelector(`a#comment_vote_up_${id}`), "style");
+    let downStyle = ehSafeAttr(c.querySelector(`a#comment_vote_down_${id}`), "style");
+    let isUp = typeof upStyle === "string" && upStyle.length > 0;
+    let isDown = typeof downStyle === "string" && downStyle.length > 0;
+    comments.push(
+      new Comment({
+        id,
+        content,
+        time,
+        userName: name,
+        score,
+        voteStatus: isUp ? 1 : isDown ? -1 : 0
+      })
+    );
+  }
+  return {
+    comments,
+    maxPage: 1
+  };
+}
+function parseArchiveOptions(document, baseUrl) {
+  let body = document.querySelector("div#db");
+  let index = baseUrl.includes("exhentai") ? 1 : 3;
+  let archives = [];
+  let hathTable = document.querySelector("table");
+  if (hathTable) {
+    let hathCells = hathTable.querySelectorAll("td");
+    for (let cell of hathCells) {
+      let link = cell.querySelector("a");
+      if (link) {
+        let onclick = link.attributes ? link.attributes["onclick"] : null;
+        let resolutionMatch = onclick ? onclick.match(/do_hathdl\('([^']+)'\)/) : null;
+        if (resolutionMatch) {
+          let resolution = resolutionMatch[1];
+          let linkText = ehSafeText(link, "Unknown");
+          let paragraphs = cell.querySelectorAll("p");
+          let size = paragraphs.length > 1 ? ehSafeText(paragraphs[1], "Unknown") : "Unknown";
+          let cost = paragraphs.length > 2 ? ehSafeText(paragraphs[2], "Unknown") : "Unknown";
+          archives.push({
+            id: `h@h_${resolution}`,
+            title: `H@H ${linkText}`,
+            description: `Size: ${size}, Cost: ${cost}`
+          });
+        }
+      }
+    }
+  }
+  let origin = null;
+  if (body && body.children.length > index && body.children[index].children.length > 0) {
+    origin = body.children[index].children[0];
+  }
+  if (origin) {
+    let originCost = ehSafeText(origin.querySelector("div > strong"), "Unknown");
+    let originSize = ehSafeText(origin.querySelector("p > strong"), "Unknown");
+    archives.push({
+      id: "0",
+      title: "Original",
+      description: `Cost: ${originCost}, Size: ${originSize}`
+    });
+  }
+  let resample = null;
+  if (body && body.children.length > index && body.children[index].children.length > 1) {
+    resample = body.children[index].children[1];
+  }
+  if (resample) {
+    let resampleCost = ehSafeText(resample.querySelector("div > strong"), "Unknown");
+    let resampleSize = ehSafeText(resample.querySelector("p > strong"), "Unknown");
+    archives.push({
+      id: "1",
+      title: "Resample",
+      description: `Cost: ${resampleCost}, Size: ${resampleSize}`
+    });
+  }
+  return archives;
+}
+function createSearchFeature(source) {
+  return {
+    /**
+     * load search result with next page token
+     * @param keyword {string}
+     * @param options {(string)[]} - options from optionList
+     * @param next {string | null}
+     * @returns {Promise<{comics: Comic[], maxPage: number}>}
+     */
+    loadNext: async (keyword, options, next) => {
+      let category = [];
+      try {
+        category = JSON.parse(options[0]);
+      } catch (_) {
+        throw "Failed to parse search options";
+      }
+      let stars = options[1];
+      let language = options[2];
+      let fcats = 1023;
+      if (!Array.isArray(category)) {
+        category = [category];
+      }
+      for (let c of category) {
+        fcats -= 1 << Number(c);
+      }
+      if (language && !keyword.includes("language:")) {
+        keyword += ` language:${language}`;
+      }
+      let url = buildSearchUrl(source.baseUrl, keyword, fcats, stars);
+      return source.getGalleries(next != null ? next : url, false);
+    },
+    // provide options for search
+    optionList: [
+      {
+        // type: select, multi-select, dropdown
+        type: "multi-select",
+        // For a single option, use `-` to separate the value and text, left for value, right for text
+        options: [
+          "0-Misc",
+          "1-Doujinshi",
+          "2-Manga",
+          "3-Artist CG",
+          "4-Game CG",
+          "5-Image Set",
+          "6-Cosplay",
+          "7-Asian Porn",
+          "8-Non-H",
+          "9-Western"
+        ],
+        // option label
+        label: "Category",
+        // default selected options
+        default: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+      },
+      {
+        // type: select, multi-select, dropdown
+        // For select, there is only one selected value
+        // For multi-select, there are multiple selected values or none. The `load` function will receive a json string which is an array of selected values
+        // For dropdown, there is one selected value at most. If no selected value, the `load` function will receive a null
+        type: "dropdown",
+        // For a single option, use `-` to separate the value and text, left for value, right for text
+        options: ["-<none>", "0-0", "1-1", "2-2", "3-3", "4-4", "5-5"],
+        // option label
+        label: "Min Stars"
+      },
+      {
+        // type: select, multi-select, dropdown
+        type: "dropdown",
+        // For a single option, use `-` to separate the value and text, left for value, right for text
+        options: [
+          "-<none>",
+          "chinese-Chinese",
+          "english-English",
+          "japanese-Japanese"
+        ],
+        // option label
+        label: "Language"
+      }
+    ],
+    // enable tags suggestions
+    enableTagsSuggestions: true
+  };
+}
+function createFavoritesFeature(source) {
+  return {
+    // whether support multi folders
+    multiFolder: true,
+    singleFolderForSingleComic: true,
+    /**
+     * add or delete favorite.
+     * throw `Login expired` to indicate login expired, App will automatically re-login and re-add/delete favorite
+     * @param comicId {string}
+     * @param folderId {string}
+     * @param isAdding {boolean} - true for add, false for delete
+     * @param favoriteId {string?} - [Comic.favoriteId]
+     * @returns {Promise<any>} - return any value to indicate success
+     */
+    addOrDelFavorite: async (comicId, folderId, isAdding, favoriteId) => {
+      let parsed = source.parseUrl(comicId);
+      let id = parsed.id;
+      let token = parsed.token;
+      const url = buildGalleryPopupUrl(source.baseUrl, id, token);
+      if (isAdding) {
+        let res = await source.requestClient.post(
+          url,
+          {},
+          buildAddFavoriteForm(folderId),
+          {
+            action: "Failed to add favorite",
+            requestKey: `favorite:add:${comicId}:${folderId}`,
+            mutation: true,
+            maxRetries: 0,
+            headerProfile: "form-urlencoded"
+          }
+        );
+        source.requireStatus("Failed to add favorite", res);
+        source.requireHtmlBody("Failed to add favorite", res);
+        return "ok";
+      } else {
+        let res = await source.requestClient.post(
+          url,
+          {},
+          buildDeleteFavoriteForm(),
+          {
+            action: "Failed to delete favorite",
+            requestKey: `favorite:del:${comicId}`,
+            mutation: true,
+            maxRetries: 0,
+            headerProfile: "form-urlencoded"
+          }
+        );
+        source.requireStatus("Failed to delete favorite", res);
+        source.requireHtmlBody("Failed to delete favorite", res);
+        return "ok";
+      }
+    },
+    /**
+     * load favorite folders.
+     * throw `Login expired` to indicate login expired, App will automatically re-login retry.
+     * if comicId is not null, return favorite folders which contains the comic.
+     * @param comicId {string?}
+     * @returns {Promise<{folders: {[p: string]: string}, favorited: string[]}>} - `folders` is a map of folder id to folder name, `favorited` is a list of folder id which contains the comic
+     */
+    loadFolders: async (comicId) => {
+      try {
+        await source.checkEHEvent();
+      } catch (_) {
+      }
+      let res = await source.requestClient.get(
+        buildFavoritesUrl(source.baseUrl, "-1"),
+        {},
+        {
+          action: "Failed to load favorite folders",
+          requestKey: "favorites:folders"
+        }
+      );
+      source.requireStatus("Failed to load favorite folders", res);
+      source.requireHtmlBody("Failed to load favorite folders", res);
+      let folders = await source.withDocument(res.body, async (document) => {
+        var _a, _b, _c;
+        let map = /* @__PURE__ */ new Map();
+        map.set("-1", "All");
+        let sum = 0;
+        for (let item of document.querySelectorAll("div.fp")) {
+          if (item.text === "Show All Favorites") continue;
+          let name = (_b = (_a = item.children[2]) == null ? void 0 : _a.text) != null ? _b : `Favorite ${map.size}`;
+          let length = (_c = item.children[0]) == null ? void 0 : _c.text;
+          if (length) {
+            name += ` (${length})`;
+            sum += +length;
+          }
+          map.set((map.size - 1).toString(), name);
+        }
+        map.set("-1", `All (${sum})`);
+        return map;
+      });
+      let favorited = [];
+      if (comicId) {
+        let comic = await source.comic.loadInfo(comicId);
+        if (comic.isFavorite) {
+          favorited.push(comic.folder);
+        }
+      }
+      return {
+        folders,
+        favorited
+      };
+    },
+    loadNext: async (next, folder) => {
+      let url = buildFavoritesUrl(source.baseUrl, folder);
+      return source.getGalleries(next != null ? next : url, false);
+    }
+  };
+}
+function createComicFeature(source) {
+  return {
+    /**
+     * load comic info
+     * @param id {string}
+     * @returns {Promise<ComicDetails>}
+     */
+    loadInfo: async (id) => {
+      if (source.galleryInfoCache.has(id)) {
+        return source.galleryInfoCache.get(id);
+      }
+      source.checkEHEvent().catch(() => {
+      });
+      let res = await source.requestClient.get(
+        id,
+        {},
+        {
+          action: "Failed to load gallery details",
+          requestKey: `gallery:${id}`,
+          headerProfile: "gallery-view"
+        }
+      );
+      source.requireStatus("Failed to load gallery details", res);
+      source.requireHtmlBody("Failed to load gallery details", res);
+      let comic = await source.withDocument(res.body, async (document) => {
+        var _a;
+        if (source.isLogged && source.loadSetting("hvevent")) {
+          const eventPane = document.getElementById("eventpane");
+          if (eventPane != null) {
+            const hvUrl = (_a = eventPane.querySelector("div > a")) == null ? void 0 : _a.attributes["href"];
+            if (hvUrl != null) {
+              UI.showDialog("HentaiVerse", source.translate("hentaiverse"), [
+                {
+                  text: source.translate("cancel"),
+                  callback: () => {
+                  }
+                },
+                {
+                  text: source.translate("fight"),
+                  callback: () => {
+                    UI.launchUrl(hvUrl);
+                  }
+                }
+              ]);
+            }
+          }
+        }
+        const parsed = parseGalleryDetails(document);
+        let comments = source.comic.parseComments(document);
+        let details = new ComicDetails({
+          id,
+          title: parsed.title,
+          subTitle: parsed.subtitle,
+          cover: parsed.coverPath,
+          tags: parsed.tags,
+          stars: parsed.stars,
+          maxPage: parsed.maxPage,
+          isFavorite: parsed.isFavorited,
+          uploadTime: parsed.time,
+          url: id,
+          comments: comments.comments
+        });
+        details.folder = parsed.folder;
+        details.token = parsed.token;
+        source.apikey = parsed.apikey;
+        if (source.apikey && source.apikey[0] === '"') {
+          source.apikey = source.apikey.substring(1, source.apikey.length - 1);
+        }
+        source.uid = parsed.uid;
+        return details;
+      });
+      source.galleryInfoCache.set(id, comic);
+      return comic;
+    },
+    /**
+     * [Optional] load thumbnails of a comic
+     * @param id {string}
+     * @param next {string?} - next page token, null for first page
+     * @returns {Promise<{thumbnails: string[], next: string?, urls: string[]}>} - `next` is next page token, null for no more
+     */
+    loadThumbnails: async (id, next) => {
+      const cacheKey = thumbnailCacheKey(id, next);
+      if (source.thumbnailCache.has(cacheKey)) {
+        return source.thumbnailCache.get(cacheKey);
+      }
+      let url = buildGalleryPageUrl(id, next);
+      let res = await source.requestClient.get(
+        url,
+        {
+          "cache-time": "long",
+          "prevent-parallel": "true"
+        },
+        {
+          action: "Failed to load thumbnails",
+          requestKey: `thumbnails:${cacheKey}`,
+          headerProfile: "gallery-view"
+        }
+      );
+      source.requireStatus("Failed to load thumbnails", res);
+      source.requireHtmlBody("Failed to load thumbnails", res);
+      const parsed = await source.withDocument(res.body, async (document) => {
+        return parseThumbnailPage(document, next);
+      });
+      source.thumbnailCache.set(cacheKey, parsed);
+      return parsed;
+    },
+    /**
+     * rate a comic
+     * @param id
+     * @param rating {number} - [0-10] app use 5 stars, 1 rating = 0.5 stars,
+     * @returns {Promise<any>}
+     */
+    starRating: async (id, rating) => {
+      const parsed = source.parseUrl(id);
+      let res = await source.requestClient.post(
+        source.apiUrl,
+        {},
+        buildRateGalleryPayload({
+          galleryId: parsed.id,
+          token: parsed.token,
+          rating,
+          apikey: source.apikey,
+          apiuid: source.uid
+        }),
+        {
+          action: "Failed to submit rating",
+          requestKey: `rate:${id}:${rating}`,
+          mutation: true,
+          maxRetries: 0,
+          classifyBody: false,
+          headerProfile: "json-api"
+        }
+      );
+      source.requireStatus("Failed to submit rating", res);
+      return "ok";
+    },
+    getKey: async (url) => {
+      if (source.keyCache.has(url)) {
+        return source.keyCache.get(url);
+      }
+      let res = await source.requestClient.get(
+        url,
+        {
+          "cache-time": "long",
+          "prevent-parallel": "true"
+        },
+        {
+          action: "Failed to load dispatch key",
+          requestKey: `key:${url}`
+        }
+      );
+      source.requireStatus("Failed to load dispatch key", res);
+      source.requireHtmlBody("Failed to load dispatch key", res);
+      const parsed = await source.withDocument(res.body, async (document) => {
+        return parseDispatchKey(document);
+      });
+      source.keyCache.set(url, parsed);
+      return parsed;
+    },
+    /**
+     * load images of a chapter
+     * @param comicId {string}
+     * @param epId {string?}
+     * @returns {Promise<{images: string[]}>}
+     */
+    loadEp: async (comicId, epId) => {
+      let comic = await source.comic.loadInfo(comicId);
+      return {
+        images: Array.from({ length: comic.maxPage }, (_, i) => i.toString())
+      };
+    },
+    /**
+     * [Optional] provide configs for an image loading
+     * @param image
+     * @param comicId
+     * @param epId
+     * @param nl
+     * @returns {{}}
+     */
+    onImageLoad: async (image, comicId, epId, nl) => {
+      return source.imageSessions.load({ image, comicId, epId, nl, attempt: 0 });
+    },
+    /**
+     * [Optional] provide configs for a thumbnail loading
+     * @param url {string}
+     * @returns {{}}
+     */
+    onThumbnailLoad: (url) => {
+      url = normalizeThumbnailHost(url);
+      return {
+        url,
+        headers: source.buildRequestHeaders(
+          "GET",
+          url,
+          {},
+          { headerProfile: "thumbnail" }
+        )
+      };
+    },
+    parseComments: (document) => {
+      return parseComments(document);
+    },
+    /**
+     * [Optional] load comments
+     * @param comicId {string}
+     * @param subId {string?} - ComicDetails.subId
+     * @param page {number}
+     * @param replyTo {string?} - commentId to reply, not null when reply to a comment
+     * @returns {Promise<{comments: Comment[], maxPage: number?}>}
+     */
+    loadComments: async (comicId, subId, page, replyTo) => {
+      let res = await source.requestClient.get(
+        buildCommentsUrl(comicId),
+        {},
+        {
+          action: "Failed to load comments",
+          requestKey: `comments:${comicId}`,
+          headerProfile: "gallery-view"
+        }
+      );
+      source.requireStatus("Failed to load comments", res);
+      source.requireHtmlBody("Failed to load comments", res);
+      return source.withDocument(res.body, async (document) => {
+        return source.comic.parseComments(document);
+      });
+    },
+    /**
+     * [Optional] send a comment, return any value to indicate success
+     * @param comicId {string}
+     * @param subId {string?} - ComicDetails.subId
+     * @param content {string}
+     * @param replyTo {string?} - commentId to reply, not null when reply to a comment
+     * @returns {Promise<any>}
+     */
+    sendComment: async (comicId, subId, content, replyTo) => {
+      let res = await source.requestClient.post(
+        comicId,
+        {},
+        buildCommentForm(content),
+        {
+          action: "Failed to submit comment",
+          requestKey: `comment:${comicId}`,
+          mutation: true,
+          maxRetries: 0,
+          headerProfile: "form-urlencoded",
+          refererUrl: comicId
+        }
+      );
+      if (res.status >= 400) {
+        throw source.formatResponseError("Failed to submit comment", res);
+      }
+      source.requireHtmlBody("Failed to submit comment", res);
+      await source.withDocument(res.body, async (document) => {
+        const errorNode = document.querySelector("p.br");
+        if (errorNode) {
+          throw errorNode.text;
+        }
+      });
+      return "ok";
+    },
+    /**
+     * [Optional] vote a comment
+     * @param id {string} - comicId
+     * @param subId {string?} - ComicDetails.subId
+     * @param commentId {string} - commentId
+     * @param isUp {boolean} - true for up, false for down
+     * @param isCancel {boolean} - true for cancel, false for vote
+     * @returns {Promise<number>} - new score
+     */
+    voteComment: async (id, subId, commentId, isUp, isCancel) => {
+      if (source.apikey == null || source.uid == null) {
+        throw "Login required";
+      }
+      const parsed = source.parseUrl(id);
+      let res = await source.requestClient.post(
+        source.apiUrl,
+        {},
+        buildVoteCommentPayload({
+          galleryId: parsed.id,
+          token: parsed.token,
+          commentId,
+          isUp,
+          apikey: source.apikey,
+          apiuid: source.uid
+        }),
+        {
+          action: "Failed to vote comment",
+          requestKey: `vote:${id}:${commentId}:${isUp ? "up" : "down"}`,
+          mutation: true,
+          maxRetries: 0,
+          classifyBody: false,
+          headerProfile: "json-api"
+        }
+      );
+      source.requireStatus("Failed to vote comment", res);
+      let json = source.parseJsonResponse("Failed to vote comment", res);
+      if (json.error) {
+        throw json.error;
+      }
+      return json.comment_score;
+    },
+    archive: {
+      getArchives: async (cid) => {
+        await source.comic.loadInfo(cid);
+        let urlParseResult = source.parseUrl(cid);
+        let gid = urlParseResult.id;
+        let token = urlParseResult.token;
+        const archiveUrl = buildArchiverUrl(source.baseUrl, gid, token);
+        let res = await source.requestClient.get(
+          archiveUrl,
+          {},
+          {
+            action: "Failed to load archive options",
+            requestKey: `archive:options:${cid}`
+          }
+        );
+        source.requireStatus("Failed to load archive options", res);
+        source.requireHtmlBody("Failed to load archive options", res);
+        return source.withDocument(res.body, async (document) => {
+          return parseArchiveOptions(document, source.baseUrl);
+        });
+      },
+      getDownloadUrl: async (cid, aid) => {
+        let urlParseResult = source.parseUrl(cid);
+        let gid = urlParseResult.id;
+        let token = urlParseResult.token;
+        const archiveUrl = buildArchiverUrl(source.baseUrl, gid, token);
+        if (aid.startsWith("h@h_")) {
+          let resolution = aid.substring(4);
+          let hathRes = await source.requestClient.post(
+            archiveUrl,
+            {},
+            buildHathDownloadForm(resolution),
+            {
+              action: "Failed to send H@H download command",
+              requestKey: `archive:hath:${cid}:${resolution}`,
+              mutation: true,
+              maxRetries: 0,
+              headerProfile: "form-urlencoded"
+            }
+          );
+          source.requireStatus("Failed to send H@H download command", hathRes);
+          source.requireHtmlBody("Failed to send H@H download command", hathRes);
+          await source.withDocument(hathRes.body, async (hathDocument) => {
+            let errorElement = hathDocument.querySelector("p.br");
+            if (errorElement) {
+              let errorMessage = errorElement.text;
+              if (errorMessage.includes("H@H client")) {
+                throw "You need an H@H client associated with your account to use this feature";
+              } else if (errorMessage.includes("offline")) {
+                throw "Your H@H client appears to be offline. Please start it and try again";
+              } else if (errorMessage.includes("resolution")) {
+                throw "This gallery cannot be downloaded at the selected resolution";
+              } else {
+                throw errorMessage;
+              }
+            }
+          });
+          let resolutionText = resolution === "org" ? "Original" : resolution === "800" ? "800x" : resolution === "1280" ? "1280x" : resolution === "1920" ? "1920x" : resolution === "2560" ? "2560x" : resolution;
+          return "";
+        }
+        let res = await source.requestClient.post(
+          archiveUrl,
+          {},
+          buildArchiveDownloadForm(aid),
+          {
+            action: "Failed to create archive download",
+            requestKey: `archive:create:${cid}:${aid}`,
+            mutation: true,
+            maxRetries: 0,
+            headerProfile: "form-urlencoded"
+          }
+        );
+        source.requireStatus("Failed to create archive download", res);
+        source.requireHtmlBody("Failed to create archive download", res);
+        let link = await source.withDocument(res.body, async (document) => {
+          var _a;
+          return (_a = document.querySelector("a")) == null ? void 0 : _a.attributes["href"];
+        });
+        if (!link) {
+          throw "Failed to get download link";
+        }
+        let res2 = await source.requestClient.get(
+          link,
+          {},
+          {
+            action: "Failed to load archive download page",
+            requestKey: `archive:page:${link}`,
+            networkClient: "dart-io"
+            // The server is uncomfortable with the default client
+          }
+        );
+        source.requireStatus("Failed to load archive download page", res2);
+        source.requireHtmlBody("Failed to load archive download page", res2);
+        let link2 = await source.withDocument(res2.body, async (document) => {
+          var _a;
+          return (_a = document.querySelector("a")) == null ? void 0 : _a.attributes["href"];
+        });
+        let resultLink = buildArchiveResultUrl(link, link2);
+        if (!resultLink) {
+          throw "Failed to build final download URL";
+        }
+        let test = await source.requestClient.head(
+          resultLink,
+          {},
+          {
+            action: "Failed to validate archive link",
+            requestKey: `archive:head:${resultLink}`,
+            classifyBody: false,
+            networkClient: "dart-io"
+          }
+        );
+        if (test.status === 410) {
+          throw "IP quota exhausted.";
+        }
+        return resultLink;
+      }
+    },
+    /**
+     * [Optional] Handle tag click event
+     * @param namespace {string}
+     * @param tag {string}
+     * @returns {{action: string, keyword: string, param: string?}}
+     */
+    onClickTag: (namespace, tag) => {
+      if (namespace == "Category") {
+        const categories = [
+          "misc",
+          "doujinshi",
+          "manga",
+          "artist cg",
+          "game cg",
+          "image set",
+          "cosplay",
+          "asian porn",
+          "non-h",
+          "western"
+        ];
+        return {
+          page: "search",
+          attributes: {
+            keyword: "",
+            options: [categories.indexOf(tag.toLowerCase()).toString(), "", ""]
+          }
+        };
+      }
+      if (tag.includes(" ")) {
+        tag = `"${tag}"`;
+      }
+      return {
+        // 'search' or 'category'
+        action: "search",
+        keyword: `${namespace}:${tag}`,
+        // {string?} only for category action
+        param: null
+      };
+    },
+    /**
+     * [Optional] Handle links
+     */
+    link: {
+      /**
+       * set accepted domains
+       */
+      domains: ["e-hentai.org", "exhentai.org"],
+      /**
+       * parse url to comic id
+       * @param url {string}
+       * @returns {string | null}
+       */
+      linkToId: (url) => {
+        return normalizeGalleryLink(source.baseUrl, url);
+      }
+    },
+    enableTagsTranslate: true
+  };
+}
+function createSettings(source) {
+  return Object.freeze({
+    domain: {
+      title: "domain",
+      type: "select",
+      options: [
+        {
+          value: "e-hentai.org"
+        },
+        {
+          value: "exhentai.org"
+        }
+      ],
+      default: "e-hentai.org"
+    },
+    ehevent: {
+      title: "ehevent",
+      type: "switch",
+      default: false
+    },
+    hvevent: {
+      title: "hvevent",
+      type: "switch",
+      default: false
+    },
+    account_switch: {
+      title: "accountSwitch",
+      type: "callback",
+      buttonText: "accountSwitchButton",
+      callback: async () => {
+        let store = source.loadAccountStore();
+        if (!store.profiles.length) {
+          UI.showMessage(source.translate("noSavedAccounts"));
+          return;
+        }
+        let options = store.profiles.map((profile, index) => {
+          let name = source.getAccountDisplayName(profile, index);
+          if (store.activeProfileId === profile.id) {
+            return `${name} *`;
+          }
+          return name;
+        });
+        let initialIndex = store.profiles.findIndex((profile) => {
+          return profile.id === store.activeProfileId;
+        });
+        if (initialIndex < 0) {
+          initialIndex = 0;
+        }
+        let selectedIndex = await UI.showSelectDialog(
+          source.translate("accountSwitch"),
+          options,
+          initialIndex
+        );
+        if (selectedIndex == null || selectedIndex < 0 || selectedIndex >= store.profiles.length) {
+          return;
+        }
+        let selected = store.profiles[selectedIndex];
+        await source.activateAccountProfile(selected.id);
+        UI.showMessage(source.translate("accountSwitched"));
+      }
+    }
+  });
+}
+function freezeLocaleTable(table) {
+  return Object.freeze(table);
+}
+const commonKeys = freezeLocaleTable({
+  "H@H Original": "H@H Original",
+  "H@H 800x": "H@H 800x",
+  "H@H 1280x": "H@H 1280x",
+  "H@H 1920x": "H@H 1920x",
+  "H@H 2560x": "H@H 2560x"
+});
+const enBase = freezeLocaleTable({
+  domain: "Domain",
+  ehevent: "Trigger Dawn Event",
+  hvevent: "HV Encounter Alert",
+  hentaiverse: "You have encountered a monster!",
+  fight: "Fight",
+  cancel: "Cancel",
+  language: "Language",
+  artist: "Artist",
+  male: "Male",
+  female: "Female",
+  mixed: "Mixed",
+  other: "Other",
+  parody: "Parody",
+  character: "Character",
+  group: "Group",
+  cosplayer: "Cosplayer",
+  reclass: "Reclass",
+  uploader: "Uploader",
+  Languages: "Languages",
+  Artists: "Artists",
+  Characters: "Characters",
+  Groups: "Groups",
+  Tags: "Tags",
+  Parodies: "Parodies",
+  Categories: "Categories",
+  Category: "Category",
+  "Min Stars": "Min Stars",
+  Language: "Language",
+  Original: "Original",
+  Resample: "Resample",
+  account: "Account",
+  accountSwitch: "Switch Account",
+  accountSwitchButton: "Choose Account",
+  noSavedAccounts: "No saved accounts",
+  accountSwitched: "Account switched"
+});
+const zhCNBase = freezeLocaleTable({
+  domain: "域名",
+  ehevent: "触发黎明事件",
+  hvevent: "提示HV遭遇战",
+  hentaiverse: "你遇到了怪物！",
+  fight: "战斗",
+  cancel: "取消",
+  language: "语言",
+  artist: "画师",
+  male: "男性",
+  female: "女性",
+  mixed: "混合",
+  other: "其它",
+  parody: "原作",
+  character: "角色",
+  group: "团队",
+  cosplayer: "Coser",
+  reclass: "重新分类",
+  uploader: "上传者",
+  Languages: "语言",
+  Artists: "画师",
+  Characters: "角色",
+  Groups: "团队",
+  Tags: "标签",
+  Parodies: "原作",
+  Categories: "分类",
+  Category: "分类",
+  "Min Stars": "最少星星",
+  Language: "语言",
+  Original: "原版",
+  Resample: "重采样",
+  account: "账号",
+  accountSwitch: "切换账号",
+  accountSwitchButton: "选择账号",
+  noSavedAccounts: "没有已保存的账号",
+  accountSwitched: "已切换账号"
+});
+const zhTWBase = freezeLocaleTable({
+  domain: "域名",
+  ehevent: "觸發黎明事件",
+  hvevent: "提示HV遭遇戰",
+  hentaiverse: "你遇到了怪物！",
+  fight: "戰鬥",
+  cancel: "取消",
+  language: "語言",
+  artist: "畫師",
+  male: "男性",
+  female: "女性",
+  mixed: "混合",
+  other: "其他",
+  parody: "原作",
+  character: "角色",
+  group: "團隊",
+  cosplayer: "Coser",
+  reclass: "重新分類",
+  uploader: "上傳者",
+  Languages: "語言",
+  Artists: "畫師",
+  Characters: "角色",
+  Groups: "團隊",
+  Tags: "標籤",
+  Parodies: "原作",
+  Categories: "分類",
+  Category: "分類",
+  "Min Stars": "最少星星",
+  Language: "語言",
+  Original: "原版",
+  Resample: "重採樣",
+  account: "帳號",
+  accountSwitch: "切換帳號",
+  accountSwitchButton: "選擇帳號",
+  noSavedAccounts: "沒有已儲存的帳號",
+  accountSwitched: "已切換帳號"
+});
+const enLocale = freezeLocaleTable({
+  ...enBase,
+  ...commonKeys
+});
+const zhCNLocale = freezeLocaleTable({
+  ...zhCNBase,
+  ...commonKeys
+});
+const zhTWLocale = freezeLocaleTable({
+  ...zhTWBase,
+  ...commonKeys
+});
+const i18n = Object.freeze({
+  // Chinese
+  zh_CN: zhCNLocale,
+  zh_Hans: zhCNLocale,
+  // Traditional Chinese
+  zh_TW: zhTWLocale,
+  zh_HK: zhTWLocale,
+  // English
+  en_US: enLocale,
+  en: enLocale
+});
+function createEhentaiAccountFeature(source) {
+  return {
+    loginWithWebview: {
+      url: buildForumsLoginUrl(),
+      checkStatus: (url, title) => {
+        return title === "E-Hentai Forums";
+      },
+      onLoginSuccess: async () => {
+        let cookies = await Network.getCookies(buildForumsCookieUrl());
+        let accountCookies = [];
+        cookies.forEach((cookie) => {
+          if (!cookie || !cookie.name) {
+            return;
+          }
+          if (!source.accountFieldNames.includes(String(cookie.name))) {
+            return;
+          }
+          let value = String(cookie.value || "");
+          if (value.length === 0) {
+            return;
+          }
+          accountCookies.push(
+            new Cookie({
+              name: String(cookie.name),
+              value,
+              domain: ".e-hentai.org"
+            })
+          );
+          accountCookies.push(
+            new Cookie({
+              name: String(cookie.name),
+              value,
+              domain: ".exhentai.org"
+            })
+          );
+        });
+        if (accountCookies.length > 0) {
+          Network.setCookies(buildEhCookieUrl(), accountCookies);
+          Network.setCookies(buildExCookieUrl(), accountCookies);
+        }
+        try {
+          await source.captureAccountFromCookieJar("");
+        } catch (_) {
+        }
+      }
+    },
+    loginWithCookies: {
+      fields: ["ipb_member_id", "ipb_pass_hash", "igneous", "star"],
+      validate: async (values) => {
+        if (values.length !== 4) {
+          return false;
+        }
+        if (values[0].length === 0 || values[1].length === 0) {
+          return false;
+        }
+        source.applyCookiesFromValues(values);
+        let res = await source.requestClient.get(
+          buildForumsHomeUrl(),
+          {},
+          {
+            action: "Failed to validate forum cookies",
+            requestKey: "forums:cookie-validate",
+            classifyBody: false,
+            headerProfile: "forums-browser",
+            refererUrl: buildForumsIndexRefererUrl()
+          }
+        );
+        if (res.status !== 200) {
+          return false;
+        }
+        let userName = null;
+        let valid = await source.withDocument(res.body, async (document) => {
+          let nameNode = document.querySelector("div#userlinks > p.home > b > a");
+          if (!nameNode) {
+            return false;
+          }
+          userName = nameNode.text;
+          return true;
+        });
+        if (!valid) {
+          return false;
+        }
+        source.upsertAccountProfile(values, userName || "");
+        return true;
+      }
+    },
+    logout: () => {
+      source.logoutAccountSession();
+    },
+    registerWebsite: null
+  };
+}
+const EHENTAI_EXPLORE_PAGES = [
+  {
+    title: "eh latest",
+    url: (source) => source.baseUrl
+  },
+  {
+    title: "eh popular",
+    url: (source) => buildPopularUrl(source.baseUrl)
+  },
+  {
+    title: "eh watched",
+    url: (source) => buildWatchedUrl(source.baseUrl),
+    requiresLogin: true
+  }
+];
+const EHENTAI_RANKING = [
+  ["15", "yesterday"],
+  ["13", "month"],
+  ["12", "year"],
+  ["11", "all"]
+];
+function createMappedExploreFeature(source, pages) {
+  return pages.map((page) => {
+    return {
+      title: page.title,
+      type: "multiPageComicList",
+      loadNext: async (next) => {
+        if (page.requiresLogin && !source.isLogged) {
+          UI.showMessage("Need login first");
+          return {
+            comics: [],
+            next: null
+          };
+        }
+        let target = next != null ? next : page.url(source);
+        return source.getGalleries(target, false);
+      }
+    };
+  });
+}
+function createEhentaiExploreFeature(source) {
+  return createMappedExploreFeature(source, EHENTAI_EXPLORE_PAGES);
+}
+function createEhentaiCategory() {
+  return {
+    title: "ehentai",
+    parts: [],
+    enableRankingPage: true
+  };
+}
+function createEhentaiCategoryComics(source) {
+  return {
+    ranking: {
+      options: EHENTAI_RANKING.map((pair) => `${pair[0]}-${pair[1]}`),
+      load: async (option, page) => {
+        let res = await source.getGalleries(
+          buildToplistUrl(buildBaseUrl("e-hentai.org"), option, page - 1),
+          true
+        );
+        let comics = res.comics;
+        if (source.loadSetting("domain") === "exhentai.org") {
+          comics.forEach((comic) => {
+            comic.id = comic.id.replace("e-hentai", "exhentai");
+          });
+        }
+        return {
+          comics,
+          maxPage: 200
+        };
+      }
+    }
+  };
+}
+class EhentaiRequestClient {
+  constructor(source) {
+    this.source = source;
+    this._managedClient = null;
+  }
+  get(url, headers = {}, options = {}) {
+    return this._getManagedClient().get(url, headers, options);
+  }
+  post(url, headers = {}, body = null, options = {}) {
+    return this._getManagedClient().post(url, headers, body, options);
+  }
+  head(url, headers = {}, options = {}) {
+    return this._getManagedClient().head(url, headers, options);
+  }
+  _getManagedClient() {
+    if (!this._managedClient) {
+      this._managedClient = createManagedRequestClient(this.source, {
+        domainKeyResolver: (url) => domainKey(url),
+        shouldCooldown: (response, options, source) => {
+          if (!options.classifyBody) {
+            return false;
+          }
+          const body = String(response && response.body || "");
+          if (!hasNonWhitespaceText(body)) {
+            return false;
+          }
+          return source.isAbuseResponseBody(body);
+        }
+      });
+    }
+    return this._managedClient;
+  }
+}
+class ImageLoadingSessionManager {
+  constructor(source) {
+    this.source = source;
+    this.pendingSessions = /* @__PURE__ */ new Map();
+  }
+  async ensureSession(comicId) {
+    const cached = this.source.imageSessionCache.get(comicId);
+    if (cached) {
+      return cached;
+    }
+    if (this.pendingSessions.has(comicId)) {
+      return this.pendingSessions.get(comicId);
+    }
+    const pending = this._createSession(comicId);
+    this.pendingSessions.set(comicId, pending);
+    try {
+      return await pending;
+    } finally {
+      this.pendingSessions.delete(comicId);
+    }
+  }
+  async _createSession(comicId) {
+    const firstPage = await this.source.comic.loadThumbnails(comicId, null);
+    if (!firstPage.urls || firstPage.urls.length === 0) {
+      throw "Failed to load image session: no thumbnail page URLs";
+    }
+    const key = await this.source.comic.getKey(firstPage.urls[0]);
+    const session = {
+      comicId,
+      firstPage,
+      key,
+      attempts: /* @__PURE__ */ new Map()
+    };
+    this.source.imageSessionCache.set(comicId, session);
+    return session;
+  }
+  async getPageUrl(session, page) {
+    var _a;
+    if (page < 0) {
+      throw `Invalid page index: ${page}`;
+    }
+    if (page < session.firstPage.urls.length) {
+      return session.firstPage.urls[page];
+    }
+    const onePageLength = session.firstPage.thumbnails.length;
+    if (!onePageLength) {
+      throw "Failed to resolve page URL: empty thumbnail page";
+    }
+    const thumbnailPage = Math.floor(page / onePageLength);
+    const index = page % onePageLength;
+    const thumbnails = await this.source.comic.loadThumbnails(
+      session.comicId,
+      thumbnailPage.toString()
+    );
+    const pageUrl = (_a = thumbnails.urls) == null ? void 0 : _a[index];
+    if (!pageUrl) {
+      throw `Failed to resolve page URL for page ${page}`;
+    }
+    return pageUrl;
+  }
+  async dispatchImage({ comicId, page, nl }) {
+    var _a;
+    const session = await this.ensureSession(comicId);
+    const parsed = this.source.parseUrl(comicId);
+    const nlKey = nl || "initial";
+    if (session.key.mpvkey) {
+      const imgKey2 = (_a = session.key.imageKeys) == null ? void 0 : _a[page];
+      if (!imgKey2) {
+        throw `Failed to dispatch image: missing mpv image key for page ${page}`;
+      }
+      const payload2 = buildImageDispatchPayload({
+        galleryId: parsed.id,
+        imgKey: imgKey2,
+        page: page + 1,
+        mpvkey: session.key.mpvkey,
+        nl
+      });
+      const response2 = await this.source.requestClient.post(
+        this.source.apiUrl,
+        {},
+        payload2,
+        {
+          action: "Failed to dispatch image",
+          requestKey: `image:mpv:${comicId}:${page}:${imgKey2}:${nlKey}`,
+          mutation: true,
+          allowDedup: false,
+          maxRetries: 0,
+          classifyBody: false,
+          headerProfile: "json-api"
+        }
+      );
+      const json2 = this.source.parseJsonResponse(
+        "Failed to dispatch image",
+        response2
+      );
+      const url2 = String(json2.i || "");
+      const nextNl2 = String(json2.s || "");
+      if (!url2) {
+        throw "Failed to dispatch image: response missing image URL";
+      }
+      return { url: url2, nl: nextNl2 };
+    }
+    const pageUrl = await this.getPageUrl(session, page);
+    const imgKey = imageKeyFromPageUrl(pageUrl);
+    if (!imgKey) {
+      throw `Failed to dispatch image: missing showpage image key for page ${page}`;
+    }
+    const payload = buildShowPagePayload({
+      galleryId: parsed.id,
+      imgKey,
+      page: page + 1,
+      showkey: session.key.showkey,
+      nl
+    });
+    const response = await this.source.requestClient.post(
+      this.source.apiUrl,
+      {},
+      payload,
+      {
+        action: "Failed to dispatch image",
+        requestKey: `image:show:${comicId}:${page}:${imgKey}:${nlKey}`,
+        mutation: true,
+        allowDedup: false,
+        maxRetries: 0,
+        classifyBody: false,
+        headerProfile: "json-api"
+      }
+    );
+    const json = this.source.parseJsonResponse(
+      "Failed to dispatch image",
+      response
+    );
+    const nextNl = this._parseNl(json.i6);
+    const url = this._parseImageSrc(json.i3);
+    return { url, nl: nextNl };
+  }
+  _parseNl(value) {
+    const text = String(value || "");
+    const match = /nl\('([^']+)'\)/.exec(text);
+    return match ? match[1] : null;
+  }
+  _parseImageSrc(value) {
+    const text = String(value || "");
+    const match = /<img\b[^>]*\bsrc="([^"]+)"/i.exec(text);
+    if (!match || !match[1]) {
+      throw "Failed to parse image URL from dispatch response";
+    }
+    return match[1];
+  }
+  createRetry({ image, comicId, epId, nl, attempt }) {
+    if (!nl) {
+      return null;
+    }
+    const maxRetry = 2;
+    if (attempt >= maxRetry) {
+      return null;
+    }
+    return async () => this.source.imageSessions.load({
+      image,
+      comicId,
+      epId,
+      nl,
+      attempt: attempt + 1
+    });
+  }
+  async load({ image, comicId, epId, nl, attempt = 0 }) {
+    const page = Number(image);
+    const res = await this.dispatchImage({ comicId, page, nl });
+    return {
+      url: res.url,
+      headers: this.source.buildRequestHeaders(
+        "GET",
+        res.url,
+        {},
+        { headerProfile: "thumbnail" }
+      ),
+      onLoadFailed: this.createRetry({
+        image,
+        comicId,
+        epId,
+        nl: res.nl,
+        attempt
+      })
+    };
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}

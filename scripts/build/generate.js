@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { parseArgs } = require("node:util");
 const {
   REPO_ROOT,
   BUILD_MANIFEST_PATH,
@@ -11,24 +12,10 @@ const {
   sha256Hex,
 } = require("./lib");
 const { bundlePlugin } = require("./bundle-plugin");
-const { compilePluginArtifact } = require("./final-minify");
+const { compilePluginArtifact } = require("./compat-transform");
 const { buildManifest } = require("./write-build-manifest");
 const { indexFromManifest } = require("./write-public-index");
 const { validatePluginConfigs } = require("./validate-plugin-config");
-
-function parseArgs(argv) {
-  const args = {
-    pluginId: null,
-  };
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    if (token === "--plugin") {
-      args.pluginId = argv[i + 1];
-      i += 1;
-    }
-  }
-  return args;
-}
 
 async function generatePlugins(plugins) {
   return Promise.all(
@@ -50,18 +37,17 @@ async function generatePlugins(plugins) {
 }
 
 async function main() {
-  const args = parseArgs(process.argv.slice(2));
+  const { values: { plugin: pluginId } } = parseArgs({
+    options: { plugin: { type: "string" } },
+  });
 
   validatePluginConfigs();
 
   const manifest = buildManifest();
-  const plugins = manifest.plugins.filter((plugin) => {
-    if (!args.pluginId) return true;
-    return plugin.id === args.pluginId;
-  });
+  const plugins = manifest.plugins.filter((plugin) => pluginId === undefined || plugin.id === pluginId);
 
   if (plugins.length === 0) {
-    throw new Error(args.pluginId ? `Unknown plugin id: ${args.pluginId}` : "No plugins to generate");
+    throw new Error(pluginId === undefined ? "No plugins to generate" : `Unknown plugin id: ${pluginId}`);
   }
 
   await generatePlugins(plugins);
@@ -73,8 +59,8 @@ async function main() {
   console.log("Updated index.json");
 
   console.log(
-    args.pluginId
-      ? `Generated plugin: ${args.pluginId}`
+    pluginId
+      ? `Generated plugin: ${pluginId}`
       : `Generated ${plugins.length} plugin artifact(s)`,
   );
 }

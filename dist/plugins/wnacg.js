@@ -1,8 +1,810 @@
-class Wnacg extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","紳士漫畫"),__publicField(this,"key","wnacg"),__publicField(this,"version","1.0.4"),__publicField(this,"minAppVersion","1.0.0"),__publicField(this,"url",resolvePluginUpdateUrl("wnacg.js")),__publicField(this,"account",{login:async(t,e)=>{let l=await Network.post(`${this.baseUrl}/users-check_login.html`,{"content-type":"application/x-www-form-urlencoded"},`login_name=${encodeURIComponent(t)}&login_pass=${encodeURIComponent(e)}`);if(l.status!==200)throw"Login failed";if(JSON.parse(l.body).html.includes("登錄成功"))return"ok";throw"Login failed"},logout:()=>{Network.deleteCookies(this.baseUrl)},registerWebsite:null}),__publicField(this,"explore",[{title:"紳士漫畫",type:"multiPartPage",load:async t=>{let e=await this._getPageDocument(this.baseUrl),l=e.querySelectorAll("div.title_sort"),i=e.querySelectorAll("div.bodywrap");if(l.length!==i.length)throw"Invalid Page";let a=[];for(let s=0;s<l.length;s++){let o=l[s].querySelector("div.title_h2").text.replaceAll(/\s+/g,""),r=l[s].querySelector("div.r > a").attributes.href,n=[],c=i[s].querySelectorAll("div.gallary_wrap > ul.cc > li");for(let u of c)n.push(this.parseComic(u));a.push({title:o,comics:n,viewMore:`category:${o}@${r}`})}return e.dispose(),a}}]),__publicField(this,"category",{title:"紳士漫畫",parts:[{name:"最新",type:"fixed",categories:["最新"],itemType:"category",categoryParams:["/albums.html"],groupParam:null},{name:"同人誌",type:"fixed",categories:["同人誌","漢化","日語","English","CG畫集","3D漫畫","寫真Cosplay"],itemType:"category",categoryParams:["/albums-index-cate-5.html","/albums-index-cate-1.html","/albums-index-cate-12.html","/albums-index-cate-16.html","/albums-index-cate-2.html","/albums-index-cate-22.html","/albums-index-cate-3.html"],groupParam:null},{name:"單行本",type:"fixed",categories:["單行本","漢化","日語","English"],itemType:"category",categoryParams:["/albums-index-cate-6.html","/albums-index-cate-9.html","/albums-index-cate-13.html","/albums-index-cate-17.html"],groupParam:null},{name:"雜誌短篇",type:"fixed",categories:["雜誌短篇","漢化","日語","English"],itemType:"category",categoryParams:["/albums-index-cate-7.html","/albums-index-cate-10.html","/albums-index-cate-14.html","/albums-index-cate-18.html"],groupParam:null},{name:"韓漫",type:"fixed",categories:["韓漫","漢化","生肉"],itemType:"category",categoryParams:["/albums-index-cate-19.html","/albums-index-cate-20.html","/albums-index-cate-21.html"],groupParam:null}],enableRankingPage:!0}),__publicField(this,"categoryComics",{load:async(t,e,l,i)=>{let a=this.baseUrl+e;if(i!==0){a.includes("-")||(a=a.replaceAll(".html","-.html")),a=a.replaceAll("index","");let u=a.split("albums-");u[1]=`index-page-${i}${u[1]}`,a=`${u[0]}albums-${u[1]}`}let s=await this._getPageDocument(a),o=s.querySelectorAll("div.grid div.gallary_wrap > ul.cc > li"),r=[];for(let u of o)r.push(this.parseComic(u));let n=s.querySelectorAll("div.f_left.paginator > a"),c=Number(n[n.length-1].text);return s.dispose(),{comics:r,maxPage:c}},ranking:{options:["day-Day","week-Week","month-Month"],load:async(t,e)=>{let l=`${this.baseUrl}/albums-favorite_ranking-type-${t}.html`;e!==0&&(l=`${this.baseUrl}/albums-favorite_ranking-page-${e}-type-${t}.html`);let i=await this._getPageDocument(l),a=i.querySelectorAll("div.grid div.gallary_wrap > ul.cc > li"),s=[];for(let n of a)s.push(this.parseComic(n));let o=i.querySelectorAll("div.f_left.paginator > a"),r=1;return o.length>0&&(r=Number(o[o.length-1].text)),i.dispose(),{comics:s,maxPage:r}}}}),__publicField(this,"search",{load:async(t,e,l)=>{let i=`${this.baseUrl}/search/?q=${encodeURIComponent(t)}&f=_all&s=create_time_DESC&syn=yes`;l!==0&&(i+=`&p=${l}`);let a=await this._getPageDocument(i),s=a.querySelectorAll("div.grid div.gallary_wrap > ul.cc > li"),o=[];for(let c of s)o.push(this.parseComic(c));let r=a.querySelectorAll("p.result > b")[0].text.replaceAll(",",""),n=Math.ceil(Number(r)/24);return a.dispose(),{comics:o,maxPage:n}}}),__publicField(this,"favorites",{multiFolder:!0,isOldToNewSort:!0,addOrDelFavorite:async(t,e,l,i)=>{if(l){if((await Network.post(`${this.baseUrl}/users-save_fav-id-${t}.html`,{"content-type":"application/x-www-form-urlencoded"},`favc_id=${e}`)).status!==200)throw"Delete failed"}else if((await Network.get(`${this.baseUrl}/users-fav_del-id-${i}.html?ajax=true&_t=${randomDouble(0,1)}`,{})).status!==200)throw"Delete failed";return"ok"},loadFolders:async t=>{let e=await Network.get(`${this.baseUrl}/users-addfav-id-210814.html`,{});if(e.status!==200)throw"Load failed";let l=new HtmlDocument(e.body),i={};return l.querySelectorAll("option").forEach(a=>{a.attributes.value!==""&&(i[a.attributes.value]=a.text)}),{folders:i,favorited:[]}},addFolder:async t=>{if((await Network.post(`${this.baseUrl}/users-favc_save-id.html`,{"content-type":"application/x-www-form-urlencoded"},`favc_name=${encodeURIComponent(t)}`)).status!==200)throw"Add failed";return"ok"},deleteFolder:async t=>{if((await Network.get(`${this.baseUrl}/users-favclass_del-id-${t}.html?ajax=true&_t=${randomDouble()}`,{})).status!==200)throw"Delete failed";return"ok"},loadComics:async(t,e)=>{let l=`${this.baseUrl}/users-users_fav-page-${t}-c-${e}.html.html`,i=await Network.get(l,{});if(i.status!==200)throw`Invalid Status Code ${i.status}`;let a=new HtmlDocument(i.body),s=a.querySelectorAll("div.asTB").map(n=>{let c=n.querySelector("div.asTBcell.thumb > div > img").attributes.src;c="https:"+c;let u=n.querySelector("div.box_cel.u_listcon > p.l_catg > span").text.replaceAll("創建時間：",""),h=n.querySelector("div.box_cel.u_listcon > p.l_title > a").text,p=n.querySelector("div.box_cel.u_listcon > p.l_title > a").attributes.href,m=RegExp("(?<=-aid-)[0-9]+").exec(p)[0],g=n.querySelector("div.box_cel.u_listcon > p.l_detla").text,f=Number(RegExp("(?<=頁數：)[0-9]+").exec(g)[0]),y=n.querySelector("div.box_cel.u_listcon > p.alopt > a").attributes.onclick,b=RegExp("(?<=del-id-)[0-9]+").exec(y)[0];return new Comic({id:m,title:h,subtitle:u,cover:c,maxPage:f,favoriteId:b})}),o=1,r=a.querySelectorAll("div.f_left.paginator > a");return r.length>0&&(o=Number(r[r.length-1].text)),a.dispose(),{comics:s,maxPage:o}}}),__publicField(this,"comic",{loadInfo:async t=>{let e=await Network.get(`${this.baseUrl}/photos-index-page-1-aid-${t}.html`,{});if(e.status!==200)throw`Invalid Status Code ${e.status}`;let l=new HtmlDocument(e.body),i=l.querySelector("div.userwrap > h2").text,a=l.querySelector("div.userwrap > div.asTB > div.asTBcell.uwthumb > img").attributes.src;a="https:"+a,a=a.substring(0,6)+a.substring(8);let s=l.querySelectorAll("div.asTBcell.uwconn > label"),o=s[0].text.split("：")[1],r=s[1].text.split("：")[1],n=l.querySelectorAll("a.tagshow"),c=new Map;c.set("頁數",[r]),c.set("分類",[o]),n.length>0&&c.set("標籤",n.map(p=>p.text));let u=l.querySelector("div.asTBcell.uwconn > p").text,h=l.querySelector("div.asTBcell.uwuinfo > a > p").text;return new ComicDetails({id:t,title:i,cover:a,maxPage:parseInt(r,10)||void 0,tags:c,description:u,uploader:h})},loadThumbnails:async(t,e)=>{e=e||"1";let l=await Network.get(`${this.baseUrl}/photos-index-page-${e}-aid-${t}.html`,{});if(l.status!==200)throw`Invalid Status Code ${l.status}`;let i=new HtmlDocument(l.body),a=i.querySelectorAll("div.pic_box.tb > a > img").map(o=>"https:"+o.attributes.src);e=(Number(e)+1).toString();let s=i.querySelector("div.f_left.paginator").children;return s[s.length-1].classNames.includes("thispage")&&(e=null),{thumbnails:a,next:e}},loadEp:async(t,e)=>{let l=await Network.get(`${this.baseUrl}/photos-gallery-aid-${t}.html`,{});if(l.status!==200)throw`Invalid Status Code ${l.status}`;const i=RegExp(String.raw`//[^"]+/[^"]+\.[^"]+`,"g");return{images:Array.from(l.body.matchAll(i)).map(a=>"https:"+a[0].substring(0,a[0].length-1))}},onClickTag:(t,e)=>({action:"search",keyword:e})}),__publicField(this,"settings",{refreshDomains:{title:"Refresh Domain List",type:"callback",buttonText:"Refresh",callback:()=>this.refreshDomains(!0)},refreshDomainsOnStart:{title:"Refresh Domain List on Startup",type:"switch",default:!0},domainSelection:{title:"Domain Selection",type:"select",options:[{value:"0",text:"Custom Domain"},{value:"1",text:"Domain 1"},{value:"2",text:"Domain 2"},{value:"3",text:"Domain 3"}],default:"0"},domain0:{title:"Custom Domain",type:"input",validator:String.raw`^(?!:\/\/)(?=.{1,253})([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`,default:"wnacg.com"}}),__publicField(this,"translation",{zh_CN:{"Refresh Domain List":"刷新域名列表",Refresh:"刷新","Refresh Domain List on Startup":"启动时刷新域名列表","Domain Selection":"域名选择","Custom Domain":"自定义域名","Custom domain is not set":"未设置自定义域名","Selected domain is unavailable":"所选域名不可用，请先刷新域名列表",Day:"日",Week:"周",Month:"月"},zh_TW:{"Refresh Domain List":"刷新域名列表",Refresh:"刷新","Refresh Domain List on Startup":"啟動時刷新域名列表","Domain Selection":"域名選擇","Custom Domain":"自定義域名","Custom domain is not set":"未設置自定義域名","Selected domain is unavailable":"所選域名不可用，請先刷新域名列表",Day:"日",Week:"周",Month:"月"}})}get baseUrl(){let t=this.loadSetting("domainSelection");if(t==null&&(t=0),t=parseInt(t),t===0){let e=this.loadSetting("domain0");if(!e||e.trim()==="")throw"Custom domain is not set";return`https://${e.trim()}`}else{let e=t-1;if(e>=Wnacg.domains.length)throw"Selected domain is unavailable";return`https://${Wnacg.domains[e]}`}}overwriteDomains(t){t.length!=0&&(Wnacg.domains=t)}init(){this.loadSetting("refreshDomainsOnStart")&&this.refreshDomains(!1).catch(()=>{})}async refreshDomains(t){let e="https://wn01.link/",l="",i="",a=[];try{let s=await fetch(e);if(s.status==200){let o=await s.text(),r=new HtmlDocument(o),n=r.querySelectorAll("a[href]"),c=new Set;for(let u of n){let h=u.attributes.href;if(!h)continue;let p=h.match(/^https?:\/\/([^\/]+)/);if(p){let m=p[1];m&&m.includes(".")&&!m.includes("wn01.link")&&!m.includes("google.cn")&&!m.includes("cdn-cgi")&&!c.has(m)&&(a.push(m),c.add(m))}}r.dispose(),a.length>0&&(l="Update Success",i=`New domains:
+class Wnacg extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // Note: The fields which are marked as [Optional] should be removed if not used
+    // name of the source
+    __publicField(this, "name", "紳士漫畫");
+    // unique id of the source
+    __publicField(this, "key", "wnacg");
+    __publicField(this, "version", "1.0.4");
+    __publicField(this, "minAppVersion", "1.0.0");
+    // update url
+    __publicField(this, "url", resolvePluginUpdateUrl("wnacg.js"));
+    // [Optional] account related
+    __publicField(this, "account", {
+      /**
+       * login, return any value to indicate success
+       * @param account {string}
+       * @param pwd {string}
+       * @returns {Promise<any>}
+       */
+      login: async (account, pwd) => {
+        let res = await Network.post(
+          `${this.baseUrl}/users-check_login.html`,
+          {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          `login_name=${encodeURIComponent(account)}&login_pass=${encodeURIComponent(pwd)}`
+        );
+        if (res.status !== 200) {
+          throw "Login failed";
+        }
+        let json = JSON.parse(res.body);
+        if (json["html"].includes("登錄成功")) {
+          return "ok";
+        }
+        throw "Login failed";
+      },
+      /**
+       * logout function, clear account related data
+       */
+      logout: () => {
+        Network.deleteCookies(this.baseUrl);
+      },
+      // {string?} - register url
+      registerWebsite: null
+    });
+    // explore page list
+    __publicField(this, "explore", [
+      {
+        // title of the page.
+        // title is used to identify the page, it should be unique
+        title: "紳士漫畫",
+        /// multiPartPage or multiPageComicList or mixed
+        type: "multiPartPage",
+        /**
+         * load function
+         * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
+         * @returns {{}}
+         * - for `multiPartPage` type, return [{title: string, comics: Comic[], viewMore: string?}]
+         * - for `multiPageComicList` type, for each page(1-based), return {comics: Comic[], maxPage: number}
+         * - for `mixed` type, use param `page` as index. for each index(0-based), return {data: [], maxPage: number?}, data is an array contains Comic[] or {title: string, comics: Comic[], viewMore: string?}
+         */
+        load: async (page) => {
+          let document = await this._getPageDocument(this.baseUrl);
+          let titleBlocks = document.querySelectorAll("div.title_sort");
+          let comicBlocks = document.querySelectorAll("div.bodywrap");
+          if (titleBlocks.length !== comicBlocks.length) {
+            throw "Invalid Page";
+          }
+          let result = [];
+          for (let i = 0; i < titleBlocks.length; i++) {
+            let title = titleBlocks[i].querySelector("div.title_h2").text.replaceAll(/\s+/g, "");
+            let link = titleBlocks[i].querySelector("div.r > a").attributes["href"];
+            let comics = [];
+            let comicBlock = comicBlocks[i];
+            let comicElements = comicBlock.querySelectorAll(
+              "div.gallary_wrap > ul.cc > li"
+            );
+            for (let comicElement of comicElements) {
+              comics.push(this.parseComic(comicElement));
+            }
+            result.push({
+              title,
+              comics,
+              viewMore: `category:${title}@${link}`
+            });
+          }
+          document.dispose();
+          return result;
+        }
+      }
+    ]);
+    // categories
+    __publicField(this, "category", {
+      /// title of the category page, used to identify the page, it should be unique
+      title: "紳士漫畫",
+      parts: [
+        {
+          // title of the part
+          name: "最新",
+          // fixed or random
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          type: "fixed",
+          // number of comics to display at the same time
+          // randomNumber: 5,
+          categories: ["最新"],
+          // category or search
+          // if `category`, use categoryComics.load to load comics
+          // if `search`, use search.load to load comics
+          itemType: "category",
+          // [Optional] {string[]?} must have same length as categories, used to provide loading param for each category
+          categoryParams: ["/albums.html"],
+          // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
+          groupParam: null
+        },
+        {
+          // title of the part
+          name: "同人誌",
+          // fixed or random
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          type: "fixed",
+          // number of comics to display at the same time
+          // randomNumber: 5,
+          categories: [
+            "同人誌",
+            "漢化",
+            "日語",
+            "English",
+            "CG畫集",
+            "3D漫畫",
+            "寫真Cosplay"
+          ],
+          // category or search
+          // if `category`, use categoryComics.load to load comics
+          // if `search`, use search.load to load comics
+          itemType: "category",
+          // [Optional] {string[]?} must have same length as categories, used to provide loading param for each category
+          categoryParams: [
+            "/albums-index-cate-5.html",
+            "/albums-index-cate-1.html",
+            "/albums-index-cate-12.html",
+            "/albums-index-cate-16.html",
+            "/albums-index-cate-2.html",
+            "/albums-index-cate-22.html",
+            "/albums-index-cate-3.html"
+          ],
+          // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
+          groupParam: null
+        },
+        {
+          // title of the part
+          name: "單行本",
+          // fixed or random
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          type: "fixed",
+          // number of comics to display at the same time
+          // randomNumber: 5,
+          categories: ["單行本", "漢化", "日語", "English"],
+          // category or search
+          // if `category`, use categoryComics.load to load comics
+          // if `search`, use search.load to load comics
+          itemType: "category",
+          // [Optional] {string[]?} must have same length as categories, used to provide loading param for each category
+          categoryParams: [
+            "/albums-index-cate-6.html",
+            "/albums-index-cate-9.html",
+            "/albums-index-cate-13.html",
+            "/albums-index-cate-17.html"
+          ],
+          // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
+          groupParam: null
+        },
+        {
+          // title of the part
+          name: "雜誌短篇",
+          // fixed or random
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          type: "fixed",
+          // number of comics to display at the same time
+          // randomNumber: 5,
+          categories: ["雜誌短篇", "漢化", "日語", "English"],
+          // category or search
+          // if `category`, use categoryComics.load to load comics
+          // if `search`, use search.load to load comics
+          itemType: "category",
+          // [Optional] {string[]?} must have same length as categories, used to provide loading param for each category
+          categoryParams: [
+            "/albums-index-cate-7.html",
+            "/albums-index-cate-10.html",
+            "/albums-index-cate-14.html",
+            "/albums-index-cate-18.html"
+          ],
+          // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
+          groupParam: null
+        },
+        {
+          // title of the part
+          name: "韓漫",
+          // fixed or random
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          type: "fixed",
+          // number of comics to display at the same time
+          // randomNumber: 5,
+          categories: ["韓漫", "漢化", "生肉"],
+          // category or search
+          // if `category`, use categoryComics.load to load comics
+          // if `search`, use search.load to load comics
+          itemType: "category",
+          // [Optional] {string[]?} must have same length as categories, used to provide loading param for each category
+          categoryParams: [
+            "/albums-index-cate-19.html",
+            "/albums-index-cate-20.html",
+            "/albums-index-cate-21.html"
+          ],
+          // [Optional] {string} cannot be used with `categoryParams`, set all category params to this value
+          groupParam: null
+        }
+      ],
+      // enable ranking page
+      enableRankingPage: true
+    });
+    /// category comic loading related
+    __publicField(this, "categoryComics", {
+      /**
+       * load comics of a category
+       * @param category {string} - category name
+       * @param param {string?} - category param
+       * @param options {string[]} - options from optionList
+       * @param page {number} - page number
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (category, param, options, page) => {
+        let url = this.baseUrl + param;
+        if (page !== 0) {
+          if (!url.includes("-")) {
+            url = url.replaceAll(".html", "-.html");
+          }
+          url = url.replaceAll("index", "");
+          let lr = url.split("albums-");
+          lr[1] = `index-page-${page}${lr[1]}`;
+          url = `${lr[0]}albums-${lr[1]}`;
+        }
+        let document = await this._getPageDocument(url);
+        let comicElements = document.querySelectorAll(
+          "div.grid div.gallary_wrap > ul.cc > li"
+        );
+        let comics = [];
+        for (let comicElement of comicElements) {
+          comics.push(this.parseComic(comicElement));
+        }
+        let pagesLink = document.querySelectorAll("div.f_left.paginator > a");
+        let pages = Number(pagesLink[pagesLink.length - 1].text);
+        document.dispose();
+        return {
+          comics,
+          maxPage: pages
+        };
+      },
+      ranking: {
+        options: ["day-Day", "week-Week", "month-Month"],
+        load: async (option, page) => {
+          let url = `${this.baseUrl}/albums-favorite_ranking-type-${option}.html`;
+          if (page !== 0) {
+            url = `${this.baseUrl}/albums-favorite_ranking-page-${page}-type-${option}.html`;
+          }
+          let document = await this._getPageDocument(url);
+          let comicElements = document.querySelectorAll(
+            "div.grid div.gallary_wrap > ul.cc > li"
+          );
+          let comics = [];
+          for (let comicElement of comicElements) {
+            comics.push(this.parseComic(comicElement));
+          }
+          let pagesLink = document.querySelectorAll("div.f_left.paginator > a");
+          let pages = 1;
+          if (pagesLink.length > 0) {
+            pages = Number(pagesLink[pagesLink.length - 1].text);
+          }
+          document.dispose();
+          return {
+            comics,
+            maxPage: pages
+          };
+        }
+      }
+    });
+    /// search related
+    __publicField(this, "search", {
+      /**
+       * load search result
+       * @param keyword {string}
+       * @param options {string[]} - options from optionList
+       * @param page {number}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (keyword, options, page) => {
+        let url = `${this.baseUrl}/search/?q=${encodeURIComponent(keyword)}&f=_all&s=create_time_DESC&syn=yes`;
+        if (page !== 0) {
+          url += `&p=${page}`;
+        }
+        let document = await this._getPageDocument(url);
+        let comicElements = document.querySelectorAll(
+          "div.grid div.gallary_wrap > ul.cc > li"
+        );
+        let comics = [];
+        for (let comicElement of comicElements) {
+          comics.push(this.parseComic(comicElement));
+        }
+        let total = document.querySelectorAll("p.result > b")[0].text.replaceAll(",", "");
+        const comicsPerPage = 24;
+        let pages = Math.ceil(Number(total) / comicsPerPage);
+        document.dispose();
+        return {
+          comics,
+          maxPage: pages
+        };
+      }
+    });
+    // favorite related
+    __publicField(this, "favorites", {
+      // whether support multi folders
+      multiFolder: true,
+      isOldToNewSort: true,
+      /**
+       * add or delete favorite.
+       * throw `Login expired` to indicate login expired, App will automatically re-login and re-add/delete favorite
+       * @param comicId {string}
+       * @param folderId {string}
+       * @param isAdding {boolean} - true for add, false for delete
+       * @param favoriteId {string?} - [Comic.favoriteId]
+       * @returns {Promise<any>} - return any value to indicate success
+       */
+      addOrDelFavorite: async (comicId, folderId, isAdding, favoriteId) => {
+        if (!isAdding) {
+          let res = await Network.get(
+            `${this.baseUrl}/users-fav_del-id-${favoriteId}.html?ajax=true&_t=${randomDouble(0, 1)}`,
+            {}
+          );
+          if (res.status !== 200) {
+            throw "Delete failed";
+          }
+        } else {
+          let res = await Network.post(
+            `${this.baseUrl}/users-save_fav-id-${comicId}.html`,
+            {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            `favc_id=${folderId}`
+          );
+          if (res.status !== 200) {
+            throw "Delete failed";
+          }
+        }
+        return "ok";
+      },
+      /**
+       * load favorite folders.
+       * throw `Login expired` to indicate login expired, App will automatically re-login retry.
+       * if comicId is not null, return favorite folders which contains the comic.
+       * @param comicId {string?}
+       * @returns {Promise<{folders: {[p: string]: string}, favorited: string[]}>} - `folders` is a map of folder id to folder name, `favorited` is a list of folder id which contains the comic
+       */
+      loadFolders: async (comicId) => {
+        let res = await Network.get(
+          `${this.baseUrl}/users-addfav-id-210814.html`,
+          {}
+        );
+        if (res.status !== 200) {
+          throw "Load failed";
+        }
+        let document = new HtmlDocument(res.body);
+        let data = {};
+        document.querySelectorAll("option").forEach((option) => {
+          if (option.attributes["value"] === "") return;
+          data[option.attributes["value"]] = option.text;
+        });
+        return {
+          folders: data,
+          favorited: []
+        };
+      },
+      /**
+       * add a folder
+       * @param name {string}
+       * @returns {Promise<any>} - return any value to indicate success
+       */
+      addFolder: async (name) => {
+        let res = await Network.post(
+          `${this.baseUrl}/users-favc_save-id.html`,
+          {
+            "content-type": "application/x-www-form-urlencoded"
+          },
+          `favc_name=${encodeURIComponent(name)}`
+        );
+        if (res.status !== 200) {
+          throw "Add failed";
+        }
+        return "ok";
+      },
+      /**
+       * delete a folder
+       * @param folderId {string}
+       * @returns {Promise<void>} - return any value to indicate success
+       */
+      deleteFolder: async (folderId) => {
+        let res = await Network.get(
+          `${this.baseUrl}/users-favclass_del-id-${folderId}.html?ajax=true&_t=${randomDouble()}`,
+          {}
+        );
+        if (res.status !== 200) {
+          throw "Delete failed";
+        }
+        return "ok";
+      },
+      /**
+       * load comics in a folder
+       * throw `Login expired` to indicate login expired, App will automatically re-login retry.
+       * @param page {number}
+       * @param folder {string?} - folder id, null for non-multi-folder
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      loadComics: async (page, folder) => {
+        let url = `${this.baseUrl}/users-users_fav-page-${page}-c-${folder}.html.html`;
+        let res = await Network.get(url, {});
+        if (res.status !== 200) {
+          throw `Invalid Status Code ${res.status}`;
+        }
+        let document = new HtmlDocument(res.body);
+        let comicBlocks = document.querySelectorAll("div.asTB");
+        let comics = comicBlocks.map((comic) => {
+          let cover = comic.querySelector("div.asTBcell.thumb > div > img").attributes["src"];
+          cover = "https:" + cover;
+          let time = comic.querySelector("div.box_cel.u_listcon > p.l_catg > span").text.replaceAll("創建時間：", "");
+          let name = comic.querySelector(
+            "div.box_cel.u_listcon > p.l_title > a"
+          ).text;
+          let link = comic.querySelector("div.box_cel.u_listcon > p.l_title > a").attributes["href"];
+          let id = RegExp("(?<=-aid-)[0-9]+").exec(link)[0];
+          let info = comic.querySelector(
+            "div.box_cel.u_listcon > p.l_detla"
+          ).text;
+          let pages2 = Number(RegExp("(?<=頁數：)[0-9]+").exec(info)[0]);
+          let delUrl = comic.querySelector("div.box_cel.u_listcon > p.alopt > a").attributes["onclick"];
+          let favoriteId = RegExp("(?<=del-id-)[0-9]+").exec(delUrl)[0];
+          return new Comic({
+            id,
+            title: name,
+            subtitle: time,
+            cover,
+            maxPage: pages2,
+            favoriteId
+          });
+        });
+        let pages = 1;
+        let pagesLink = document.querySelectorAll("div.f_left.paginator > a");
+        if (pagesLink.length > 0) {
+          pages = Number(pagesLink[pagesLink.length - 1].text);
+        }
+        document.dispose();
+        return {
+          comics,
+          maxPage: pages
+        };
+      }
+    });
+    /// single comic related
+    __publicField(this, "comic", {
+      /**
+       * load comic info
+       * @param id {string}
+       * @returns {Promise<ComicDetails>}
+       */
+      loadInfo: async (id) => {
+        let res = await Network.get(
+          `${this.baseUrl}/photos-index-page-1-aid-${id}.html`,
+          {}
+        );
+        if (res.status !== 200) {
+          throw `Invalid Status Code ${res.status}`;
+        }
+        let document = new HtmlDocument(res.body);
+        let title = document.querySelector("div.userwrap > h2").text;
+        let cover = document.querySelector(
+          "div.userwrap > div.asTB > div.asTBcell.uwthumb > img"
+        ).attributes["src"];
+        cover = "https:" + cover;
+        cover = cover.substring(0, 6) + cover.substring(8);
+        let labels = document.querySelectorAll("div.asTBcell.uwconn > label");
+        let category = labels[0].text.split("：")[1];
+        let pages = labels[1].text.split("：")[1];
+        let tagsDom = document.querySelectorAll("a.tagshow");
+        let tags = /* @__PURE__ */ new Map();
+        tags.set("頁數", [pages]);
+        tags.set("分類", [category]);
+        if (tagsDom.length > 0) {
+          tags.set(
+            "標籤",
+            tagsDom.map((e) => e.text)
+          );
+        }
+        let description = document.querySelector("div.asTBcell.uwconn > p").text;
+        let uploader = document.querySelector(
+          "div.asTBcell.uwuinfo > a > p"
+        ).text;
+        return new ComicDetails({
+          id,
+          title,
+          cover,
+          maxPage: parseInt(pages, 10) || void 0,
+          tags,
+          description,
+          uploader
+        });
+      },
+      /**
+       * [Optional] load thumbnails of a comic
+       * @param id {string}
+       * @param next {string | null | undefined} - next page token, null for first page
+       * @returns {Promise<{thumbnails: string[], next: string?}>} - `next` is next page token, null for no more
+       */
+      loadThumbnails: async (id, next) => {
+        next = next || "1";
+        let res = await Network.get(
+          `${this.baseUrl}/photos-index-page-${next}-aid-${id}.html`,
+          {}
+        );
+        if (res.status !== 200) {
+          throw `Invalid Status Code ${res.status}`;
+        }
+        let document = new HtmlDocument(res.body);
+        let thumbnails = document.querySelectorAll("div.pic_box.tb > a > img").map((e) => {
+          return "https:" + e.attributes["src"];
+        });
+        next = (Number(next) + 1).toString();
+        let pagesLink = document.querySelector("div.f_left.paginator").children;
+        if (pagesLink[pagesLink.length - 1].classNames.includes("thispage")) {
+          next = null;
+        }
+        return {
+          thumbnails,
+          next
+        };
+      },
+      /**
+       * load images of a chapter
+       * @param comicId {string}
+       * @param epId {string?}
+       * @returns {Promise<{images: string[]}>}
+       */
+      loadEp: async (comicId, epId) => {
+        let res = await Network.get(
+          `${this.baseUrl}/photos-gallery-aid-${comicId}.html`,
+          {}
+        );
+        if (res.status !== 200) {
+          throw `Invalid Status Code ${res.status}`;
+        }
+        const regex = RegExp(String.raw`//[^"]+/[^"]+\.[^"]+`, "g");
+        const matches = Array.from(res.body.matchAll(regex));
+        return {
+          images: matches.map(
+            (e) => "https:" + e[0].substring(0, e[0].length - 1)
+          )
+        };
+      },
+      /**
+       * [Optional] Handle tag click event
+       * @param namespace {string}
+       * @param tag {string}
+       * @returns {{action: string, keyword: string, param: string?}}
+       */
+      onClickTag: (namespace, tag) => {
+        return {
+          action: "search",
+          keyword: tag
+        };
+      }
+    });
+    __publicField(this, "settings", {
+      refreshDomains: {
+        title: "Refresh Domain List",
+        type: "callback",
+        buttonText: "Refresh",
+        callback: () => this.refreshDomains(true)
+      },
+      refreshDomainsOnStart: {
+        title: "Refresh Domain List on Startup",
+        type: "switch",
+        default: true
+      },
+      domainSelection: {
+        title: "Domain Selection",
+        type: "select",
+        options: [
+          { value: "0", text: "Custom Domain" },
+          { value: "1", text: "Domain 1" },
+          { value: "2", text: "Domain 2" },
+          { value: "3", text: "Domain 3" }
+        ],
+        default: "0"
+      },
+      domain0: {
+        title: "Custom Domain",
+        type: "input",
+        validator: String.raw`^(?!:\/\/)(?=.{1,253})([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$`,
+        default: "wnacg.com"
+      }
+    });
+    __publicField(this, "translation", {
+      zh_CN: {
+        "Refresh Domain List": "刷新域名列表",
+        Refresh: "刷新",
+        "Refresh Domain List on Startup": "启动时刷新域名列表",
+        "Domain Selection": "域名选择",
+        "Custom Domain": "自定义域名",
+        "Custom domain is not set": "未设置自定义域名",
+        "Selected domain is unavailable": "所选域名不可用，请先刷新域名列表",
+        Day: "日",
+        Week: "周",
+        Month: "月"
+      },
+      zh_TW: {
+        "Refresh Domain List": "刷新域名列表",
+        Refresh: "刷新",
+        "Refresh Domain List on Startup": "啟動時刷新域名列表",
+        "Domain Selection": "域名選擇",
+        "Custom Domain": "自定義域名",
+        "Custom domain is not set": "未設置自定義域名",
+        "Selected domain is unavailable": "所選域名不可用，請先刷新域名列表",
+        Day: "日",
+        Week: "周",
+        Month: "月"
+      }
+    });
+  }
+  get baseUrl() {
+    let selection = this.loadSetting("domainSelection");
+    if (selection === void 0 || selection === null) selection = 0;
+    selection = parseInt(selection);
+    if (selection === 0) {
+      let domain0 = this.loadSetting("domain0");
+      if (!domain0 || domain0.trim() === "") {
+        throw "Custom domain is not set";
+      }
+      return `https://${domain0.trim()}`;
+    } else {
+      let index = selection - 1;
+      if (index >= Wnacg.domains.length) {
+        throw "Selected domain is unavailable";
+      }
+      return `https://${Wnacg.domains[index]}`;
+    }
+  }
+  overwriteDomains(domains) {
+    if (domains.length != 0) Wnacg.domains = domains;
+  }
+  init() {
+    if (this.loadSetting("refreshDomainsOnStart")) {
+      this.refreshDomains(false).catch(() => {
+      });
+    }
+  }
+  /**
+   * 刷新域名列表
+   * @param showConfirmDialog {boolean}
+   */
+  async refreshDomains(showConfirmDialog) {
+    let url = "https://wn01.link/";
+    let title = "";
+    let message = "";
+    let domains = [];
+    try {
+      let res = await fetch(url);
+      if (res.status == 200) {
+        let html = await res.text();
+        let document = new HtmlDocument(html);
+        let links = document.querySelectorAll("a[href]");
+        let seenDomains = /* @__PURE__ */ new Set();
+        for (let link of links) {
+          let href = link.attributes["href"];
+          if (!href) continue;
+          let match = href.match(/^https?:\/\/([^\/]+)/);
+          if (match) {
+            let domain = match[1];
+            if (domain && domain.includes(".") && !domain.includes("wn01.link") && !domain.includes("google.cn") && !domain.includes("cdn-cgi") && !seenDomains.has(domain)) {
+              domains.push(domain);
+              seenDomains.add(domain);
+            }
+          }
+        }
+        document.dispose();
+        if (domains.length > 0) {
+          title = "Update Success";
+          message = "New domains:\n\n";
+        }
+      }
+    } catch (e) {
+    }
+    if (domains.length == 0) {
+      title = "Update Failed";
+      message = `Using built-in domains:
 
-`)}}catch(s){}a.length==0&&(l="Update Failed",i=`Using built-in domains:
+`;
+      domains = Wnacg.domains;
+    }
+    for (let i = 0; i < domains.length; i++) {
+      message = message + `Fetched Domain ${i + 1}: ${domains[i]}
+`;
+    }
+    message = message + `
+Total: ${domains.length} domain(s)`;
+    if (showConfirmDialog) {
+      UI.showDialog(title, message, [
+        {
+          text: "Cancel",
+          callback: () => {
+          }
+        },
+        {
+          text: "Apply",
+          callback: () => this.overwriteDomains(domains)
+        }
+      ]);
+    } else {
+      this.overwriteDomains(domains);
+    }
+  }
+  parseComic(c) {
+    let link = c.querySelector("div.pic_box > a").attributes["href"];
+    let id = RegExp("(?<=-aid-)[0-9]+").exec(link)[0];
+    let image = c.querySelector("div.pic_box > a > img").attributes["src"];
+    image = `https:${image}`;
+    let name = c.querySelector("div.info > div.title > a").text;
+    let info = c.querySelector("div.info > div.info_col").text.trim();
+    info = info.replaceAll("\n", "");
+    info = info.replaceAll("	", "");
+    return new Comic({
+      id,
+      title: name,
+      cover: image,
+      description: info
+    });
+  }
+  async _getPageDocument(url) {
+    let res = await Network.get(url, {});
+    if (res.status !== 200) {
+      throw `Invalid Status Code ${res.status}`;
+    }
+    return new HtmlDocument(res.body);
+  }
+};
+__publicField(Wnacg, "domains", []);
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
 
-`,a=Wnacg.domains);for(let s=0;s<a.length;s++)i=i+`Fetched Domain ${s+1}: ${a[s]}
-`;i=i+`
-Total: ${a.length} domain(s)`,t?UI.showDialog(l,i,[{text:"Cancel",callback:()=>{}},{text:"Apply",callback:()=>this.overwriteDomains(a)}]):this.overwriteDomains(a)}parseComic(t){let e=t.querySelector("div.pic_box > a").attributes.href,l=RegExp("(?<=-aid-)[0-9]+").exec(e)[0],i=t.querySelector("div.pic_box > a > img").attributes.src;i=`https:${i}`;let a=t.querySelector("div.info > div.title > a").text,s=t.querySelector("div.info > div.info_col").text.trim();return s=s.replaceAll(`
-`,""),s=s.replaceAll("	",""),new Comic({id:l,title:a,cover:i,description:s})}async _getPageDocument(t){let e=await Network.get(t,{});if(e.status!==200)throw`Invalid Status Code ${e.status}`;return new HtmlDocument(e.body)}}__publicField(Wnacg,"domains",[]);function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(d,t,e){const l=String(d==null?"":d).trim()||t;return e?l.replace(/^\/+|\/+$/g,""):l}function resolvePluginUpdateUrl(d){const t=__veneraGetRuntimeGlobal(),e=t.__VENERA_RELEASE_AUTHORITY__&&typeof t.__VENERA_RELEASE_AUTHORITY__=="object"?t.__VENERA_RELEASE_AUTHORITY__:{},l=__veneraNormalizeAuthorityPart(e.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),i=__veneraNormalizeAuthorityPart(e.providerPath,"gh",!0),a=__veneraNormalizeAuthorityPart(e.repository,"mythic3011/venera-configs",!0),s=__veneraNormalizeAuthorityPart(e.releaseRef,"main",!1),o=__veneraNormalizeAuthorityPart(e.artifactPathPrefix,"dist/plugins",!0),r=String(d||"").replace(/^\/+/,"");if(!r)return`${l}/${i}/${a}@${s}`;const n=o?`${o}/${r}`:r,c=r.startsWith(`${o}/`)?r:n;return`${l}/${i}/${a}@${s}/${c}`}function __publicField(d,t,e){return t=typeof t!="symbol"?t+"":t,t in d?Object.defineProperty(d,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):d[t]=e}
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

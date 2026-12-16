@@ -1,1 +1,533 @@
-class Ikm extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","爱看漫"),__publicField(this,"key","ikmmh"),__publicField(this,"version","1.0.5"),__publicField(this,"minAppVersion","1.0.0"),__publicField(this,"url",resolvePluginUpdateUrl("ikmmh.js")),__publicField(this,"account",{login:async(e,a)=>{try{let t=await Network.post(`${Ikm.baseUrl}/api/user/userarr/login`,Ikm.jsonHead,`user=${e}&pass=${a}`);if(t.status!==200)throw new Error(`登录失败，状态码：${t.status}`);needPassValidator(t.body)&&(t=await Network.post(`${Ikm.baseUrl}/api/user/userarr/login`,Ikm.jsonHead,`user=${e}&pass=${a}`));let r=JSON.parse(t.body);if(r.code!==0)throw new Error(r.msg||"登录异常");return"ok"}catch(t){throw new Error(`登录失败：${t.message}`)}},logout:()=>Network.deleteCookies("www.ikmmh.com"),registerWebsite:`${Ikm.baseUrl}/user/register/`}),__publicField(this,"explore",[{title:this.name,type:"singlePageWithMultiPart",load:async()=>{try{let e=await Network.get(`${Ikm.baseUrl}/`,Ikm.webHeaders);if(e.status!==200)throw new Error(`加载探索页面失败，状态码：${e.status}`);needPassValidator(e.body)&&(e=await Network.get(`${Ikm.baseUrl}/`,Ikm.webHeaders));let a=new HtmlDocument(e.body),t=r=>{let o=r.querySelector("div.title").text.split("~")[0],i=r.querySelector("div.thumb_img").attributes["data-src"],s=`${Ikm.baseUrl}${r.querySelector("a").attributes.href}`;return{title:o,cover:i,id:s}};return{本周推荐:a.querySelectorAll("div.module-good-fir > div.item").map(t),今日更新:a.querySelectorAll("div.module-day-fir > div.item").map(t)}}catch(e){throw new Error(`探索页面加载失败：${e.message}`)}},onThumbnailLoad:Ikm.thumbConfig}]),__publicField(this,"category",{title:"爱看漫",parts:[{name:"更新",type:"fixed",categories:["星期一","星期二","星期三","星期四","星期五","星期六","星期日"],itemType:"category",categoryParams:["1","2","3","4","5","6","7"]},{name:"分类",type:"fixed",categories:["全部","长条","大女主","百合","耽美","纯爱","後宫","韩漫","奇幻","轻小说","生活","悬疑","格斗","搞笑","伪娘","竞技","职场","萌系","冒险","治愈","都市","霸总","神鬼","侦探","爱情","古风","欢乐向","科幻","穿越","性转换","校园","美食","悬疑","剧情","热血","节操","励志","异世界","历史","战争","恐怖","霸总"],itemType:"category"}],enableRankingPage:!1}),__publicField(this,"categoryComics",{load:async(e,a,t,r)=>{try{let o;if(a){if(o=await Network.get(`${Ikm.baseUrl}/update/${a}.html`,Ikm.webHeaders),o.status!==200)throw new Error(`分类请求失败，状态码：${o.status}`);needPassValidator(o.body)&&(o=await Network.get(`${Ikm.baseUrl}/update/${a}.html`,Ikm.webHeaders));let i=new HtmlDocument(o.body);return{comics:parseIkmComicCards(i),maxPage:1}}else{o=await Network.post(`${Ikm.baseUrl}/api/comic/index/lists`,Ikm.jsonHead,`area=${t[1]}&tags=${encodeURIComponent(e)}&full=${t[0]}&page=${r}`),needPassValidator(o.body)&&(o=await Network.post(`${Ikm.baseUrl}/api/comic/index/lists`,Ikm.jsonHead,`area=${t[1]}&tags=${encodeURIComponent(e)}&full=${t[0]}&page=${r}`));let i=JSON.parse(o.body);return{comics:i.data.map(s=>({id:`${Ikm.baseUrl}${s.info_url}`,title:s.name.split("~")[0],subTitle:s.author,cover:s.cover,tags:s.tags,description:s.lastchapter})),maxPage:i.end||1}}}catch(o){throw new Error(`分类加载失败：${o.message}`)}},onThumbnailLoad:Ikm.thumbConfig,optionList:[{options:["3-全部","4-连载中","1-已完结"],notShowWhen:IKMMH_WEEKDAYS.slice(),showWhen:null},{options:["9-全部","1-日漫","2-港台","3-美漫","4-国漫","5-韩漫","6-未分类"],notShowWhen:IKMMH_WEEKDAYS.slice(),showWhen:null}]}),__publicField(this,"search",{load:async(e,a,t)=>{try{let r=await Network.get(`${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(e)}`,Ikm.webHeaders);needPassValidator(r.body)&&(r=await Network.get(`${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(e)}`,Ikm.webHeaders));let o=new HtmlDocument(r.body);return{comics:parseIkmComicCards(o),maxPage:1}}catch(r){throw new Error(`搜索失败：${r.message}`)}},onThumbnailLoad:Ikm.thumbConfig,optionList:[]}),__publicField(this,"favorites",{multiFolder:!1,addOrDelFavorite:async(e,a,t)=>{try{let r=e.match(/\d+/)[0];if(t){let o=await Network.get(e,Ikm.webHeaders);needPassValidator(o.body)&&(o=await Network.get(e,Ikm.webHeaders));let i=new HtmlDocument(o.body).querySelector("meta[property='og:title']").attributes.content,s=await Network.post(`${Ikm.baseUrl}/api/user/bookcase/add`,Ikm.jsonHead,`articleid=${r}&articlename=${encodeURIComponent(i)}`),c=JSON.parse(s.body);if(c.code!=="0")throw new Error(c.msg||"收藏失败");return"ok"}else{let o=await Network.post(`${Ikm.baseUrl}/api/user/bookcase/del`,Ikm.jsonHead,`articleid=${r}`);needPassValidator(o.body)&&(o=await Network.post(`${Ikm.baseUrl}/api/user/bookcase/del`,Ikm.jsonHead,`articleid=${r}`));let i=JSON.parse(o.body);if(i.code!=="0")throw new Error(i.msg||"取消收藏失败");return"ok"}}catch(r){throw new Error(`收藏操作失败：${r.message}`)}},loadComics:async(e,a)=>{let t=await Network.get(`${Ikm.baseUrl}/user/bookcase`,Ikm.webHeaders);if(t.status!==200)throw"加载收藏失败："+t.status;return needPassValidator(t.body)&&(t=await Network.get(`${Ikm.baseUrl}/user/bookcase`,Ikm.webHeaders)),{comics:new HtmlDocument(t.body).querySelectorAll("div.bookrack-item").map(r=>({title:r.querySelector("h3").text.split("~")[0],subTitle:r.querySelector("p.desc").text,cover:r.querySelector("img").attributes.src,id:`${Ikm.baseUrl}/book/${r.attributes["data-id"]}/`})),maxPage:1}},onThumbnailLoad:Ikm.thumbConfig}),__publicField(this,"comic",{loadInfo:async e=>{var a,t;let r=e.match(/\d+/)[0];const o=async()=>{try{return(await this.favorites.loadComics(1,null)).comics.some(l=>l.id===e)}catch(l){return console.error("加载收藏页失败:",l),!1}},i=async()=>{let l=await Network.get(e,Ikm.webHeaders);return needPassValidator(l.body)&&(l=await Network.get(e,Ikm.webHeaders)),l},[s,c,b]=await Promise.all([o(),i(),Network.get(`${Ikm.baseUrl}/api/comic/zyz/chapterlink?id=${r}`,{...Ikm.jsonHead,referer:e})]);let d=new HtmlDocument(c.body),u=JSON.parse(b.body),p=new Map;if(u.data&&u.data.length>0&&u.data[0].list)u.data[0].list.forEach(l=>{let $=l.name,f=`${Ikm.baseUrl}${l.url}`;p.set(f,$)});else throw new Error("章节数据格式异常");let w=d.querySelector("div.book-hero__detail > div.title").text,g=w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),m=((a=d.querySelector("div.coverimg").attributes.style.match(/\((.*?)\)/))==null?void 0:a[1])||"",h=d.querySelector("article.book-container__detail").text.match(new RegExp(`漫画名：${g}(?:(?:[^。]*?(?:简介|漫画简介)\\s*[:：]?\\s*)|(?:[^。]*?))([\\s\\S]+?)\\.\\.\\.。`)),y=((t=h==null?void 0:h[1])==null?void 0:t.trim().replace(/\s+/g," "))||"";return{title:w.split("~")[0],cover:m,description:y,tags:{作者:[d.querySelector("div.book-container__author").text.split("作者：")[1]],更新:[d.querySelector("div.update > a > em").text],标签:d.querySelectorAll("div.book-hero__detail > div.tags > a").map(l=>l.text.trim()).filter(l=>l)},chapters:p,recommend:d.querySelectorAll("div.module-guessu > div.item").map(l=>({title:l.querySelector("div.title").text.split("~")[0],cover:l.querySelector("div.thumb_img").attributes["data-src"],id:`${Ikm.baseUrl}${l.querySelector("a").attributes.href}`})),isFavorite:s}},onThumbnailLoad:Ikm.thumbConfig,loadEp:async(e,a)=>{try{let t=await Network.get(a,Ikm.webHeaders);return needPassValidator(t.body)&&(t=await Network.get(a,Ikm.webHeaders)),{images:new HtmlDocument(t.body).querySelectorAll("img.lazy").map(r=>r.attributes["data-src"])}}catch(t){throw new Error(`加载章节失败：${t.message}`)}},onImageLoad:(e,a,t)=>({url:e,headers:{...Ikm.webHeaders,referer:t}})})}}__publicField(Ikm,"baseUrl","https://www.ikmmh.com"),__publicField(Ikm,"Mobile_UA","Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1 Edg/140.0.0.0"),__publicField(Ikm,"webHeaders",{"User-Agent":Ikm.Mobile_UA,Accept:"text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"}),__publicField(Ikm,"jsonHead",{"User-Agent":Ikm.Mobile_UA,"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8",Accept:"application/json, text/javascript, */*; q=0.01","Accept-Encoding":"gzip","X-Requested-With":"XMLHttpRequest"}),__publicField(Ikm,"thumbConfig",n=>({headers:{...Ikm.webHeaders,referer:Ikm.baseUrl}}));function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(n,e,a){const t=String(n==null?"":n).trim()||e;return a?t.replace(/^\/+|\/+$/g,""):t}function resolvePluginUpdateUrl(n){const e=__veneraGetRuntimeGlobal(),a=e.__VENERA_RELEASE_AUTHORITY__&&typeof e.__VENERA_RELEASE_AUTHORITY__=="object"?e.__VENERA_RELEASE_AUTHORITY__:{},t=__veneraNormalizeAuthorityPart(a.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),r=__veneraNormalizeAuthorityPart(a.providerPath,"gh",!0),o=__veneraNormalizeAuthorityPart(a.repository,"mythic3011/venera-configs",!0),i=__veneraNormalizeAuthorityPart(a.releaseRef,"main",!1),s=__veneraNormalizeAuthorityPart(a.artifactPathPrefix,"dist/plugins",!0),c=String(n||"").replace(/^\/+/,"");if(!c)return`${t}/${r}/${o}@${i}`;const b=s?`${s}/${c}`:c,d=c.startsWith(`${s}/`)?c:b;return`${t}/${r}/${o}@${i}/${d}`}function __publicField(n,e,a){return e=typeof e!="symbol"?e+"":e,e in n?Object.defineProperty(n,e,{enumerable:!0,configurable:!0,writable:!0,value:a}):n[e]=a}function parseIkmComicCards(n){return n.querySelectorAll("li.comic-item").map(e=>({title:e.querySelector("p.title").text.split("~")[0],cover:e.querySelector("img").attributes.src,id:Ikm.baseUrl+e.querySelector("a").attributes.href,subTitle:e.querySelector("span.chapter").text}))}const IKMMH_WEEKDAYS=["星期一","星期二","星期三","星期四","星期五","星期六","星期日"];function getValidatorCookie(n){const e=/document\.cookie\s*=\s*"([^"]+)"/,a=n.match(e);if(!a)return null;const t=a[1].split(";");if(t.length===0)return null;const r=t[0].trim(),o=r.indexOf("="),i=r.substring(0,o),s=r.substring(o+1);return new Cookie({name:i,value:s,domain:"www.ikmmh.com"})}function needPassValidator(n){var e=getValidatorCookie(n);return e!=null?(Network.setCookies(Ikm.baseUrl,[e]),!0):!1}
+class Ikm extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // 基础配置
+    __publicField(this, "name", "爱看漫");
+    __publicField(this, "key", "ikmmh");
+    __publicField(this, "version", "1.0.5");
+    __publicField(this, "minAppVersion", "1.0.0");
+    __publicField(this, "url", resolvePluginUpdateUrl("ikmmh.js"));
+    // 账号系统
+    __publicField(this, "account", {
+      login: async (account, pwd) => {
+        try {
+          let res = await Network.post(
+            `${Ikm.baseUrl}/api/user/userarr/login`,
+            Ikm.jsonHead,
+            `user=${account}&pass=${pwd}`
+          );
+          if (res.status !== 200)
+            throw new Error(`登录失败，状态码：${res.status}`);
+          if (needPassValidator(res.body)) {
+            res = await Network.post(
+              `${Ikm.baseUrl}/api/user/userarr/login`,
+              Ikm.jsonHead,
+              `user=${account}&pass=${pwd}`
+            );
+          }
+          let data = JSON.parse(res.body);
+          if (data.code !== 0) throw new Error(data.msg || "登录异常");
+          return "ok";
+        } catch (err) {
+          throw new Error(`登录失败：${err.message}`);
+        }
+      },
+      logout: () => Network.deleteCookies("www.ikmmh.com"),
+      registerWebsite: `${Ikm.baseUrl}/user/register/`
+    });
+    // 探索页面
+    __publicField(this, "explore", [
+      {
+        title: this.name,
+        type: "singlePageWithMultiPart",
+        load: async () => {
+          try {
+            let res = await Network.get(`${Ikm.baseUrl}/`, Ikm.webHeaders);
+            if (res.status !== 200)
+              throw new Error(`加载探索页面失败，状态码：${res.status}`);
+            if (needPassValidator(res.body)) {
+              res = await Network.get(`${Ikm.baseUrl}/`, Ikm.webHeaders);
+            }
+            let document = new HtmlDocument(res.body);
+            let parseComic = (e) => {
+              let title = e.querySelector("div.title").text.split("~")[0];
+              let cover = e.querySelector("div.thumb_img").attributes["data-src"];
+              let link = `${Ikm.baseUrl}${e.querySelector("a").attributes["href"]}`;
+              return {
+                title,
+                cover,
+                id: link
+              };
+            };
+            return {
+              本周推荐: document.querySelectorAll("div.module-good-fir > div.item").map(parseComic),
+              今日更新: document.querySelectorAll("div.module-day-fir > div.item").map(parseComic)
+            };
+          } catch (err) {
+            throw new Error(`探索页面加载失败：${err.message}`);
+          }
+        },
+        onThumbnailLoad: Ikm.thumbConfig
+      }
+    ]);
+    // 分类页面
+    __publicField(this, "category", {
+      title: "爱看漫",
+      parts: [
+        {
+          name: "更新",
+          type: "fixed",
+          categories: [
+            "星期一",
+            "星期二",
+            "星期三",
+            "星期四",
+            "星期五",
+            "星期六",
+            "星期日"
+          ],
+          itemType: "category",
+          categoryParams: ["1", "2", "3", "4", "5", "6", "7"]
+        },
+        {
+          name: "分类",
+          // fixed 或者 random
+          // random用于分类数量相当多时, 随机显示其中一部分
+          type: "fixed",
+          // 如果类型为random, 需要提供此字段, 表示同时显示的数量
+          // randomNumber: 5,
+          categories: [
+            "全部",
+            "长条",
+            "大女主",
+            "百合",
+            "耽美",
+            "纯爱",
+            "後宫",
+            "韩漫",
+            "奇幻",
+            "轻小说",
+            "生活",
+            "悬疑",
+            "格斗",
+            "搞笑",
+            "伪娘",
+            "竞技",
+            "职场",
+            "萌系",
+            "冒险",
+            "治愈",
+            "都市",
+            "霸总",
+            "神鬼",
+            "侦探",
+            "爱情",
+            "古风",
+            "欢乐向",
+            "科幻",
+            "穿越",
+            "性转换",
+            "校园",
+            "美食",
+            "悬疑",
+            "剧情",
+            "热血",
+            "节操",
+            "励志",
+            "异世界",
+            "历史",
+            "战争",
+            "恐怖",
+            "霸总"
+          ],
+          // category或者search
+          // 如果为category, 点击后将进入分类漫画页面, 使用下方的`categoryComics`加载漫画
+          // 如果为search, 将进入搜索页面
+          itemType: "category"
+        }
+      ],
+      enableRankingPage: false
+    });
+    // 分类漫画加载
+    __publicField(this, "categoryComics", {
+      load: async (category, param, options, page) => {
+        try {
+          let res;
+          if (param) {
+            res = await Network.get(
+              `${Ikm.baseUrl}/update/${param}.html`,
+              Ikm.webHeaders
+            );
+            if (res.status !== 200)
+              throw new Error(`分类请求失败，状态码：${res.status}`);
+            if (needPassValidator(res.body)) {
+              res = await Network.get(
+                `${Ikm.baseUrl}/update/${param}.html`,
+                Ikm.webHeaders
+              );
+            }
+            let document = new HtmlDocument(res.body);
+            let comics = parseIkmComicCards(document);
+            return {
+              comics,
+              maxPage: 1
+            };
+          } else {
+            res = await Network.post(
+              `${Ikm.baseUrl}/api/comic/index/lists`,
+              Ikm.jsonHead,
+              `area=${options[1]}&tags=${encodeURIComponent(category)}&full=${options[0]}&page=${page}`
+            );
+            if (needPassValidator(res.body)) {
+              res = await Network.post(
+                `${Ikm.baseUrl}/api/comic/index/lists`,
+                Ikm.jsonHead,
+                `area=${options[1]}&tags=${encodeURIComponent(category)}&full=${options[0]}&page=${page}`
+              );
+            }
+            let resData = JSON.parse(res.body);
+            return {
+              comics: resData.data.map((e) => ({
+                id: `${Ikm.baseUrl}${e.info_url}`,
+                title: e.name.split("~")[0],
+                subTitle: e.author,
+                cover: e.cover,
+                tags: e.tags,
+                description: e.lastchapter
+              })),
+              maxPage: resData.end || 1
+            };
+          }
+        } catch (err) {
+          throw new Error(`分类加载失败：${err.message}`);
+        }
+      },
+      onThumbnailLoad: Ikm.thumbConfig,
+      optionList: [
+        {
+          // 对于单个选项, 使用-分割, 左侧为用于数据加载的值, 即传给load函数的options参数; 右侧为显示给用户的文本
+          options: ["3-全部", "4-连载中", "1-已完结"],
+          notShowWhen: IKMMH_WEEKDAYS.slice(),
+          showWhen: null
+        },
+        {
+          options: [
+            "9-全部",
+            "1-日漫",
+            "2-港台",
+            "3-美漫",
+            "4-国漫",
+            "5-韩漫",
+            "6-未分类"
+          ],
+          notShowWhen: IKMMH_WEEKDAYS.slice(),
+          showWhen: null
+        }
+      ]
+    });
+    // 搜索功能
+    __publicField(this, "search", {
+      load: async (keyword, options, page) => {
+        try {
+          let res = await Network.get(
+            `${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(keyword)}`,
+            Ikm.webHeaders
+          );
+          if (needPassValidator(res.body)) {
+            res = await Network.get(
+              `${Ikm.baseUrl}/search?searchkey=${encodeURIComponent(keyword)}`,
+              Ikm.webHeaders
+            );
+          }
+          let document = new HtmlDocument(res.body);
+          return {
+            comics: parseIkmComicCards(document),
+            maxPage: 1
+          };
+        } catch (err) {
+          throw new Error(`搜索失败：${err.message}`);
+        }
+      },
+      onThumbnailLoad: Ikm.thumbConfig,
+      optionList: []
+    });
+    // 收藏功能
+    __publicField(this, "favorites", {
+      multiFolder: false,
+      addOrDelFavorite: async (comicId, folderId, isAdding) => {
+        try {
+          let id = comicId.match(/\d+/)[0];
+          if (isAdding) {
+            let infoRes = await Network.get(comicId, Ikm.webHeaders);
+            if (needPassValidator(infoRes.body)) {
+              infoRes = await Network.get(comicId, Ikm.webHeaders);
+            }
+            let name = new HtmlDocument(infoRes.body).querySelector(
+              "meta[property='og:title']"
+            ).attributes["content"];
+            let res = await Network.post(
+              `${Ikm.baseUrl}/api/user/bookcase/add`,
+              Ikm.jsonHead,
+              `articleid=${id}&articlename=${encodeURIComponent(name)}`
+            );
+            let data = JSON.parse(res.body);
+            if (data.code !== "0") throw new Error(data.msg || "收藏失败");
+            return "ok";
+          } else {
+            let res = await Network.post(
+              `${Ikm.baseUrl}/api/user/bookcase/del`,
+              Ikm.jsonHead,
+              `articleid=${id}`
+            );
+            if (needPassValidator(res.body)) {
+              res = await Network.post(
+                `${Ikm.baseUrl}/api/user/bookcase/del`,
+                Ikm.jsonHead,
+                `articleid=${id}`
+              );
+            }
+            let data = JSON.parse(res.body);
+            if (data.code !== "0") throw new Error(data.msg || "取消收藏失败");
+            return "ok";
+          }
+        } catch (err) {
+          throw new Error(`收藏操作失败：${err.message}`);
+        }
+      },
+      //加载收藏
+      loadComics: async (page, folder) => {
+        let res = await Network.get(
+          `${Ikm.baseUrl}/user/bookcase`,
+          Ikm.webHeaders
+        );
+        if (res.status !== 200) {
+          throw "加载收藏失败：" + res.status;
+        }
+        if (needPassValidator(res.body)) {
+          res = await Network.get(`${Ikm.baseUrl}/user/bookcase`, Ikm.webHeaders);
+        }
+        let document = new HtmlDocument(res.body);
+        return {
+          comics: document.querySelectorAll("div.bookrack-item").map((e) => ({
+            title: e.querySelector("h3").text.split("~")[0],
+            subTitle: e.querySelector("p.desc").text,
+            cover: e.querySelector("img").attributes["src"],
+            id: `${Ikm.baseUrl}/book/${e.attributes["data-id"]}/`
+          })),
+          maxPage: 1
+        };
+      },
+      onThumbnailLoad: Ikm.thumbConfig
+    });
+    // 漫画详情
+    __publicField(this, "comic", {
+      loadInfo: async (id) => {
+        var _a, _b;
+        let comicId = id.match(/\d+/)[0];
+        const loadFavoriteStatus = async () => {
+          try {
+            let favorites = await this.favorites.loadComics(1, null);
+            return favorites.comics.some((comic) => comic.id === id);
+          } catch (error) {
+            console.error("加载收藏页失败:", error);
+            return false;
+          }
+        };
+        const loadDetailPage = async () => {
+          let pageRes = await Network.get(id, Ikm.webHeaders);
+          if (needPassValidator(pageRes.body)) {
+            pageRes = await Network.get(id, Ikm.webHeaders);
+          }
+          return pageRes;
+        };
+        const [isFavorite, res, epRes] = await Promise.all([
+          loadFavoriteStatus(),
+          loadDetailPage(),
+          Network.get(`${Ikm.baseUrl}/api/comic/zyz/chapterlink?id=${comicId}`, {
+            ...Ikm.jsonHead,
+            referer: id
+          })
+        ]);
+        let document = new HtmlDocument(res.body);
+        let epData = JSON.parse(epRes.body);
+        let eps = /* @__PURE__ */ new Map();
+        if (epData.data && epData.data.length > 0 && epData.data[0].list) {
+          epData.data[0].list.forEach((e) => {
+            let title2 = e.name;
+            let id2 = `${Ikm.baseUrl}${e.url}`;
+            eps.set(id2, title2);
+          });
+        } else {
+          throw new Error(`章节数据格式异常`);
+        }
+        let title = document.querySelector(
+          "div.book-hero__detail > div.title"
+        ).text;
+        let escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        let thumb = ((_a = document.querySelector("div.coverimg").attributes["style"].match(/\((.*?)\)/)) == null ? void 0 : _a[1]) || "";
+        let desc = document.querySelector("article.book-container__detail").text.match(
+          new RegExp(
+            `漫画名：${escapedTitle}(?:(?:[^。]*?(?:简介|漫画简介)\\s*[:：]?\\s*)|(?:[^。]*?))([\\s\\S]+?)\\.\\.\\.。`
+          )
+        );
+        let intro = ((_b = desc == null ? void 0 : desc[1]) == null ? void 0 : _b.trim().replace(/\s+/g, " ")) || "";
+        return {
+          title: title.split("~")[0],
+          cover: thumb,
+          description: intro,
+          tags: {
+            作者: [
+              document.querySelector("div.book-container__author").text.split("作者：")[1]
+            ],
+            更新: [document.querySelector("div.update > a > em").text],
+            标签: document.querySelectorAll("div.book-hero__detail > div.tags > a").map((e) => e.text.trim()).filter((text) => text)
+          },
+          chapters: eps,
+          recommend: document.querySelectorAll("div.module-guessu > div.item").map((e) => ({
+            title: e.querySelector("div.title").text.split("~")[0],
+            cover: e.querySelector("div.thumb_img").attributes["data-src"],
+            id: `${Ikm.baseUrl}${e.querySelector("a").attributes["href"]}`
+          })),
+          isFavorite
+        };
+      },
+      onThumbnailLoad: Ikm.thumbConfig,
+      loadEp: async (comicId, epId) => {
+        try {
+          let res = await Network.get(epId, Ikm.webHeaders);
+          if (needPassValidator(res.body)) {
+            res = await Network.get(epId, Ikm.webHeaders);
+          }
+          let document = new HtmlDocument(res.body);
+          return {
+            images: document.querySelectorAll("img.lazy").map((e) => e.attributes["data-src"])
+          };
+        } catch (err) {
+          throw new Error(`加载章节失败：${err.message}`);
+        }
+      },
+      onImageLoad: (url, comicId, epId) => {
+        return {
+          url,
+          headers: {
+            ...Ikm.webHeaders,
+            referer: epId
+          }
+        };
+      }
+    });
+  }
+};
+// 常量定义
+__publicField(Ikm, "baseUrl", "https://www.ikmmh.com");
+__publicField(Ikm, "Mobile_UA", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1 Edg/140.0.0.0");
+__publicField(Ikm, "webHeaders", {
+  "User-Agent": Ikm.Mobile_UA,
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+});
+__publicField(Ikm, "jsonHead", {
+  "User-Agent": Ikm.Mobile_UA,
+  "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+  Accept: "application/json, text/javascript, */*; q=0.01",
+  "Accept-Encoding": "gzip",
+  "X-Requested-With": "XMLHttpRequest"
+});
+// 统一缩略图加载配置
+__publicField(Ikm, "thumbConfig", (url) => ({
+  headers: {
+    ...Ikm.webHeaders,
+    referer: Ikm.baseUrl
+  }
+}));
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}
+function parseIkmComicCards(document) {
+  return document.querySelectorAll("li.comic-item").map((item) => ({
+    title: item.querySelector("p.title").text.split("~")[0],
+    cover: item.querySelector("img").attributes["src"],
+    id: Ikm.baseUrl + item.querySelector("a").attributes["href"],
+    subTitle: item.querySelector("span.chapter").text
+  }));
+}
+const IKMMH_WEEKDAYS = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+function getValidatorCookie(htmlString) {
+  const cookieRegex = /document\.cookie\s*=\s*"([^"]+)"/;
+  const match = htmlString.match(cookieRegex);
+  if (!match) {
+    return null;
+  }
+  const cookieSetting = match[1];
+  const cookies = cookieSetting.split(";");
+  if (cookies.length === 0) {
+    return null;
+  }
+  const nameValuePart = cookies[0].trim();
+  const equalsIndex = nameValuePart.indexOf("=");
+  const name = nameValuePart.substring(0, equalsIndex);
+  const value = nameValuePart.substring(equalsIndex + 1);
+  return new Cookie({ name, value, domain: "www.ikmmh.com" });
+}
+function needPassValidator(htmlString) {
+  var cookie = getValidatorCookie(htmlString);
+  if (cookie != null) {
+    Network.setCookies(Ikm.baseUrl, [cookie]);
+    return true;
+  }
+  return false;
+}

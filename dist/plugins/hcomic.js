@@ -1,1 +1,511 @@
-class HComic extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","H-Comic"),__publicField(this,"key","hcomic"),__publicField(this,"version","1.0.0"),__publicField(this,"minAppVersion","1.6.0"),__publicField(this,"url",resolvePluginUpdateUrl("hcomic.js")),__publicField(this,"baseUrl","https://h-comic.com"),__publicField(this,"explore",[{title:"h-comic",type:"multiPartPage",load:async t=>{let a=await this.getHtml(this.baseUrl),r=this.extractData(a);return!r||!r.comics?[]:[{title:"随机漫画",comics:r.comics.map(i=>this.parseComic(i))}]}}]),__publicField(this,"category",{title:"H-Comic",parts:[{name:"热门TAG",type:"fixed",categories:[{label:"全部",target:{page:"category",attributes:{category:"全部"}}},{label:"全彩",target:{page:"category",attributes:{category:"全彩",param:"全彩"}}},{label:"無修正",target:{page:"category",attributes:{category:"無修正",param:"無修正"}}},{label:"蘿莉",target:{page:"category",attributes:{category:"蘿莉",param:"蘿莉"}}},{label:"制服",target:{page:"category",attributes:{category:"制服",param:"制服"}}},{label:"巨乳",target:{page:"category",attributes:{category:"巨乳",param:"巨乳"}}},{label:"黑絲 / 白襪",target:{page:"category",attributes:{category:"黑絲 / 白襪",param:"黑絲 / 白襪"}}},{label:"NTR",target:{page:"category",attributes:{category:"NTR",param:"netorare"}}},{label:"足交 / 腳交",target:{page:"category",attributes:{category:"足交 / 腳交",param:"footjob"}}},{label:"女學生",target:{page:"category",attributes:{category:"女學生",param:"女學生"}}},{label:"眼鏡控",target:{page:"category",attributes:{category:"眼鏡控",param:"眼鏡控"}}},{label:"口交",target:{page:"category",attributes:{category:"口交",param:"口交"}}},{label:"正太控",target:{page:"category",attributes:{category:"正太控",param:"正太控"}}},{label:"年上",target:{page:"category",attributes:{category:"年上",param:"年上"}}},{label:"亂倫",target:{page:"category",attributes:{category:"亂倫",param:"亂倫"}}},{label:"熟女 / 人妻",target:{page:"category",attributes:{category:"熟女 / 人妻",param:"熟女 / 人妻"}}},{label:"同志 BL",target:{page:"category",attributes:{category:"同志 BL",param:"同志 BL"}}},{label:"黑肉",target:{page:"category",attributes:{category:"黑肉",param:"黑肉"}}},{label:"泳裝",target:{page:"category",attributes:{category:"泳裝",param:"泳裝"}}},{label:"手淫",target:{page:"category",attributes:{category:"手淫",param:"手淫"}}},{label:"肌肉",target:{page:"category",attributes:{category:"肌肉",param:"肌肉"}}},{label:"姐姐 / 妹妹",target:{page:"category",attributes:{category:"姐姐 / 妹妹",param:"姐姐 / 妹妹"}}},{label:"捆綁",target:{page:"category",attributes:{category:"捆綁",param:"捆綁"}}},{label:"調教",target:{page:"category",attributes:{category:"調教",param:"調教"}}},{label:"催眠",target:{page:"category",attributes:{category:"催眠",param:"催眠"}}},{label:"露出",target:{page:"category",attributes:{category:"露出",param:"露出"}}},{label:"群交",target:{page:"category",attributes:{category:"群交",param:"群交"}}},{label:"肛交",target:{page:"category",attributes:{category:"肛交",param:"肛交"}}},{label:"獸交",target:{page:"category",attributes:{category:"獸交",param:"獸交"}}}]}],enableRankingPage:!1}),__publicField(this,"categoryComics",{load:async(t,a,r,i)=>{let o=r[0],c=o==="random"?"/random":"/",e=`${this.baseUrl}${c}?page=${i}&q=`;a?e+=`&tag=${encodeURIComponent(a)}`:e+="&tag=";let l=await this.getHtml(e),n=this.extractData(l),p=o==="random"?null:this.extractMaxPage(l);return!n||!n.comics?{comics:[],maxPage:i}:{comics:n.comics.map(m=>this.parseComic(m)),maxPage:p}},optionList:[{options:["latest-最近更新","random-随机刷新"]}],ranking:{options:[],load:async(t,a)=>({comics:[],maxPage:0})}}),__publicField(this,"search",{load:async(t,a,r)=>{let i=`${this.baseUrl}/?q=${encodeURIComponent(t)}&tag=&page=${r}`,o=await this.getHtml(i),c=this.extractData(o),e=this.extractMaxPage(o);return!c||!c.comics?{comics:[],maxPage:r}:{comics:c.comics.map(l=>this.parseComic(l)),maxPage:e}},optionList:[],enableTagsSuggestions:!1}),__publicField(this,"comic",{loadInfo:async t=>{let a=t,r="view";if(t.includes("|")){let g=t.split("|");a=g[0],r=g.slice(1).join("|")}let i=`${this.baseUrl}/comics/${encodeURIComponent(r)}/1?id=${a}`,o=await this.getHtml(i),c=this.extractData(o);if(!c||!c.comic)throw"Failed to load comic info";let e=c.comic,l=e.title.display||e.title.pretty||e.title.japanese,n=e.title.english,p=e.thumbnail;!p&&e.comic_source&&e.media_id&&(p=`https://h-comic.link/api/${e.comic_source}/${e.media_id}/pages/1`);let m={};e.tags&&(m.标签=e.tags.map(g=>g.name_zh||g.name));let u=null;if(e.upload_date){let g=new Date(e.upload_date*1e3).toISOString().split("T")[0];m.日期=[g],u=g}let h=e.title.japanese||"",d=`${e.comic_source}|${e.media_id}|${e.num_pages}`,y=new Map,b=new Map;return b.set(d,"全一话"),y.set("章节",b),new ComicDetails({title:l,subTitle:n,cover:p,description:h,tags:m,chapters:y,updateTime:u})},loadEp:async(t,a)=>{let r=a.split("|"),i=r[0],o=r[1],c=parseInt(r[2]),e=[];for(let l=1;l<=c;l++)e.push(`https://h-comic.link/api/${i}/${o}/pages/${l}`);return{images:e}},onClickTag:(t,a)=>({page:"category",attributes:{category:"tag",param:a}}),link:{domains:["h-comic.com"],linkToId:t=>{let a=t.match(/id=(\d+)/),r=t.match(/\/comics\/([^/]+)/);if(a){let i=a[1],o=r?decodeURIComponent(r[1]):"view";return`${i}|${o}`}return null}},enableTagsTranslate:!1})}init(){}async getHtml(t){let a=await Network.get(t,{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"});if(a.status!==200)throw`Invalid status: ${a.status}`;return a.body}extractData(t){let a=t.match(/data:\s*\[null,\s*(\{[\s\S]*?\})\s*\]\s*,\s*form:/);if(a){let r=a[1];try{let i=r.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g,'$1"$2":');return JSON.parse(i).data}catch(i){return console.error("Failed to parse JSON",i),null}}return null}extractMaxPage(t){let a=t.match(/name="page"[^>]*max="(\d+)"/);return a?parseInt(a[1]):1}parseComic(t){let a=t.title.display||t.title.pretty||t.title.japanese,r=t.tags?t.tags.map(o=>o.name_zh||o.name):[],i=null;if(t.upload_date){let o=new Date(t.upload_date*1e3).toISOString().split("T")[0];r.push(o),i=o}return new Comic({id:`${t.id}|${a}`,title:a,subTitle:t.title.english,cover:t.thumbnail,tags:r,description:"",updateTime:i})}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(s,t,a){const r=String(s==null?"":s).trim()||t;return a?r.replace(/^\/+|\/+$/g,""):r}function resolvePluginUpdateUrl(s){const t=__veneraGetRuntimeGlobal(),a=t.__VENERA_RELEASE_AUTHORITY__&&typeof t.__VENERA_RELEASE_AUTHORITY__=="object"?t.__VENERA_RELEASE_AUTHORITY__:{},r=__veneraNormalizeAuthorityPart(a.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),i=__veneraNormalizeAuthorityPart(a.providerPath,"gh",!0),o=__veneraNormalizeAuthorityPart(a.repository,"mythic3011/venera-configs",!0),c=__veneraNormalizeAuthorityPart(a.releaseRef,"main",!1),e=__veneraNormalizeAuthorityPart(a.artifactPathPrefix,"dist/plugins",!0),l=String(s||"").replace(/^\/+/,"");if(!l)return`${r}/${i}/${o}@${c}`;const n=e?`${e}/${l}`:l,p=l.startsWith(`${e}/`)?l:n;return`${r}/${i}/${o}@${c}/${p}`}function __publicField(s,t,a){return t=typeof t!="symbol"?t+"":t,t in s?Object.defineProperty(s,t,{enumerable:!0,configurable:!0,writable:!0,value:a}):s[t]=a}
+class HComic extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // Name of the source
+    __publicField(this, "name", "H-Comic");
+    // Unique id of the source
+    __publicField(this, "key", "hcomic");
+    __publicField(this, "version", "1.0.0");
+    __publicField(this, "minAppVersion", "1.6.0");
+    // Update url
+    __publicField(this, "url", resolvePluginUpdateUrl("hcomic.js"));
+    __publicField(this, "baseUrl", "https://h-comic.com");
+    // explore page list
+    __publicField(this, "explore", [
+      {
+        // title of the page.
+        title: "h-comic",
+        /// multiPartPage or multiPageComicList or mixed
+        type: "multiPartPage",
+        /**
+         * load function
+         * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
+         * @returns {{}}
+         */
+        load: async (page) => {
+          let html = await this.getHtml(this.baseUrl);
+          let data = this.extractData(html);
+          if (!data || !data.comics) return [];
+          let comics = data.comics.map((c) => this.parseComic(c));
+          return [{ title: "随机漫画", comics }];
+        }
+      }
+    ]);
+    // categories
+    __publicField(this, "category", {
+      /// title of the category page
+      title: "H-Comic",
+      parts: [
+        {
+          // title of the part
+          name: "热门TAG",
+          // fixed or random or dynamic
+          type: "fixed",
+          categories: [
+            {
+              label: "全部",
+              target: { page: "category", attributes: { category: "全部" } }
+            },
+            {
+              label: "全彩",
+              target: {
+                page: "category",
+                attributes: { category: "全彩", param: "全彩" }
+              }
+            },
+            {
+              label: "無修正",
+              target: {
+                page: "category",
+                attributes: { category: "無修正", param: "無修正" }
+              }
+            },
+            {
+              label: "蘿莉",
+              target: {
+                page: "category",
+                attributes: { category: "蘿莉", param: "蘿莉" }
+              }
+            },
+            {
+              label: "制服",
+              target: {
+                page: "category",
+                attributes: { category: "制服", param: "制服" }
+              }
+            },
+            {
+              label: "巨乳",
+              target: {
+                page: "category",
+                attributes: { category: "巨乳", param: "巨乳" }
+              }
+            },
+            {
+              label: "黑絲 / 白襪",
+              target: {
+                page: "category",
+                attributes: { category: "黑絲 / 白襪", param: "黑絲 / 白襪" }
+              }
+            },
+            {
+              label: "NTR",
+              target: {
+                page: "category",
+                attributes: { category: "NTR", param: "netorare" }
+              }
+            },
+            {
+              label: "足交 / 腳交",
+              target: {
+                page: "category",
+                attributes: { category: "足交 / 腳交", param: "footjob" }
+              }
+            },
+            {
+              label: "女學生",
+              target: {
+                page: "category",
+                attributes: { category: "女學生", param: "女學生" }
+              }
+            },
+            {
+              label: "眼鏡控",
+              target: {
+                page: "category",
+                attributes: { category: "眼鏡控", param: "眼鏡控" }
+              }
+            },
+            {
+              label: "口交",
+              target: {
+                page: "category",
+                attributes: { category: "口交", param: "口交" }
+              }
+            },
+            {
+              label: "正太控",
+              target: {
+                page: "category",
+                attributes: { category: "正太控", param: "正太控" }
+              }
+            },
+            {
+              label: "年上",
+              target: {
+                page: "category",
+                attributes: { category: "年上", param: "年上" }
+              }
+            },
+            {
+              label: "亂倫",
+              target: {
+                page: "category",
+                attributes: { category: "亂倫", param: "亂倫" }
+              }
+            },
+            {
+              label: "熟女 / 人妻",
+              target: {
+                page: "category",
+                attributes: { category: "熟女 / 人妻", param: "熟女 / 人妻" }
+              }
+            },
+            {
+              label: "同志 BL",
+              target: {
+                page: "category",
+                attributes: { category: "同志 BL", param: "同志 BL" }
+              }
+            },
+            {
+              label: "黑肉",
+              target: {
+                page: "category",
+                attributes: { category: "黑肉", param: "黑肉" }
+              }
+            },
+            {
+              label: "泳裝",
+              target: {
+                page: "category",
+                attributes: { category: "泳裝", param: "泳裝" }
+              }
+            },
+            {
+              label: "手淫",
+              target: {
+                page: "category",
+                attributes: { category: "手淫", param: "手淫" }
+              }
+            },
+            {
+              label: "肌肉",
+              target: {
+                page: "category",
+                attributes: { category: "肌肉", param: "肌肉" }
+              }
+            },
+            {
+              label: "姐姐 / 妹妹",
+              target: {
+                page: "category",
+                attributes: { category: "姐姐 / 妹妹", param: "姐姐 / 妹妹" }
+              }
+            },
+            {
+              label: "捆綁",
+              target: {
+                page: "category",
+                attributes: { category: "捆綁", param: "捆綁" }
+              }
+            },
+            {
+              label: "調教",
+              target: {
+                page: "category",
+                attributes: { category: "調教", param: "調教" }
+              }
+            },
+            {
+              label: "催眠",
+              target: {
+                page: "category",
+                attributes: { category: "催眠", param: "催眠" }
+              }
+            },
+            {
+              label: "露出",
+              target: {
+                page: "category",
+                attributes: { category: "露出", param: "露出" }
+              }
+            },
+            {
+              label: "群交",
+              target: {
+                page: "category",
+                attributes: { category: "群交", param: "群交" }
+              }
+            },
+            {
+              label: "肛交",
+              target: {
+                page: "category",
+                attributes: { category: "肛交", param: "肛交" }
+              }
+            },
+            {
+              label: "獸交",
+              target: {
+                page: "category",
+                attributes: { category: "獸交", param: "獸交" }
+              }
+            }
+          ]
+        }
+      ],
+      // enable ranking page
+      enableRankingPage: false
+    });
+    /// category comic loading related
+    __publicField(this, "categoryComics", {
+      /**
+       * load comics of a category
+       * @param category {string} - category name
+       * @param param {string?} - category param
+       * @param options {string[]} - options from optionList
+       * @param page {number} - page number
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (category, param, options, page) => {
+        let sort = options[0];
+        let path = sort === "random" ? "/random" : "/";
+        let url = `${this.baseUrl}${path}?page=${page}&q=`;
+        if (param) {
+          url += `&tag=${encodeURIComponent(param)}`;
+        } else {
+          url += `&tag=`;
+        }
+        let html = await this.getHtml(url);
+        let data = this.extractData(html);
+        let maxPage = sort === "random" ? null : this.extractMaxPage(html);
+        if (!data || !data.comics) return { comics: [], maxPage: page };
+        let comics = data.comics.map((c) => this.parseComic(c));
+        return {
+          comics,
+          maxPage
+        };
+      },
+      // [Optional] provide options for category comic loading
+      optionList: [
+        {
+          options: ["latest-最近更新", "random-随机刷新"]
+        }
+      ],
+      ranking: {
+        options: [],
+        load: async (option, page) => {
+          return { comics: [], maxPage: 0 };
+        }
+      }
+    });
+    /// search related
+    __publicField(this, "search", {
+      /**
+       * load search result
+       * @param keyword {string}
+       * @param options {string[]} - options from optionList
+       * @param page {number}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (keyword, options, page) => {
+        let url = `${this.baseUrl}/?q=${encodeURIComponent(keyword)}&tag=&page=${page}`;
+        let html = await this.getHtml(url);
+        let data = this.extractData(html);
+        let maxPage = this.extractMaxPage(html);
+        if (!data || !data.comics) return { comics: [], maxPage: page };
+        let comics = data.comics.map((c) => this.parseComic(c));
+        return { comics, maxPage };
+      },
+      optionList: [],
+      enableTagsSuggestions: false
+    });
+    /// single comic related
+    __publicField(this, "comic", {
+      loadInfo: async (id) => {
+        let realId = id;
+        let title_temp = "view";
+        if (id.includes("|")) {
+          let parts = id.split("|");
+          realId = parts[0];
+          title_temp = parts.slice(1).join("|");
+        }
+        let url = `${this.baseUrl}/comics/${encodeURIComponent(title_temp)}/1?id=${realId}`;
+        let html = await this.getHtml(url);
+        let data = this.extractData(html);
+        if (!data || !data.comic) throw "Failed to load comic info";
+        let c = data.comic;
+        let title = c.title.display || c.title.pretty || c.title.japanese;
+        let subTitle = c.title.english;
+        let cover = c.thumbnail;
+        if (!cover && c.comic_source && c.media_id) {
+          cover = `https://h-comic.link/api/${c.comic_source}/${c.media_id}/pages/1`;
+        }
+        let tags = {};
+        if (c.tags) {
+          tags["标签"] = c.tags.map((t) => t.name_zh || t.name);
+        }
+        let updateTime = null;
+        if (c.upload_date) {
+          let date = new Date(c.upload_date * 1e3).toISOString().split("T")[0];
+          tags["日期"] = [date];
+          updateTime = date;
+        }
+        let description = c.title.japanese || "";
+        let chapterId = `${c.comic_source}|${c.media_id}|${c.num_pages}`;
+        let chapters = /* @__PURE__ */ new Map();
+        let group = /* @__PURE__ */ new Map();
+        group.set(chapterId, "全一话");
+        chapters.set("章节", group);
+        return new ComicDetails({
+          title,
+          subTitle,
+          cover,
+          description,
+          tags,
+          chapters,
+          updateTime
+        });
+      },
+      loadEp: async (comicId, epId) => {
+        let parts = epId.split("|");
+        let source = parts[0];
+        let mediaId = parts[1];
+        let numPages = parseInt(parts[2]);
+        let images = [];
+        for (let i = 1; i <= numPages; i++) {
+          images.push(`https://h-comic.link/api/${source}/${mediaId}/pages/${i}`);
+        }
+        return { images };
+      },
+      onClickTag: (namespace, tag) => {
+        return {
+          page: "category",
+          attributes: {
+            category: "tag",
+            param: tag
+          }
+        };
+      },
+      link: {
+        domains: ["h-comic.com"],
+        linkToId: (url) => {
+          let idMatch = url.match(/id=(\d+)/);
+          let titleMatch = url.match(/\/comics\/([^/]+)/);
+          if (idMatch) {
+            let id = idMatch[1];
+            let title = titleMatch ? decodeURIComponent(titleMatch[1]) : "view";
+            return `${id}|${title}`;
+          }
+          return null;
+        }
+      },
+      enableTagsTranslate: false
+    });
+  }
+  /**
+   * [Optional] init function
+   */
+  init() {
+  }
+  async getHtml(url) {
+    let res = await Network.get(url, {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    });
+    if (res.status !== 200) throw `Invalid status: ${res.status}`;
+    return res.body;
+  }
+  extractData(html) {
+    let match = html.match(/data:\s*\[null,\s*(\{[\s\S]*?\})\s*\]\s*,\s*form:/);
+    if (match) {
+      let jsonStr = match[1];
+      try {
+        let fixedJsonStr = jsonStr.replace(
+          /([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g,
+          '$1"$2":'
+        );
+        let json = JSON.parse(fixedJsonStr);
+        return json.data;
+      } catch (e) {
+        console.error("Failed to parse JSON", e);
+        return null;
+      }
+    }
+    return null;
+  }
+  extractMaxPage(html) {
+    let match = html.match(/name="page"[^>]*max="(\d+)"/);
+    if (match) {
+      return parseInt(match[1]);
+    }
+    return 1;
+  }
+  parseComic(c) {
+    let title = c.title.display || c.title.pretty || c.title.japanese;
+    let tags = c.tags ? c.tags.map((t) => t.name_zh || t.name) : [];
+    let updateTime = null;
+    if (c.upload_date) {
+      let date = new Date(c.upload_date * 1e3).toISOString().split("T")[0];
+      tags.push(date);
+      updateTime = date;
+    }
+    return new Comic({
+      id: `${c.id}|${title}`,
+      title,
+      subTitle: c.title.english,
+      cover: c.thumbnail,
+      tags,
+      description: "",
+      updateTime
+    });
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

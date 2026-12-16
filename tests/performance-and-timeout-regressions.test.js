@@ -21,15 +21,20 @@ function loadBuiltPlugin(id, className, overrides = {}) {
   return { context, source: new context.__Ctor__(), artifactCode: source };
 }
 
-test("tree-shaking cuts total dist/plugins bundle size by over 50% and drops unused exports", () => {
+test("tree-shaking drops unused exports and keeps readable plugins below 1 MiB", () => {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"));
   let totalBytes = 0;
   for (const plugin of manifest.plugins) {
-    totalBytes += fs.statSync(path.join(REPO_ROOT, plugin.outputPath)).size;
+    const code = fs.readFileSync(path.join(REPO_ROOT, plugin.outputPath), "utf8");
+    if (plugin.pipeline.mode === "standard") {
+      assert.match(code, /^class [\w$]+ extends ComicSource \{\n  /, `${plugin.id} must be unminified`);
+      assert.doesNotMatch(code, /\(void 0\)\.exports/, `${plugin.id} contains a dead Node export`);
+    }
+    totalBytes += Buffer.byteLength(code);
   }
   assert.ok(
-    totalBytes < 700 * 1024,
-    `Expected total dist/plugins size < 700 KB, got ${(totalBytes / 1024).toFixed(1)} KB`,
+    totalBytes < 1024 * 1024,
+    `Expected total dist/plugins size < 1 MiB, got ${(totalBytes / 1024).toFixed(1)} KiB`,
   );
 
   const mh18Code = fs.readFileSync(path.join(REPO_ROOT, "dist/plugins/mh18.js"), "utf8");

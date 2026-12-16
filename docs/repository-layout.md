@@ -12,7 +12,7 @@ files, their order, shared runtime domains, metadata, and output artifact.
 | Repository and CDN authority | `scripts/config/release-authority.json` | Generated release URLs |
 | Full build orchestration | `scripts/build/pipeline.js` | Validation, build, tests, audits |
 | Bundle implementation | `scripts/build/bundle-plugin.js` | Standalone source before compatibility transforms |
-| Compatibility and final artifact layout | `scripts/build/compat-transform.js`, `final-minify.js` | ES2018, class-first artifacts |
+| Compatibility and final artifact layout | `scripts/build/compat-transform.js` | Unminified ES2018 scripts starting with the source class |
 | Generated metadata | `.generated/build-manifest.json`, `index.json` | Integrity hashes and public catalog |
 | Tests and runtime simulation | `tests/`, `scripts/runtime/` | Local verification |
 

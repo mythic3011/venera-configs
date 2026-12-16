@@ -1,13 +1,47 @@
+const babel = require("@babel/core");
 const esbuild = require("esbuild");
+const { normalizeOutputCode } = require("./lib");
 
 const CLASS_PATTERN = /class\s+([A-Za-z_$][A-Za-z0-9_$]*)\s+extends\s+ComicSource\b/;
+const NODE_EXPORT_GUARD = babel.template.expression.ast`typeof module !== "undefined" && module && module.exports`;
 
-function getSourceClassName(sourceCode, pluginId) {
+function matchSourceClass(sourceCode, pluginId) {
   const match = CLASS_PATTERN.exec(String(sourceCode || ""));
   if (!match) {
     throw new Error(`Generated output is missing ComicSource class for ${pluginId}`);
   }
-  return match[1];
+  return match;
+}
+
+// Without syntax minification esbuild retains the support modules' dead Node export blocks.
+// Remove only top-level guarded statements, preserving source text and tree-shaking annotations.
+function stripNodeExports(sourceCode) {
+  if (!sourceCode.includes("module.exports")) return sourceCode;
+  const { program } = babel.parseSync(sourceCode, {
+    babelrc: false,
+    configFile: false,
+    browserslistConfigFile: false,
+  });
+  let code = sourceCode;
+  for (const statement of program.body.reverse()) {
+    if (
+      statement.type === "IfStatement" &&
+      !statement.alternate &&
+      babel.types.isNodesEquivalent(statement.test, NODE_EXPORT_GUARD)
+    ) {
+      code = code.slice(0, statement.start) + code.slice(statement.end);
+    }
+  }
+  return code;
+}
+
+function enforceClassFirst(code, pluginId) {
+  if (!code.trim()) {
+    throw new Error(`Generated output is empty for ${pluginId}`);
+  }
+  const { index } = matchSourceClass(code, pluginId);
+  const head = code.slice(0, index).trim();
+  return normalizeOutputCode(head ? `${code.slice(index).trimEnd()}\n\n${head}` : code);
 }
 
 function normalizeEsbuildClassAndHelpers(code, className) {
@@ -16,7 +50,14 @@ function normalizeEsbuildClassAndHelpers(code, className) {
   // so static field initializers keep working after enforceClassFirst moves helpers below the class.
   out = out.replace(
     /^var __defProp\s*=\s*Object\.defineProperty;\nvar __defNormalProp\s*=[^\n]+\nvar __publicField\s*=[^\n]+\n/m,
-    'function __publicField(o,k,v){k=typeof k!=="symbol"?k+"":k;return k in o?Object.defineProperty(o,k,{enumerable:!0,configurable:!0,writable:!0,value:v}):o[k]=v}\n',
+    `function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}
+`,
   );
   const exprRe = new RegExp(`const (_${className})\\s*=\\s*class\\s+\\1\\s+extends\\s+ComicSource\\b`);
   const match = exprRe.exec(out);
@@ -30,7 +71,7 @@ function normalizeEsbuildClassAndHelpers(code, className) {
   return out;
 }
 
-function buildPass1Options(plugin) {
+function buildTransformOptions(plugin) {
   return {
     loader: "js",
     sourcefile: plugin && plugin.artifact ? plugin.artifact : "plugin.js",
@@ -38,9 +79,7 @@ function buildPass1Options(plugin) {
     target: "chrome63",
     charset: "utf8",
     treeShaking: true,
-    minifySyntax: true,
-    minifyWhitespace: false,
-    minifyIdentifiers: false,
+    minify: false,
     define: { module: "undefined" },
   };
 }
@@ -50,10 +89,10 @@ function compatTransform(sourceCode, plugin) {
     return sourceCode;
   }
   const pluginId = plugin && plugin.id ? plugin.id : "unknown-plugin";
-  const className = getSourceClassName(sourceCode, pluginId);
+  const [, className] = matchSourceClass(sourceCode, pluginId);
   const result = esbuild.transformSync(
-    `${sourceCode}\nexport { ${className} };`,
-    buildPass1Options(plugin),
+    `${stripNodeExports(sourceCode)}\nexport { ${className} };`,
+    buildTransformOptions(plugin),
   );
   if (!result || typeof result.code !== "string") {
     throw new Error(`Failed to run compatibility transform for ${pluginId}`);
@@ -66,10 +105,10 @@ async function compatTransformAsync(sourceCode, plugin) {
     return sourceCode;
   }
   const pluginId = plugin && plugin.id ? plugin.id : "unknown-plugin";
-  const className = getSourceClassName(sourceCode, pluginId);
+  const [, className] = matchSourceClass(sourceCode, pluginId);
   const result = await esbuild.transform(
-    `${sourceCode}\nexport { ${className} };`,
-    buildPass1Options(plugin),
+    `${stripNodeExports(sourceCode)}\nexport { ${className} };`,
+    buildTransformOptions(plugin),
   );
   if (!result || typeof result.code !== "string") {
     throw new Error(`Failed to run compatibility transform for ${pluginId}`);
@@ -77,7 +116,13 @@ async function compatTransformAsync(sourceCode, plugin) {
   return normalizeEsbuildClassAndHelpers(result.code, className);
 }
 
+async function compilePluginArtifact(sourceCode, plugin) {
+  const compat = await compatTransformAsync(sourceCode, plugin);
+  return enforceClassFirst(compat, plugin.id);
+}
+
 module.exports = {
+  compilePluginArtifact,
   compatTransform,
   compatTransformAsync,
 };

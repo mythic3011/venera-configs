@@ -1,2 +1,1317 @@
-class Hitomi extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","hitomi.la"),__publicField(this,"key","hitomi"),__publicField(this,"version","1.1.2"),__publicField(this,"minAppVersion","1.4.6"),__publicField(this,"url",resolvePluginUpdateUrl("hitomi.js")),__publicField(this,"galleryCache",[]),__publicField(this,"categoryResultCache"),__publicField(this,"searchResultCaches",new Map),__publicField(this,"explore",[{title:"hitomi.la",type:"multiPageComicList",load:async e=>{e||(e=1);const t=await getSingleTagSearchPage({state:{area:"all",tag:"index",language:"all",orderby:"date",orderbykey:"added",orderbydirection:"desc"},page:e-1});return{comics:(await get_galleryblocks(t.galleryids)).map(r=>this._mapGalleryBlockInfoToComic(r)),maxPage:Math.ceil(t.count/HITOMI_RESULT_PAGE_SIZE)}},loadNext(e){}}]),__publicField(this,"category",{title:"hitomi.la",parts:[{name:"语言",type:"fixed",categories:["汉语","英语"],itemType:"category",categoryParams:["language:chinese","language:english"]},{name:"类别",type:"fixed",categories:["同人志","漫画","画师CG","游戏CG","图集","动画"],itemType:"category",categoryParams:["type:doujinshi","type:manga","type:artistcg","type:gamecg","type:imageset","type:anime"]}],enableRankingPage:!0}),__publicField(this,"categoryComics",{load:async(e,t,r,o)=>{const i=t;if(!i.includes(":"))throw new Error("不合法的标签，请使用namespace:tag的格式");return o===1?await loadHitomiFirstResultPage(this,i,r,o,c=>{this.categoryResultCache=c}):await loadHitomiCachedResultPage(this,this.categoryResultCache,o)},optionList:[{options:hitomiSortLabels(),notShowWhen:null,showWhen:null}],ranking:{options:["today-Today","week-Week","month-Month","year-Year"],load:async(e,t)=>{t||(t=1);const r=await getSingleTagSearchPage({state:{area:"all",tag:"index",language:"all",orderby:"popular",orderbykey:e,orderbydirection:"desc"},page:t-1});return{comics:(await get_galleryblocks(r.galleryids)).map(o=>this._mapGalleryBlockInfoToComic(o)),maxPage:Math.ceil(r.count/HITOMI_RESULT_PAGE_SIZE)}}}}),__publicField(this,"search",{load:async(e,t,r)=>{const o=(e||"")+"|"+t.join(",");if(r===1)return await loadHitomiFirstResultPage(this,e,t,r,c=>this.searchResultCaches.set(o,c));const i=this.searchResultCaches.get(o);return await loadHitomiCachedResultPage(this,i,r)},loadNext:async(e,t,r)=>{},optionList:[{type:"select",options:hitomiSortLabels(),label:"sort",default:null}],enableTagsSuggestions:!0,onTagSuggestionSelected:(e,t)=>{let r;switch(e){case"reclass":r="type";break;case"parody":r="series";break;case"other":r="tag";break;case"mixed":r="tag";break;case"temp":r="tag";break;case"cosplayer":r="tag";break;default:r=e;break}return`${r}:${t.replaceAll(" ","_")}`}}),__publicField(this,"comic",{loadInfo:async e=>{const t=await get_gallery_detail(e),r=new Map;"type"in t&&t.type&&r.set("type",[t.type]),t.groups.length&&r.set("groups",t.groups),t.artists.length&&r.set("artists",t.artists),"language"in t&&t.language&&r.set("language",[t.language]),t.series.length&&r.set("series",t.series),t.characters.length&&r.set("characters",t.characters),t.females.length&&r.set("females",t.females),t.males.length&&r.set("males",t.males),t.others.length&&r.set("others",t.others);let o;return t.related_gids.length&&(o=(await get_galleryblocks(t.related_gids)).map(i=>this._mapGalleryBlockInfoToComic(i))),this.galleryCache=t,new ComicDetails({title:t.title,cover:get_thumbnail_url_from_hash(t.thumbnail_hash,!0),tags:r,maxPage:t.files.length,thumbnails:t.files.map(i=>get_thumbnail_url_from_hash(i.hash)),uploadTime:formatDate(t.posted_time),url:t.url,recommend:o})},loadEp:async(e,t)=>{const r=this.galleryCache;if(r.type==="anime")throw new Error("不支持视频浏览");return{images:await get_image_srcs(r.files)}},onImageLoad:(e,t,r)=>({url:e,headers:{referer:refererUrl}}),onThumbnailLoad:e=>({url:e,headers:{referer:refererUrl}}),onClickTag:(e,t)=>{let r;switch(e){case"type":r="type";break;case"groups":r="group";break;case"artists":r="artist";break;case"language":r="language";break;case"series":r="series";break;case"characters":r="character";break;case"females":r="female";break;case"males":r="male";break;case"others":r="tag";break;default:break}if(!r)throw new Error("不支持的标签命名空间: "+e);return{page:"search",attributes:{keyword:r+":"+t.replaceAll(" ","_")}}},link:{domains:["hitomi.la"],linkToId:e=>{const t=/https:\/\/hitomi\.la\/\w+\/[^\/]+-(\d+)\.html/.exec(e);if(t)return t[1];throw new Error("Invalid gallery url of hitomi.la")}},enableTagsTranslate:!0})}_mapGalleryBlockInfoToComic(e){return new Comic({id:e.gid,title:e.title,subTitle:e.artists.length?e.artists.join(" "):"",cover:get_thumbnail_url_from_hash(e.thumbnail_hashs[0],!0),tags:[...e.series,...e.females.map(t=>"f:"+t),...e.males.map(t=>"m:"+t),...e.others.map(t=>"f:"+t)],language:e.language,description:e.type?e.type+`
-`+formatDate(e.posted_time):e.posted_time})}init(){}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(a,e,t){const r=String(a==null?"":a).trim()||e;return t?r.replace(/^\/+|\/+$/g,""):r}function resolvePluginUpdateUrl(a){const e=__veneraGetRuntimeGlobal(),t=e.__VENERA_RELEASE_AUTHORITY__&&typeof e.__VENERA_RELEASE_AUTHORITY__=="object"?e.__VENERA_RELEASE_AUTHORITY__:{},r=__veneraNormalizeAuthorityPart(t.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),o=__veneraNormalizeAuthorityPart(t.providerPath,"gh",!0),i=__veneraNormalizeAuthorityPart(t.repository,"mythic3011/venera-configs",!0),c=__veneraNormalizeAuthorityPart(t.releaseRef,"main",!1),u=__veneraNormalizeAuthorityPart(t.artifactPathPrefix,"dist/plugins",!0),g=String(a||"").replace(/^\/+/,"");if(!g)return`${r}/${o}/${i}@${c}`;const s=u?`${u}/${g}`:g,l=g.startsWith(`${u}/`)?g:s;return`${r}/${o}/${i}@${c}/${l}`}function __publicField(a,e,t){return e=typeof e!="symbol"?e+"":e,e in a?Object.defineProperty(a,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):a[e]=t}const domain2="gold-usergeneratedcontent.net",domain="ltn."+domain2,nozomiextension=".nozomi",galleries_index_dir="galleriesindex",max_node_size=464,B=16,compressed_nozomi_prefix="n",namespaces=["artist","character","female","group","language","male","series","tag","type"],HITOMI_RESULT_PAGE_SIZE=25,HITOMI_SEARCH_SORTS=[["Date Added","date","added","desc"],["Date Published","date","published","desc"],["Popular:Today","popular","today","desc"],["Popular:Week","popular","week","desc"],["Popular:Month","popular","month","desc"],["Popular:Year","popular","year","desc"],["Random","date","added","random"]];function buildHitomiSearchOptions(a,e){const t=HITOMI_SEARCH_SORTS[parseInt(e[0])]||HITOMI_SEARCH_SORTS[0];return{term:a,orderby:t[1],orderbykey:t[2],orderbydirection:t[3]}}function hitomiSortLabels(){return HITOMI_SEARCH_SORTS.map((a,e)=>`${e}-${a[0]}`)}const refererUrl="https://hitomi.la/";let galleries_index_version="";function intersectAll(a){return a.length?a.length===1?a[0]:a.reduce((e,t)=>{const r=new Set(t);return e.filter(o=>r.has(o))}):[]}function subtract(a,e){const t=new Set(e);return a.filter(r=>!t.has(r))}function unionAll(a){return Array.from(new Set(a.flat()))}function shuffleArray(a){const e=a.slice();for(let t=e.length-1;t>0;t--){const r=Math.floor(Math.random()*(t+1));[e[t],e[r]]=[e[r],e[t]]}return e}function toISO8601(a){return a.replace(" ","T").replace(/([+-]\d{2})$/,"$1:00")}function formatDate(a){typeof a=="string"&&(a=toISO8601(a),a=new Date(a));function e(u){return u<10?"0"+u:u}const t=a.getFullYear(),r=e(a.getMonth()+1),o=e(a.getDate()),i=e(a.getHours()),c=e(a.getMinutes());return`${t}-${r}-${o} ${i}:${c}`}const hash_term=function(a){return new Uint8Array(Convert.sha256(Convert.encodeUtf8(a))).slice(0,4)};function getUint64(a,e,t=!1){const r=a.getUint32(e,t),o=a.getUint32(e+4,t),i=t?r+2**32*o:2**32*r+o;return Number.isSafeInteger(i)||console.warn(`${i} exceeds MAX_SAFE_INTEGER – precision may be lost`),i}function decode_node(a){let e={keys:[],datas:[],subnode_addresses:[]},t=new DataView(a.buffer),r=0;const o=t.getInt32(r,!1);r+=4;let i=[];for(let l=0;l<o;l++){const n=t.getInt32(r,!1);if(!n||n>32)throw new Error("fatal: !key_size || key_size > 32");r+=4,i.push(a.slice(r,r+n)),r+=n}const c=t.getInt32(r,!1);r+=4;let u=[];for(let l=0;l<c;l++){const n=getUint64(t,r,!1);r+=8;const h=t.getInt32(r,!1);r+=4,u.push([n,h])}const g=B+1;let s=[];for(let l=0;l<g;l++){let n=getUint64(t,r,!1);r+=8,s.push(n)}return e.keys=i,e.datas=u,e.subnode_addresses=s,e}async function get_url_at_range(a,e){const t={referer:refererUrl};e&&(t.range=`bytes=${e[0]}-${e[1]}`);const r=await Network.fetchBytes("GET",a,t);if(r.status!==200&&r.status!==206)throw new Error("get_url_at_range: "+r.status);return new Uint8Array(r.body)}async function get_node_at_address(a,e){if(!galleries_index_version)throw new Error("galleries_index_version is not set");const t="https://"+domain+"/galleriesindex/galleries."+galleries_index_version+".index",r=await get_url_at_range(t,[e,e+max_node_size-1]);return decode_node(r)}async function get_galleryids_from_data(a){let e="https://"+domain+"/"+galleries_index_dir+"/galleries."+galleries_index_version+".data",[t,r]=a;if(r>1e8||r<=0)throw new Error("length "+r+" is too long");const o=await get_url_at_range(e,[t,t+r-1]);let i=[],c=0,u=new DataView(o.buffer),g=u.getInt32(c,!1);c+=4;let s=g*4+4;if(g>1e7||g<=0)throw new Error("number_of_galleryids "+g+" is too long");if(o.byteLength!==s)throw new Error("inbuf.byteLength "+o.byteLength+" !== expected_length "+s);for(let l=0;l<g;++l)i.push(u.getInt32(c,!1)),c+=4;return i}async function B_search(a,e,t){const r=function(s,l){const n=Math.min(s.length,l.length);for(let h=0;h<n;h++){if(s[h]<l[h])return-1;if(s[h]>l[h])return 1}return 0},o=function(s,l){let n=-1,h;for(h=0;h<l.keys.length&&(n=r(s,l.keys[h]),!(n<=0));h++);return[!n,h]},i=function(s){for(let l=0;l<s.subnode_addresses.length;l++)if(s.subnode_addresses[l])return!1;return!0};if(!t||!t.keys.length)return;let[c,u]=o(e,t);if(c)return t.datas[u];if(i(t))return;if(t.subnode_addresses[u]==0){console.error("non-root node address 0");return}const g=await get_node_at_address(a,t.subnode_addresses[u]);return await B_search(a,e,g)}async function get_galleryids_for_query_without_namespace(a){a=a.replace(/_/g," ");const e=hash_term(a),t="galleries",r=await get_node_at_address(t,0),o=await B_search(t,e,r);return o?await get_galleryids_from_data(o):[]}function nozomi_address_from_state(a,e){return a.orderby!=="date"||a.orderbykey==="published"?a.area==="all"?"https://"+domain+"/"+(e?compressed_nozomi_prefix+"/":"")+[a.orderby,[a.orderbykey,a.language].join("-")].join("/")+nozomiextension:"https://"+domain+"/"+(e?compressed_nozomi_prefix+"/":"")+[a.area,a.orderby,a.orderbykey,[encodeURI(a.tag),a.language].join("-")].join("/")+nozomiextension:a.area==="all"?"https://"+domain+"/"+(e?compressed_nozomi_prefix+"/":"")+[[encodeURI(a.tag),a.language].join("-")].join("/")+nozomiextension:"https://"+domain+"/"+(e?compressed_nozomi_prefix+"/":"")+[a.area,[encodeURI(a.tag),a.language].join("-")].join("/")+nozomiextension}async function get_galleryids_from_state(a){const e=nozomi_address_from_state(a,!0),t=await get_url_at_range(e);for(var r=[],o=new DataView(t.buffer),i=o.byteLength/4,c=0;c<i;c++)r.push(o.getInt32(c*4,!1));return r}async function get_galleryids_and_count({range:a,state:e}){var t;const r={referer:refererUrl};a&&(r.range=a);const o=await Network.fetchBytes("GET",nozomi_address_from_state(e,!1),r);if(o.status!==200&&o.status!==206)throw`failed fetch: ${o.status}`;let i=0;const c=parseInt((t=o.headers["content-range"])==null?void 0:t.replace(/^[Bb]ytes \d+-\d+\//,""));!isNaN(c)&&c>0&&(i=c/4);const u=o.body,g=[];if(u){const s=new DataView(u),l=s.byteLength/4;for(let n=0;n<l;n++)g.push(s.getInt32(n*4,!1))}return{galleryids:g,count:i}}async function get_single_galleryblock(a){const e="https://"+domain+`/galleryblock/${a}.html`,t=await Network.get(e,{referer:refererUrl});return parseGalleryBlockInfo(t.body)}async function get_galleryblocks(a){if(a.length>25)throw new Error("Be careful: too many blocks");return await Promise.all(a.map(e=>get_single_galleryblock(e)))}async function get_index_version(a="galleriesindex"){const e="https://"+domain+"/"+a+"/version?_="+new Date().getTime(),t=await Network.get(e,{referer:refererUrl});if(t.status===200)return t.body;throw new Error(t.status)}async function update_galleries_index_version(){galleries_index_version=await get_index_version()}function parseHitomiGgPrefix(a){const e=String(a||""),t=e.match(/\bgg\.b\s*=\s*["']([^"']+)["']/);if(t&&t[1])return t[1];const r=e.match(/\bb\s*:\s*["']([^"']+)["']/);return r&&r[1]?r[1]:""}function createSafeGgRuntime(a){return{b:parseHitomiGgPrefix(a),s(e){return String(e||"").replace(/^.*(..)(.)$/,"$2/$1/")},m(e){return typeof e!="number"||!isFinite(e)?0:Math.abs(e)%3}}}async function get_image_srcs(a){const e=await Network.get("https://"+domain+"/gg.js?_="+new Date().getTime(),{referer:refererUrl});if(e.status>=400)throw new Error(e.status);const t=createSafeGgRuntime(e.body);if(!t.b)throw new Error;const r=(s,l,n)=>{var h="";l||(n==="webp"?h="w":n==="avif"&&(h="a"));var f=16,p=/\/[0-9a-f]{61}([0-9a-f]{2})([0-9a-f])/,d=p.exec(s);if(!d)return h;var m=parseInt(d[2]+d[1],f);return isNaN(m)||(l?h=String.fromCharCode(97+t.m(m))+l:h=h+(1+t.m(m))),h},o=(s,l,n)=>s.replace(/\/\/..?\.(?:gold-usergeneratedcontent\.net|hitomi\.la)\//,"//"+r(s,l,n)+"."+domain2+"/"),i=(s,l,n,h,f)=>f==="tn"?o("https://a."+domain2+"/"+n+"/"+g(l.hash)+"."+h,f):o(c(s,l,n,h),f,n),c=(s,l,n,h)=>(h=h||n||l.name.split(".").pop(),n==="webp"||n==="avif"?n="":n+="/","https://a."+domain2+"/"+n+u(l.hash)+"."+h),u=s=>t.b+t.s(s)+"/"+s,g=s=>s.replace(/^.*(..)(.)$/,"$2/$1/"+s);return a.map(s=>i(0,s,"avif"))}function get_thumbnail_url_from_hash(a,e){return"https://atn."+domain2+`/${e?"avifbigtn":"avifsmalltn"}/${a.slice(-1)}/${a.slice(-3,-1)}/${a}.avif`}async function get_gallery_detail(a){const e=await Network.get("https://"+domain+`/galleries/${a}.js`,{referer:refererUrl});if(e.status!==200)throw new Error(e.status);return parseGalleryDetail(e.body)}function parseQuery(a){const e=[],t=[];let r=[[]];const o=a.toLowerCase().trim().split(/\s+/);return o.forEach((i,c)=>{if(i==="or")return;let u,g="";if(i.split("").filter(n=>n===":").length>1)throw new Error("不合法的标签，请使用namespace:tag的格式");if(i.includes(":")){const n=i.split(":"),h=n[0].replace(/^-/,"");if(namespaces.includes(h))u=h;else throw new Error("不合法的namespace");if(!n[1])throw new Error("不合法，标签为空");g=n[1].replace(/_/g," ")}else g=i.replace(/_/g," ");const s=c>0&&o[c-1]==="or",l=c+1<o.length&&o[c+1]==="or";if(s||l){if(i.match(/^-/))throw new Error("不合法，或搜索中只能使用正向关键词");r[r.length-1].push({namespace:u,value:g}),l||r.push([]);return}i.match(/^-/)?t.push({namespace:u,value:g}):e.push({namespace:u,value:g})}),r.filter(i=>i.length===1).forEach(i=>{e.push(i[0])}),r=r.filter(i=>i.length>1),(r.length>0||t.length>0)&&e.length===0&&e.push({value:""}),{positive_terms:e,negative_terms:t,or_terms:r}}async function getSingleTagSearchPage({state:a,page:e}){return await get_galleryids_and_count({state:a,range:`bytes=${e*100}-${(e+1)*100-1}`})}async function mapHitomiGalleryIds(a,e){return(await get_galleryblocks(e)).map(t=>a._mapGalleryBlockInfoToComic(t))}function createHitomiResultCache(a){return a.type==="single"?{type:"single",state:a.state,count:a.count}:{type:"all",gids:a.gids,count:a.count}}async function loadHitomiFirstResultPage(a,e,t,r,o){const i=await search(buildHitomiSearchOptions(e,t)),c=i.type==="single"?i.gids:i.gids.slice(HITOMI_RESULT_PAGE_SIZE*r-HITOMI_RESULT_PAGE_SIZE,HITOMI_RESULT_PAGE_SIZE*r),u=await mapHitomiGalleryIds(a,c);return o(createHitomiResultCache(i)),{comics:u,maxPage:Math.ceil(i.count/HITOMI_RESULT_PAGE_SIZE)}}async function loadHitomiCachedResultPage(a,e,t){let r;return e.type==="single"?r=(await getSingleTagSearchPage({state:e.state,page:t-1})).galleryids:r=e.gids.slice(HITOMI_RESULT_PAGE_SIZE*t-HITOMI_RESULT_PAGE_SIZE,HITOMI_RESULT_PAGE_SIZE*t),{comics:await mapHitomiGalleryIds(a,r),maxPage:Math.ceil(e.count/HITOMI_RESULT_PAGE_SIZE)}}async function multiTagSearch(a){const e=s=>{if(s.value)if(s.namespace)if(s.namespace==="language"){const l={area:"all",tag:"index",language:s.value,orderby:a.orderby,orderbykey:a.orderbykey,orderbydirection:a.orderbydirection};return get_galleryids_from_state(l)}else{const l={area:s.namespace==="female"||s.namespace==="male"?"tag":s.namespace,tag:s.namespace==="female"?"female:"+s.value:s.namespace==="male"?"male:"+s.value:s.value,language:"all",orderby:a.orderby,orderbykey:a.orderbykey,orderbydirection:a.orderbydirection};return get_galleryids_from_state(l)}else return get_galleryids_for_query_without_namespace(s.value);else{const l={area:"all",tag:"index",language:"all",orderby:a.orderby,orderbykey:a.orderbykey,orderbydirection:a.orderbydirection};return get_galleryids_from_state(l)}},t=parseQuery(a.term),r=[...t.positive_terms.map(s=>e(s)),...t.negative_terms.map(s=>e(s)),...t.or_terms.flat().map(s=>e(s))],o=await Promise.all(r),i=t.positive_terms.length,c=t.negative_terms.length;let u=intersectAll(o.slice(0,i));for(let s=i;s<i+c;s++)u=subtract(u,o[s]);let g=i+c;for(const s of t.or_terms){const l=s.length;u=intersectAll([u,unionAll(o.slice(g,g+l))]),g+=l}return u}async function search(a){const e=parseQuery(a.term);if(!a.term.trim()&&a.orderbydirection==="desc"){const t={area:"all",tag:"index",language:"all",orderby:a.orderby,orderbykey:a.orderbykey,orderbydirection:a.orderbydirection},{galleryids:r,count:o}=await getSingleTagSearchPage({state:t,page:0});return{type:"single",gids:r,count:o,state:t}}else if(e.negative_terms.length===0&&e.or_terms.length===0&&e.positive_terms.length===1&&e.positive_terms[0].namespace&&a.orderbydirection==="desc"){const t={area:"all",tag:"index",language:"all",orderby:a.orderby,orderbykey:a.orderbykey,orderbydirection:a.orderbydirection},r=e.positive_terms[0];if(!r.namespace)throw new Error("");r.namespace==="language"?t.language=r.value:(t.area=r.namespace==="female"||r.namespace==="male"?"tag":r.namespace,t.tag=r.namespace==="female"?"female:"+r.value:r.namespace==="male"?"male:"+r.value:r.value);const{galleryids:o,count:i}=await getSingleTagSearchPage({state:t,page:0});return{type:"single",gids:o,count:i,state:t}}else{await update_galleries_index_version();const t=await multiTagSearch(a),r=a.orderbydirection==="random"?shuffleArray(t):a.orderbydirection==="asc"?t.toReversed():t;return{type:"all",gids:r,count:r.length}}}function parseGalleryBlockInfo(a){const e=new HtmlDocument(a),t=e.querySelector("h1.lillie > a"),r=/-(\d+)\.html$/.exec(t.attributes.href).at(1),o=t.text,i=[];Array.from(e.querySelectorAll("img")).map(d=>d.attributes["data-src"].trim()).forEach(d=>{const m=/\/(\w{64})\./.exec(d);if(m){const y=m[1];i.push(y)}});const c=Array.from(e.querySelectorAll(".artist-list li a")).map(d=>d.text.trim());let u,g=[],s;e.querySelectorAll(".dj-desc tr").forEach(d=>{const m=d.children[0].text.trim().toLowerCase(),y=d.children[1];switch(m){case"series":{y.text.trim()!=="N/A"&&y.querySelectorAll("a").forEach(_=>g.push(_.text.trim()));break}case"type":{s=y.text.trim();break}case"language":{if(y.querySelector("a")){const _=y.querySelector("a").attributes.href,b=/\/index-(\w+)\.html/.exec(_);b&&(u=b[1])}break}}});const l=[],n=[],h=[];Array.from(e.querySelectorAll(".relatedtags li a")).map(d=>{const m=d.text.trim();m.endsWith(" ♀")?l.push(m.slice(0,-2)):m.endsWith(" ♂")?n.push(m.slice(0,-2)):h.push(m)});const f=e.querySelector(".date").text.trim(),p=new Date(toISO8601(f));return{gid:r,title:o,type:s,language:u,artists:c,series:g,females:l,males:n,others:h,thumbnail_hashs:i,posted_time:p}}function parseGalleryDetail(a){const e=JSON.parse(a.slice(18)),t=[],r=[],o=[],i=[],c=[],u=[],g=[],s=[],l=[];return"artists"in e&&Array.isArray(e.artists)&&e.artists.length>0&&e.artists.forEach(n=>t.push(n.artist)),"groups"in e&&Array.isArray(e.groups)&&e.groups.length>0&&e.groups.forEach(n=>r.push(n.group)),"parodys"in e&&Array.isArray(e.parodys)&&e.parodys.length>0&&e.parodys.forEach(n=>o.push(n.parody)),"characters"in e&&Array.isArray(e.characters)&&e.characters.length>0&&e.characters.forEach(n=>i.push(n.character)),"tags"in e&&Array.isArray(e.tags)&&e.tags.length>0&&(e.tags.filter(n=>n.female==="1").forEach(n=>c.push(n.tag)),e.tags.filter(n=>n.male==="1").forEach(n=>u.push(n.tag)),e.tags.filter(n=>!n.male&&!n.female).forEach(n=>g.push(n.tag))),"languages"in e&&Array.isArray(e.languages)&&e.languages.length>0&&e.languages.forEach(n=>{s.push({gid:n.galleryid,language:n.name})}),"related"in e&&Array.isArray(e.related)&&e.related.length>0&&e.related.forEach(n=>l.push(n)),{gid:parseInt(e.id),title:e.title,url:"https://hitomi.la"+e.galleryurl,type:e.type,length:e.files.length,language:"language"in e&&e.language?e.language:void 0,artists:t,groups:r,series:o,characters:i,females:c,males:u,others:g,thumbnail_hash:e.files[0].hash,files:e.files,posted_time:new Date(toISO8601(e.date)),translations:s,related_gids:l}}
+class Hitomi extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // Note: The fields which are marked as [Optional] should be removed if not used
+    // name of the source
+    __publicField(this, "name", "hitomi.la");
+    // unique id of the source
+    __publicField(this, "key", "hitomi");
+    __publicField(this, "version", "1.1.2");
+    __publicField(this, "minAppVersion", "1.4.6");
+    // update url
+    __publicField(this, "url", resolvePluginUpdateUrl("hitomi.js"));
+    __publicField(this, "galleryCache", []);
+    __publicField(this, "categoryResultCache");
+    __publicField(this, "searchResultCaches", /* @__PURE__ */ new Map());
+    // explore page list
+    __publicField(this, "explore", [
+      {
+        // title of the page.
+        // title is used to identify the page, it should be unique
+        title: "hitomi.la",
+        /// multiPartPage or multiPageComicList or mixed
+        type: "multiPageComicList",
+        /**
+         * load function
+         * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
+         * @returns {{}}
+         * - for `multiPartPage` type, return [{title: string, comics: Comic[], viewMore: PageJumpTarget}]
+         * - for `multiPageComicList` type, for each page(1-based), return {comics: Comic[], maxPage: number}
+         * - for `mixed` type, use param `page` as index. for each index(0-based), return {data: [], maxPage: number?}, data is an array contains Comic[] or {title: string, comics: Comic[], viewMore: string?}
+         */
+        load: async (page) => {
+          if (!page) page = 1;
+          const result = await getSingleTagSearchPage({
+            state: {
+              area: "all",
+              tag: "index",
+              language: "all",
+              orderby: "date",
+              orderbykey: "added",
+              orderbydirection: "desc"
+            },
+            page: page - 1
+          });
+          const comics = (await get_galleryblocks(result.galleryids)).map(
+            (n) => this._mapGalleryBlockInfoToComic(n)
+          );
+          return {
+            comics,
+            maxPage: Math.ceil(result.count / HITOMI_RESULT_PAGE_SIZE)
+          };
+        },
+        /**
+         * Only use for `multiPageComicList` type.
+         * `loadNext` would be ignored if `load` function is implemented.
+         * @param next {string | null} - next page token, null if first page
+         * @returns {Promise<{comics: Comic[], next: string?}>} - next is null if no next page.
+         */
+        loadNext(next) {
+        }
+      }
+    ]);
+    // categories
+    __publicField(this, "category", {
+      /// title of the category page, used to identify the page, it should be unique
+      title: "hitomi.la",
+      parts: [
+        {
+          name: "语言",
+          type: "fixed",
+          categories: ["汉语", "英语"],
+          itemType: "category",
+          categoryParams: ["language:chinese", "language:english"]
+        },
+        {
+          name: "类别",
+          type: "fixed",
+          categories: ["同人志", "漫画", "画师CG", "游戏CG", "图集", "动画"],
+          itemType: "category",
+          categoryParams: [
+            "type:doujinshi",
+            "type:manga",
+            "type:artistcg",
+            "type:gamecg",
+            "type:imageset",
+            "type:anime"
+          ]
+        }
+      ],
+      // enable ranking page
+      enableRankingPage: true
+    });
+    /// category comic loading related
+    __publicField(this, "categoryComics", {
+      /**
+       * load comics of a category
+       * @param category {string} - category name
+       * @param param {string?} - category param
+       * @param options {string[]} - options from optionList
+       * @param page {number} - page number
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (category, param, options, page) => {
+        const term = param;
+        if (!term.includes(":"))
+          throw new Error("不合法的标签，请使用namespace:tag的格式");
+        if (page === 1) {
+          return await loadHitomiFirstResultPage(
+            this,
+            term,
+            options,
+            page,
+            (cache) => {
+              this.categoryResultCache = cache;
+            }
+          );
+        }
+        return await loadHitomiCachedResultPage(
+          this,
+          this.categoryResultCache,
+          page
+        );
+      },
+      // provide options for category comic loading
+      optionList: [
+        {
+          // For a single option, use `-` to separate the value and text, left for value, right for text
+          options: hitomiSortLabels(),
+          // [Optional] {string[]} - show this option only when the value not in the list
+          notShowWhen: null,
+          // [Optional] {string[]} - show this option only when the value in the list
+          showWhen: null
+        }
+      ],
+      ranking: {
+        // For a single option, use `-` to separate the value and text, left for value, right for text
+        options: ["today-Today", "week-Week", "month-Month", "year-Year"],
+        /**
+         * load ranking comics
+         * @param option {string} - option from optionList
+         * @param page {number} - page number
+         * @returns {Promise<{comics: Comic[], maxPage: number}>}
+         */
+        load: async (option, page) => {
+          if (!page) page = 1;
+          const result = await getSingleTagSearchPage({
+            state: {
+              area: "all",
+              tag: "index",
+              language: "all",
+              orderby: "popular",
+              orderbykey: option,
+              orderbydirection: "desc"
+            },
+            page: page - 1
+          });
+          const comics = (await get_galleryblocks(result.galleryids)).map(
+            (n) => this._mapGalleryBlockInfoToComic(n)
+          );
+          return {
+            comics,
+            maxPage: Math.ceil(result.count / HITOMI_RESULT_PAGE_SIZE)
+          };
+        }
+      }
+    });
+    /// search related
+    __publicField(this, "search", {
+      /**
+       * load search result
+       * @param keyword {string}
+       * @param options {string[]} - options from optionList
+       * @param page {number}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (keyword, options, page) => {
+        const cacheKey = (keyword || "") + "|" + options.join(",");
+        if (page === 1) {
+          return await loadHitomiFirstResultPage(
+            this,
+            keyword,
+            options,
+            page,
+            (cache) => this.searchResultCaches.set(cacheKey, cache)
+          );
+        }
+        const cachedResult = this.searchResultCaches.get(cacheKey);
+        return await loadHitomiCachedResultPage(this, cachedResult, page);
+      },
+      /**
+       * load search result with next page token.
+       * The field will be ignored if `load` function is implemented.
+       * @param keyword {string}
+       * @param options {(string)[]} - options from optionList
+       * @param next {string | null}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      loadNext: async (keyword, options, next) => {
+      },
+      // provide options for search
+      optionList: [
+        {
+          // [Optional] default is `select`
+          // type: select, multi-select, dropdown
+          // For select, there is only one selected value
+          // For multi-select, there are multiple selected values or none. The `load` function will receive a json string which is an array of selected values
+          // For dropdown, there is one selected value at most. If no selected value, the `load` function will receive a null
+          type: "select",
+          // For a single option, use `-` to separate the value and text, left for value, right for text
+          options: hitomiSortLabels(),
+          // option label
+          label: "sort",
+          // default selected options. If not set, use the first option as default
+          default: null
+        }
+      ],
+      // enable tags suggestions
+      enableTagsSuggestions: true,
+      onTagSuggestionSelected: (namespace, tag) => {
+        let fixedNamespace = void 0;
+        switch (namespace) {
+          case "reclass":
+            fixedNamespace = "type";
+            break;
+          case "parody":
+            fixedNamespace = "series";
+            break;
+          case "other":
+            fixedNamespace = "tag";
+            break;
+          case "mixed":
+            fixedNamespace = "tag";
+            break;
+          case "temp":
+            fixedNamespace = "tag";
+            break;
+          case "cosplayer":
+            fixedNamespace = "tag";
+            break;
+          default:
+            fixedNamespace = namespace;
+            break;
+        }
+        return `${fixedNamespace}:${tag.replaceAll(" ", "_")}`;
+      }
+    });
+    /// single comic related
+    __publicField(this, "comic", {
+      /**
+       * load comic info
+       * @param id {string}
+       * @returns {Promise<ComicDetails>}
+       */
+      loadInfo: async (id) => {
+        const data = await get_gallery_detail(id);
+        const tags = /* @__PURE__ */ new Map();
+        if ("type" in data && data.type) tags.set("type", [data.type]);
+        if (data.groups.length) tags.set("groups", data.groups);
+        if (data.artists.length) tags.set("artists", data.artists);
+        if ("language" in data && data.language)
+          tags.set("language", [data.language]);
+        if (data.series.length) tags.set("series", data.series);
+        if (data.characters.length) tags.set("characters", data.characters);
+        if (data.females.length) tags.set("females", data.females);
+        if (data.males.length) tags.set("males", data.males);
+        if (data.others.length) tags.set("others", data.others);
+        let recommend = void 0;
+        if (data.related_gids.length) {
+          recommend = (await get_galleryblocks(data.related_gids)).map(
+            (n) => this._mapGalleryBlockInfoToComic(n)
+          );
+        }
+        this.galleryCache = data;
+        return new ComicDetails({
+          title: data.title,
+          cover: get_thumbnail_url_from_hash(data.thumbnail_hash, true),
+          tags,
+          maxPage: data.files.length,
+          thumbnails: data.files.map((n) => get_thumbnail_url_from_hash(n.hash)),
+          uploadTime: formatDate(data.posted_time),
+          url: data.url,
+          recommend
+        });
+      },
+      /**
+       * load images of a chapter
+       * @param comicId {string}
+       * @param epId {string?}
+       * @returns {Promise<{images: string[]}>}
+       */
+      loadEp: async (comicId, epId) => {
+        const data = this.galleryCache;
+        if (data.type === "anime") throw new Error("不支持视频浏览");
+        const images = await get_image_srcs(data.files);
+        return { images };
+      },
+      /**
+       * [Optional] provide configs for an image loading
+       * @param url
+       * @param comicId
+       * @param epId
+       * @returns {ImageLoadingConfig | Promise<ImageLoadingConfig>}
+       */
+      onImageLoad: (url, comicId, epId) => {
+        return {
+          url,
+          headers: {
+            referer: refererUrl
+          }
+        };
+      },
+      /**
+       * [Optional] provide configs for a thumbnail loading
+       * @param url {string}
+       * @returns {ImageLoadingConfig | Promise<ImageLoadingConfig>}
+       *
+       * `ImageLoadingConfig.modifyImage` and `ImageLoadingConfig.onLoadFailed` will be ignored.
+       * They are not supported for thumbnails.
+       */
+      onThumbnailLoad: (url) => {
+        return {
+          url,
+          headers: {
+            referer: refererUrl
+          }
+        };
+      },
+      onClickTag: (namespace, tag) => {
+        let fixedNamespace = void 0;
+        switch (namespace) {
+          case "type":
+            fixedNamespace = "type";
+            break;
+          case "groups":
+            fixedNamespace = "group";
+            break;
+          case "artists":
+            fixedNamespace = "artist";
+            break;
+          case "language":
+            fixedNamespace = "language";
+            break;
+          case "series":
+            fixedNamespace = "series";
+            break;
+          case "characters":
+            fixedNamespace = "character";
+            break;
+          case "females":
+            fixedNamespace = "female";
+            break;
+          case "males":
+            fixedNamespace = "male";
+            break;
+          case "others":
+            fixedNamespace = "tag";
+            break;
+          default:
+            break;
+        }
+        if (!fixedNamespace) {
+          throw new Error("不支持的标签命名空间: " + namespace);
+        }
+        const keyword = fixedNamespace + ":" + tag.replaceAll(" ", "_");
+        return {
+          page: "search",
+          attributes: {
+            keyword
+          }
+        };
+      },
+      /**
+       * [Optional] Handle links
+       */
+      link: {
+        /**
+         * set accepted domains
+         */
+        domains: ["hitomi.la"],
+        /**
+         * parse url to comic id
+         * @param url {string}
+         * @returns {string | null}
+         */
+        linkToId: (url) => {
+          const reg = /https:\/\/hitomi\.la\/\w+\/[^\/]+-(\d+)\.html/;
+          const r = reg.exec(url);
+          if (r) {
+            return r[1];
+          } else {
+            throw new Error("Invalid gallery url of hitomi.la");
+          }
+        }
+      },
+      // enable tags translate
+      enableTagsTranslate: true
+    });
+  }
+  _mapGalleryBlockInfoToComic(n) {
+    return new Comic({
+      id: n.gid,
+      title: n.title,
+      subTitle: n.artists.length ? n.artists.join(" ") : "",
+      cover: get_thumbnail_url_from_hash(n.thumbnail_hashs[0], true),
+      tags: [
+        ...n.series,
+        ...n.females.map((m) => "f:" + m),
+        ...n.males.map((m) => "m:" + m),
+        ...n.others.map((m) => "f:" + m)
+      ],
+      language: n.language,
+      description: n.type ? n.type + "\n" + formatDate(n.posted_time) : n.posted_time
+    });
+  }
+  /**
+   * [Optional] init function
+   */
+  init() {
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}
+const domain2 = "gold-usergeneratedcontent.net";
+const domain = "ltn." + domain2;
+const nozomiextension = ".nozomi";
+const galleries_index_dir = "galleriesindex";
+const max_node_size = 464;
+const B = 16;
+const compressed_nozomi_prefix = "n";
+const namespaces = [
+  "artist",
+  "character",
+  "female",
+  "group",
+  "language",
+  "male",
+  "series",
+  "tag",
+  "type"
+];
+const HITOMI_RESULT_PAGE_SIZE = 25;
+const HITOMI_SEARCH_SORTS = [
+  ["Date Added", "date", "added", "desc"],
+  ["Date Published", "date", "published", "desc"],
+  ["Popular:Today", "popular", "today", "desc"],
+  ["Popular:Week", "popular", "week", "desc"],
+  ["Popular:Month", "popular", "month", "desc"],
+  ["Popular:Year", "popular", "year", "desc"],
+  ["Random", "date", "added", "random"]
+];
+function buildHitomiSearchOptions(term, options) {
+  const sort = HITOMI_SEARCH_SORTS[parseInt(options[0])] || HITOMI_SEARCH_SORTS[0];
+  return {
+    term,
+    orderby: sort[1],
+    orderbykey: sort[2],
+    orderbydirection: sort[3]
+  };
+}
+function hitomiSortLabels() {
+  return HITOMI_SEARCH_SORTS.map((sort, index) => `${index}-${sort[0]}`);
+}
+const refererUrl = "https://hitomi.la/";
+let galleries_index_version = "";
+function intersectAll(arrays) {
+  if (!arrays.length) return [];
+  if (arrays.length === 1) return arrays[0];
+  return arrays.reduce((acc, curr) => {
+    const set = new Set(curr);
+    return acc.filter((x) => set.has(x));
+  });
+}
+function subtract(arrA, arrB) {
+  const setB = new Set(arrB);
+  return arrA.filter((x) => !setB.has(x));
+}
+function unionAll(arrays) {
+  return Array.from(new Set(arrays.flat()));
+}
+function shuffleArray(arr) {
+  const array = arr.slice();
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+function toISO8601(s) {
+  return s.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00");
+}
+function formatDate(date) {
+  if (typeof date === "string") {
+    date = toISO8601(date);
+    date = new Date(date);
+  }
+  function pad(n) {
+    return n < 10 ? "0" + n : n;
+  }
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hour = pad(date.getHours());
+  const minute = pad(date.getMinutes());
+  return `${year}-${month}-${day} ${hour}:${minute}`;
+}
+const hash_term = function(term) {
+  return new Uint8Array(Convert.sha256(Convert.encodeUtf8(term))).slice(0, 4);
+};
+function getUint64(view, byteOffset, littleEndian = false) {
+  const left = view.getUint32(byteOffset, littleEndian);
+  const right = view.getUint32(byteOffset + 4, littleEndian);
+  const combined = littleEndian ? left + 2 ** 32 * right : 2 ** 32 * left + right;
+  if (!Number.isSafeInteger(combined)) {
+    console.warn(
+      `${combined} exceeds MAX_SAFE_INTEGER – precision may be lost`
+    );
+  }
+  return combined;
+}
+function decode_node(data) {
+  let node = {
+    keys: [],
+    datas: [],
+    subnode_addresses: []
+  };
+  let view = new DataView(data.buffer);
+  let pos = 0;
+  const number_of_keys = view.getInt32(
+    pos,
+    false
+    /* big-endian */
+  );
+  pos += 4;
+  let keys = [];
+  for (let i = 0; i < number_of_keys; i++) {
+    const key_size = view.getInt32(
+      pos,
+      false
+      /* big-endian */
+    );
+    if (!key_size || key_size > 32) {
+      throw new Error("fatal: !key_size || key_size > 32");
+    }
+    pos += 4;
+    keys.push(data.slice(pos, pos + key_size));
+    pos += key_size;
+  }
+  const number_of_datas = view.getInt32(
+    pos,
+    false
+    /* big-endian */
+  );
+  pos += 4;
+  let datas = [];
+  for (let i = 0; i < number_of_datas; i++) {
+    const offset = getUint64(
+      view,
+      pos,
+      false
+      /* big-endian */
+    );
+    pos += 8;
+    const length = view.getInt32(
+      pos,
+      false
+      /* big-endian */
+    );
+    pos += 4;
+    datas.push([offset, length]);
+  }
+  const number_of_subnode_addresses = B + 1;
+  let subnode_addresses = [];
+  for (let i = 0; i < number_of_subnode_addresses; i++) {
+    let subnode_address = getUint64(
+      view,
+      pos,
+      false
+      /* big-endian */
+    );
+    pos += 8;
+    subnode_addresses.push(subnode_address);
+  }
+  node.keys = keys;
+  node.datas = datas;
+  node.subnode_addresses = subnode_addresses;
+  return node;
+}
+async function get_url_at_range(url, range) {
+  const headers = { referer: refererUrl };
+  if (range) headers.range = `bytes=${range[0]}-${range[1]}`;
+  const res = await Network.fetchBytes("GET", url, headers);
+  if (res.status !== 200 && res.status !== 206) {
+    throw new Error("get_url_at_range: " + res.status);
+  }
+  return new Uint8Array(res.body);
+}
+async function get_node_at_address(field, address) {
+  if (!galleries_index_version)
+    throw new Error("galleries_index_version is not set");
+  const url = "https://" + domain + "/galleriesindex/galleries." + galleries_index_version + ".index";
+  const data = await get_url_at_range(url, [
+    address,
+    address + max_node_size - 1
+  ]);
+  return decode_node(data);
+}
+async function get_galleryids_from_data(data) {
+  let url = "https://" + domain + "/" + galleries_index_dir + "/galleries." + galleries_index_version + ".data";
+  let [offset, length] = data;
+  if (length > 1e8 || length <= 0) {
+    throw new Error("length " + length + " is too long");
+  }
+  const inbuf = await get_url_at_range(url, [offset, offset + length - 1]);
+  let galleryids = [];
+  let pos = 0;
+  let view = new DataView(inbuf.buffer);
+  let number_of_galleryids = view.getInt32(
+    pos,
+    false
+    /* big-endian */
+  );
+  pos += 4;
+  let expected_length = number_of_galleryids * 4 + 4;
+  if (number_of_galleryids > 1e7 || number_of_galleryids <= 0) {
+    throw new Error(
+      "number_of_galleryids " + number_of_galleryids + " is too long"
+    );
+  } else if (inbuf.byteLength !== expected_length) {
+    throw new Error(
+      "inbuf.byteLength " + inbuf.byteLength + " !== expected_length " + expected_length
+    );
+  }
+  for (let i = 0; i < number_of_galleryids; ++i) {
+    galleryids.push(view.getInt32(
+      pos,
+      false
+      /* big-endian */
+    ));
+    pos += 4;
+  }
+  return galleryids;
+}
+async function B_search(field, key, node) {
+  const compare_arraybuffers = function(dv1, dv2) {
+    const top = Math.min(dv1.length, dv2.length);
+    for (let i = 0; i < top; i++) {
+      if (dv1[i] < dv2[i]) {
+        return -1;
+      } else if (dv1[i] > dv2[i]) {
+        return 1;
+      }
+    }
+    return 0;
+  };
+  const locate_key = function(key2, node2) {
+    let cmp_result = -1;
+    let i;
+    for (i = 0; i < node2.keys.length; i++) {
+      cmp_result = compare_arraybuffers(key2, node2.keys[i]);
+      if (cmp_result <= 0) {
+        break;
+      }
+    }
+    return [!cmp_result, i];
+  };
+  const is_leaf = function(node2) {
+    for (let i = 0; i < node2.subnode_addresses.length; i++) {
+      if (node2.subnode_addresses[i]) {
+        return false;
+      }
+    }
+    return true;
+  };
+  if (!node || !node.keys.length) {
+    return;
+  }
+  let [there, where] = locate_key(key, node);
+  if (there) {
+    return node.datas[where];
+  } else if (is_leaf(node)) {
+    return;
+  }
+  if (node.subnode_addresses[where] == 0) {
+    console.error("non-root node address 0");
+    return;
+  }
+  const subnode = await get_node_at_address(
+    field,
+    node.subnode_addresses[where]
+  );
+  return await B_search(field, key, subnode);
+}
+async function get_galleryids_for_query_without_namespace(query) {
+  query = query.replace(/_/g, " ");
+  const key = hash_term(query);
+  const field = "galleries";
+  const node = await get_node_at_address(field, 0);
+  const data = await B_search(field, key, node);
+  if (!data) {
+    return [];
+  } else {
+    return await get_galleryids_from_data(data);
+  }
+}
+function nozomi_address_from_state(state, with_prefix) {
+  if (state.orderby !== "date" || state.orderbykey === "published") {
+    if (state.area === "all")
+      return "https://" + domain + "/" + (with_prefix ? compressed_nozomi_prefix + "/" : "") + [state.orderby, [state.orderbykey, state.language].join("-")].join(
+        "/"
+      ) + nozomiextension;
+    return "https://" + domain + "/" + (with_prefix ? compressed_nozomi_prefix + "/" : "") + [
+      state.area,
+      state.orderby,
+      state.orderbykey,
+      [encodeURI(state.tag), state.language].join("-")
+    ].join("/") + nozomiextension;
+  }
+  if (state.area === "all")
+    return "https://" + domain + "/" + (with_prefix ? compressed_nozomi_prefix + "/" : "") + [[encodeURI(state.tag), state.language].join("-")].join("/") + nozomiextension;
+  return "https://" + domain + "/" + (with_prefix ? compressed_nozomi_prefix + "/" : "") + [state.area, [encodeURI(state.tag), state.language].join("-")].join("/") + nozomiextension;
+}
+async function get_galleryids_from_state(state) {
+  const url = nozomi_address_from_state(state, true);
+  const data = await get_url_at_range(url);
+  var nozomi = [];
+  var view = new DataView(data.buffer);
+  var total = view.byteLength / 4;
+  for (var i = 0; i < total; i++) {
+    nozomi.push(view.getInt32(
+      i * 4,
+      false
+      /* big-endian */
+    ));
+  }
+  return nozomi;
+}
+async function get_galleryids_and_count({ range, state }) {
+  var _a;
+  const headers = { referer: refererUrl };
+  if (range) headers.range = range;
+  const resp = await Network.fetchBytes(
+    "GET",
+    nozomi_address_from_state(state, false),
+    headers
+  );
+  if (resp.status !== 200 && resp.status !== 206) {
+    throw `failed fetch: ${resp.status}`;
+  }
+  let itemCount = 0;
+  const temp = parseInt(
+    (_a = resp.headers["content-range"]) == null ? void 0 : _a.replace(/^[Bb]ytes \d+-\d+\//, "")
+  );
+  if (!isNaN(temp) && temp > 0) {
+    itemCount = temp / 4;
+  }
+  const arrayBuffer = resp.body;
+  const nozomi = [];
+  if (arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const total = view.byteLength / 4;
+    for (let i = 0; i < total; i++) {
+      nozomi.push(view.getInt32(
+        i * 4,
+        false
+        /* big-endian */
+      ));
+    }
+  }
+  return { galleryids: nozomi, count: itemCount };
+}
+async function get_single_galleryblock(gid) {
+  const url = "https://" + domain + `/galleryblock/${gid}.html`;
+  const res = await Network.get(url, { referer: refererUrl });
+  return parseGalleryBlockInfo(res.body);
+}
+async function get_galleryblocks(gids) {
+  if (gids.length > 25) throw new Error("Be careful: too many blocks");
+  return await Promise.all(gids.map((n) => get_single_galleryblock(n)));
+}
+async function get_index_version(name = "galleriesindex") {
+  const url = "https://" + domain + "/" + name + "/version?_=" + (/* @__PURE__ */ new Date()).getTime();
+  const resp = await Network.get(url, { referer: refererUrl });
+  if (resp.status === 200) {
+    return resp.body;
+  } else {
+    throw new Error(resp.status);
+  }
+}
+async function update_galleries_index_version() {
+  galleries_index_version = await get_index_version();
+}
+function parseHitomiGgPrefix(script) {
+  const body = String(script || "");
+  const direct = body.match(/\bgg\.b\s*=\s*["']([^"']+)["']/);
+  if (direct && direct[1]) {
+    return direct[1];
+  }
+  const objectStyle = body.match(/\bb\s*:\s*["']([^"']+)["']/);
+  if (objectStyle && objectStyle[1]) {
+    return objectStyle[1];
+  }
+  return "";
+}
+function createSafeGgRuntime(script) {
+  const prefix = parseHitomiGgPrefix(script);
+  return {
+    b: prefix,
+    s(hash) {
+      return String(hash || "").replace(/^.*(..)(.)$/, "$2/$1/");
+    },
+    m(seed) {
+      if (typeof seed !== "number" || !isFinite(seed)) {
+        return 0;
+      }
+      return Math.abs(seed) % 3;
+    }
+  };
+}
+async function get_image_srcs(files) {
+  const resp = await Network.get(
+    "https://" + domain + "/gg.js?_=" + (/* @__PURE__ */ new Date()).getTime(),
+    {
+      referer: refererUrl
+    }
+  );
+  if (resp.status >= 400) {
+    throw new Error(resp.status);
+  }
+  const gg = createSafeGgRuntime(resp.body);
+  if (!gg.b) throw new Error();
+  const subdomain_from_url = (url, base, dir) => {
+    var retval = "";
+    if (!base) {
+      if (dir === "webp") {
+        retval = "w";
+      } else if (dir === "avif") {
+        retval = "a";
+      }
+    }
+    var b = 16;
+    var r = /\/[0-9a-f]{61}([0-9a-f]{2})([0-9a-f])/;
+    var m = r.exec(url);
+    if (!m) {
+      return retval;
+    }
+    var g = parseInt(m[2] + m[1], b);
+    if (!isNaN(g)) {
+      if (base) {
+        retval = String.fromCharCode(97 + gg.m(g)) + base;
+      } else {
+        retval = retval + (1 + gg.m(g));
+      }
+    }
+    return retval;
+  };
+  const url_from_url = (url, base, dir) => {
+    return url.replace(
+      /\/\/..?\.(?:gold-usergeneratedcontent\.net|hitomi\.la)\//,
+      "//" + subdomain_from_url(url, base, dir) + "." + domain2 + "/"
+    );
+  };
+  const url_from_url_from_hash = (galleryid, image, dir, ext, base) => {
+    if ("tn" === base) {
+      return url_from_url(
+        "https://a." + domain2 + "/" + dir + "/" + real_full_path_from_hash(image.hash) + "." + ext,
+        base
+      );
+    }
+    return url_from_url(url_from_hash(galleryid, image, dir, ext), base, dir);
+  };
+  const url_from_hash = (galleryid, image, dir, ext) => {
+    ext = ext || dir || image.name.split(".").pop();
+    if (dir === "webp" || dir === "avif") {
+      dir = "";
+    } else {
+      dir += "/";
+    }
+    return "https://a." + domain2 + "/" + dir + full_path_from_hash(image.hash) + "." + ext;
+  };
+  const full_path_from_hash = (hash) => {
+    return gg.b + gg.s(hash) + "/" + hash;
+  };
+  const real_full_path_from_hash = (hash) => {
+    return hash.replace(/^.*(..)(.)$/, "$2/$1/" + hash);
+  };
+  return files.map((image) => url_from_url_from_hash(0, image, "avif"));
+}
+function get_thumbnail_url_from_hash(hash, bigTn) {
+  return "https://atn." + domain2 + `/${bigTn ? "avifbigtn" : "avifsmalltn"}/${hash.slice(-1)}/${hash.slice(
+    -3,
+    -1
+  )}/${hash}.avif`;
+}
+async function get_gallery_detail(gid) {
+  const resp = await Network.get(
+    "https://" + domain + `/galleries/${gid}.js`,
+    { referer: refererUrl }
+  );
+  if (resp.status !== 200) {
+    throw new Error(resp.status);
+  }
+  return parseGalleryDetail(resp.body);
+}
+function parseQuery(query) {
+  const positive_terms = [];
+  const negative_terms = [];
+  let or_terms = [[]];
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  terms.forEach((term, i) => {
+    if (term === "or") return;
+    let namespace = void 0;
+    let value = "";
+    if (term.split("").filter((n) => n === ":").length > 1) {
+      throw new Error("不合法的标签，请使用namespace:tag的格式");
+    }
+    if (term.includes(":")) {
+      const splits = term.split(":");
+      const left = splits[0].replace(/^-/, "");
+      if (namespaces.includes(left)) {
+        namespace = left;
+      } else {
+        throw new Error("不合法的namespace");
+      }
+      if (!splits[1]) throw new Error("不合法，标签为空");
+      value = splits[1].replace(/_/g, " ");
+    } else {
+      value = term.replace(/_/g, " ");
+    }
+    const or_previous = i > 0 && terms[i - 1] === "or";
+    const or_next = i + 1 < terms.length && terms[i + 1] === "or";
+    if (or_previous || or_next) {
+      if (term.match(/^-/))
+        throw new Error("不合法，或搜索中只能使用正向关键词");
+      or_terms[or_terms.length - 1].push({ namespace, value });
+      if (!or_next) {
+        or_terms.push([]);
+      }
+      return;
+    }
+    if (term.match(/^-/)) {
+      negative_terms.push({ namespace, value });
+    } else {
+      positive_terms.push({ namespace, value });
+    }
+  });
+  or_terms.filter((n) => n.length === 1).forEach((n) => {
+    positive_terms.push(n[0]);
+  });
+  or_terms = or_terms.filter((n) => n.length > 1);
+  if ((or_terms.length > 0 || negative_terms.length > 0) && positive_terms.length === 0) {
+    positive_terms.push({ value: "" });
+  }
+  return {
+    positive_terms,
+    negative_terms,
+    or_terms
+  };
+}
+async function getSingleTagSearchPage({ state, page }) {
+  return await get_galleryids_and_count({
+    state,
+    range: `bytes=${page * 100}-${(page + 1) * 100 - 1}`
+  });
+}
+async function mapHitomiGalleryIds(source, gids) {
+  const galleries = await get_galleryblocks(gids);
+  return galleries.map(
+    (gallery) => source._mapGalleryBlockInfoToComic(gallery)
+  );
+}
+function createHitomiResultCache(result) {
+  return result.type === "single" ? { type: "single", state: result.state, count: result.count } : { type: "all", gids: result.gids, count: result.count };
+}
+async function loadHitomiFirstResultPage(source, term, options, page, saveCache) {
+  const result = await search(buildHitomiSearchOptions(term, options));
+  const gids = result.type === "single" ? result.gids : result.gids.slice(
+    HITOMI_RESULT_PAGE_SIZE * page - HITOMI_RESULT_PAGE_SIZE,
+    HITOMI_RESULT_PAGE_SIZE * page
+  );
+  const comics = await mapHitomiGalleryIds(source, gids);
+  saveCache(createHitomiResultCache(result));
+  return {
+    comics,
+    maxPage: Math.ceil(result.count / HITOMI_RESULT_PAGE_SIZE)
+  };
+}
+async function loadHitomiCachedResultPage(source, cache, page) {
+  let gids;
+  if (cache.type === "single") {
+    const result = await getSingleTagSearchPage({
+      state: cache.state,
+      page: page - 1
+    });
+    gids = result.galleryids;
+  } else {
+    gids = cache.gids.slice(
+      HITOMI_RESULT_PAGE_SIZE * page - HITOMI_RESULT_PAGE_SIZE,
+      HITOMI_RESULT_PAGE_SIZE * page
+    );
+  }
+  return {
+    comics: await mapHitomiGalleryIds(source, gids),
+    maxPage: Math.ceil(cache.count / HITOMI_RESULT_PAGE_SIZE)
+  };
+}
+async function multiTagSearch(options) {
+  const getPromise = (n) => {
+    if (!n.value) {
+      const state = {
+        area: "all",
+        tag: "index",
+        language: "all",
+        orderby: options.orderby,
+        orderbykey: options.orderbykey,
+        orderbydirection: options.orderbydirection
+      };
+      return get_galleryids_from_state(state);
+    } else if (!n.namespace) {
+      return get_galleryids_for_query_without_namespace(n.value);
+    } else if (n.namespace === "language") {
+      const state = {
+        area: "all",
+        tag: "index",
+        language: n.value,
+        orderby: options.orderby,
+        orderbykey: options.orderbykey,
+        orderbydirection: options.orderbydirection
+      };
+      return get_galleryids_from_state(state);
+    } else {
+      const state = {
+        area: n.namespace === "female" || n.namespace === "male" ? "tag" : n.namespace,
+        tag: n.namespace === "female" ? "female:" + n.value : n.namespace === "male" ? "male:" + n.value : n.value,
+        language: "all",
+        orderby: options.orderby,
+        orderbykey: options.orderbykey,
+        orderbydirection: options.orderbydirection
+      };
+      return get_galleryids_from_state(state);
+    }
+  };
+  const parsed = parseQuery(options.term);
+  const promises = [
+    ...parsed.positive_terms.map((n) => getPromise(n)),
+    ...parsed.negative_terms.map((n) => getPromise(n)),
+    ...parsed.or_terms.flat().map((n) => getPromise(n))
+  ];
+  const result = await Promise.all(promises);
+  const lp = parsed.positive_terms.length;
+  const ln = parsed.negative_terms.length;
+  let r = intersectAll(result.slice(0, lp));
+  for (let i2 = lp; i2 < lp + ln; i2++) {
+    r = subtract(r, result[i2]);
+  }
+  let i = lp + ln;
+  for (const or_term of parsed.or_terms) {
+    const length = or_term.length;
+    r = intersectAll([r, unionAll(result.slice(i, i + length))]);
+    i += length;
+  }
+  return r;
+}
+async function search(options) {
+  const parsed = parseQuery(options.term);
+  if (!options.term.trim() && options.orderbydirection === "desc") {
+    const state = {
+      area: "all",
+      tag: "index",
+      language: "all",
+      orderby: options.orderby,
+      orderbykey: options.orderbykey,
+      orderbydirection: options.orderbydirection
+    };
+    const { galleryids, count } = await getSingleTagSearchPage({
+      state,
+      page: 0
+    });
+    return {
+      type: "single",
+      gids: galleryids,
+      count,
+      state
+    };
+  } else if (parsed.negative_terms.length === 0 && parsed.or_terms.length === 0 && parsed.positive_terms.length === 1 && parsed.positive_terms[0].namespace && options.orderbydirection === "desc") {
+    const state = {
+      area: "all",
+      tag: "index",
+      language: "all",
+      orderby: options.orderby,
+      orderbykey: options.orderbykey,
+      orderbydirection: options.orderbydirection
+    };
+    const n = parsed.positive_terms[0];
+    if (!n.namespace) throw new Error("");
+    if (n.namespace === "language") {
+      state.language = n.value;
+    } else {
+      state.area = n.namespace === "female" || n.namespace === "male" ? "tag" : n.namespace;
+      state.tag = n.namespace === "female" ? "female:" + n.value : n.namespace === "male" ? "male:" + n.value : n.value;
+    }
+    const { galleryids, count } = await getSingleTagSearchPage({
+      state,
+      page: 0
+    });
+    return {
+      type: "single",
+      gids: galleryids,
+      count,
+      state
+    };
+  } else {
+    await update_galleries_index_version();
+    const gids = await multiTagSearch(options);
+    const rgids = options.orderbydirection === "random" ? shuffleArray(gids) : options.orderbydirection === "asc" ? gids.toReversed() : gids;
+    return {
+      type: "all",
+      gids: rgids,
+      count: rgids.length
+    };
+  }
+}
+function parseGalleryBlockInfo(body) {
+  const mangaEl = new HtmlDocument(body);
+  const titleLink = mangaEl.querySelector("h1.lillie > a");
+  const gid = /-(\d+)\.html$/.exec(titleLink.attributes["href"]).at(1);
+  const title = titleLink.text;
+  const thumbnail_hashs = [];
+  const srcs = Array.from(mangaEl.querySelectorAll("img")).map(
+    (a) => a.attributes["data-src"].trim()
+  );
+  srcs.forEach((src) => {
+    const r = /\/(\w{64})\./.exec(src);
+    if (r) {
+      const hash = r[1];
+      thumbnail_hashs.push(hash);
+    }
+  });
+  const artists = Array.from(mangaEl.querySelectorAll(".artist-list li a")).map(
+    (a) => a.text.trim()
+  );
+  let language = void 0;
+  let series = [];
+  let type = void 0;
+  const rows = mangaEl.querySelectorAll(".dj-desc tr");
+  rows.forEach((row) => {
+    const key = row.children[0].text.trim().toLowerCase();
+    const valueCell = row.children[1];
+    switch (key) {
+      case "series": {
+        const text = valueCell.text.trim();
+        if (text !== "N/A") {
+          const as = valueCell.querySelectorAll("a");
+          as.forEach((a) => series.push(a.text.trim()));
+        }
+        break;
+      }
+      case "type": {
+        type = valueCell.text.trim();
+        break;
+      }
+      case "language": {
+        if (valueCell.querySelector("a")) {
+          const href = valueCell.querySelector("a").attributes["href"];
+          const r = /\/index-(\w+)\.html/.exec(href);
+          if (r) {
+            language = r[1];
+          }
+        }
+        break;
+      }
+    }
+  });
+  const females = [];
+  const males = [];
+  const others = [];
+  Array.from(mangaEl.querySelectorAll(".relatedtags li a")).map((a) => {
+    const text = a.text.trim();
+    if (text.endsWith(" ♀")) {
+      females.push(text.slice(0, -2));
+    } else if (text.endsWith(" ♂")) {
+      males.push(text.slice(0, -2));
+    } else {
+      others.push(text);
+    }
+  });
+  const postedRaw = mangaEl.querySelector(".date").text.trim();
+  const posted_time = new Date(toISO8601(postedRaw));
+  return {
+    gid,
+    title,
+    type,
+    language,
+    artists,
+    series,
+    females,
+    males,
+    others,
+    thumbnail_hashs,
+    posted_time
+  };
+}
+function parseGalleryDetail(text) {
+  const data = JSON.parse(text.slice(18));
+  const artists = [];
+  const groups = [];
+  const series = [];
+  const characters = [];
+  const females = [];
+  const males = [];
+  const others = [];
+  const translations = [];
+  const related_gids = [];
+  if ("artists" in data && Array.isArray(data.artists) && data.artists.length > 0) {
+    data.artists.forEach((n) => artists.push(n.artist));
+  }
+  if ("groups" in data && Array.isArray(data.groups) && data.groups.length > 0) {
+    data.groups.forEach((n) => groups.push(n.group));
+  }
+  if ("parodys" in data && Array.isArray(data.parodys) && data.parodys.length > 0) {
+    data.parodys.forEach((n) => series.push(n.parody));
+  }
+  if ("characters" in data && Array.isArray(data.characters) && data.characters.length > 0) {
+    data.characters.forEach((n) => characters.push(n.character));
+  }
+  if ("tags" in data && Array.isArray(data.tags) && data.tags.length > 0) {
+    data.tags.filter((n) => n.female === "1").forEach((n) => females.push(n.tag));
+    data.tags.filter((n) => n.male === "1").forEach((n) => males.push(n.tag));
+    data.tags.filter((n) => !n.male && !n.female).forEach((n) => others.push(n.tag));
+  }
+  if ("languages" in data && Array.isArray(data.languages) && data.languages.length > 0) {
+    data.languages.forEach((n) => {
+      translations.push({
+        gid: n.galleryid,
+        language: n.name
+      });
+    });
+  }
+  if ("related" in data && Array.isArray(data.related) && data.related.length > 0) {
+    data.related.forEach((n) => related_gids.push(n));
+  }
+  return {
+    gid: parseInt(data.id),
+    title: data.title,
+    url: "https://hitomi.la" + data.galleryurl,
+    type: data.type,
+    length: data.files.length,
+    language: "language" in data && data.language ? data.language : void 0,
+    artists,
+    groups,
+    series,
+    characters,
+    females,
+    males,
+    others,
+    thumbnail_hash: data.files[0].hash,
+    files: data.files,
+    posted_time: new Date(toISO8601(data.date)),
+    translations,
+    related_gids
+  };
+}

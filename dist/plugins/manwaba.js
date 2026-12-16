@@ -1,1 +1,437 @@
-class ManWaBa extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","漫蛙吧"),__publicField(this,"key","manwaba"),__publicField(this,"version","1.0.2"),__publicField(this,"minAppVersion","1.4.0"),__publicField(this,"url",resolvePluginUpdateUrl("manwaba.js")),__publicField(this,"api","https://www.mhtmh.org/api"),__publicField(this,"explore",[{title:this.name,type:"singlePageWithMultiPart",load:async a=>{let r={page:1,pageSize:6,type:"",flag:!1};const t=`${this.api}/home`,n=await this.fetchJson(t,{params:r}).then(i=>i.data);let o={热门:n.comicList,最新完整版:n.gufengList,最新更新:n.xuanhuanList,热门收藏:n.xiaoyuanList};function s(i){return new Comic({id:i.id.toString(),title:i.title,subTitle:i.author,cover:i.pic,tags:i.tags.split(",")})}let c={};for(let i in o)c[i]=o[i].map(s);return c}}]),__publicField(this,"category",{title:this.name,parts:[{name:"类型",type:"fixed",categories:["全部","热血","玄幻","恋爱","冒险","古风","都市","穿越","奇幻","其他","搞笑","少男","战斗","重生","逆袭","爆笑","少年","后宫","系统","BL","韩漫","完整版","19r","台版"],itemType:"category",categoryParams:["","热血","玄幻","恋爱","冒险","古风","都市","穿越","奇幻","其他","搞笑","少男","战斗","重生","逆袭","爆笑","少年","后宫","系统","BL","韩漫","完整版","19r","台版"]}],enableRankingPage:!1}),__publicField(this,"categoryComics",{load:async(a,r,t,n)=>{let o={"":"/cate",热血:"/cate/hotblooded",玄幻:"/cate/xuanhuan",恋爱:"/cate/romance",冒险:"/cate/adventure",古风:"/cate/historical",都市:"/cate/urban",穿越:"/cate/transmigration",奇幻:"/cate/fantasy",搞笑:"/cate/comedy",少男:"/cate/shounen",战斗:"/cate/action",重生:"/cate/rebirth",逆袭:"/cate/counterattack",爆笑:"/cate/hilarious",少年:"/cate/youth",系统:"/cate/system",BL:"/cate/bl",韩漫:"/cate/manhwa",完整版:"/cate/fullversion","19r":"/cate/19plus",台版:"/cate/taiwanver"},s=this.api+o[r]||"/cate",c=JSON.stringify({page:{page:n,pageSize:10},category:"comic",sort:parseInt(t[2]),comic:{status:parseInt(t[0]=="2"?-1:t[0]),day:parseInt(t[1]),tag:r},video:{year:0,typeId:0,typeId1:0,area:"",lang:"",status:-1,day:0},novel:{status:-1,day:0,sortId:0}}),i=await this.fetchJson(s,{method:"POST",payload:c}).then(e=>e.data.list);function p(e){return new Comic({id:e.url.split("/").pop(),title:e.title,subTitle:e.author,cover:e.pic,tags:e.tags.split(","),description:e.intro,status:e.status==0?"连载中":"已完结"})}return{comics:i.map(p),maxPage:100}},optionList:[{options:["2-全部","0-连载中","1-已完结"]},{options:["0-全部","1-周一","2-周二","3-周三","4-周四","5-周五","6-周六","7-周日"]},{options:["0-更新","1-新作","2-畅销","3-热门","4-收藏"]}]}),__publicField(this,"search",{load:async(a,r,t)=>{let n=`${this.api}/search`,o={keyword:a,type:"mh",page:t,pageSize:20},s=await this.fetchJson(n,{params:o}).then(e=>e.data),c=s.total,i=s.list.map(e=>new Comic({id:e.id.toString(),title:e.title,subTitle:e.author,cover:e.cover,tags:e.tags.split(","),description:e.description,status:e.status==0?"连载中":"已完结"})),p=Math.ceil(c/20);return{comics:i,maxPage:p}}}),__publicField(this,"comic",{loadInfo:async a=>{let r=`${this.api}/comic/${a}`,t=await this.fetchJson(r,{payload:void 0}).then(e=>e.data);this.logger.warn(`loadInfo: ${t}`);let n=t.id,o=`${this.api}/comic/chapter`,s={comicId:n,page:1,pageSize:1},c=(await this.fetchJson(o,{params:s})).pagination.total,i=(await this.fetchJson(o,{params:{...s,pageSize:c}})).data,p=new Map;return i.forEach(e=>{p.set(e.id.toString(),e.title.toString())}),new ComicDetails({title:t.title.toString(),subTitle:t.author.toString(),cover:t.cover,tags:{类型:t.tags.split(","),状态:t.status==0?"连载中":"已完结"},chapters:p,description:t.intro,updateTime:new Date(t.editTime*1e3).toLocaleDateString()})},loadEp:async(a,r)=>{let t=`${this.api}/comic/image/${r}`,n={page:1,pageSize:1,imageSource:"https://tu.mhttu.cc"},o=await this.fetchJson(t,{params:n}).then(s=>s.data.pagination.total);return{images:(await this.fetchJson(t,{params:{...n,page_size:o}}).then(s=>s.data.images)).map(s=>s.url)}}})}init(){this.fetchJson=async(a,{method:r="GET",params:t,headers:n,payload:o})=>{if(t){let c=Object.keys(t).map(i=>`${i}=${t[i]}`).join("&");a+=`?${c}`}let s=await Network.sendRequest(r,a,n,o);if(s.status!==200)throw`Invalid status code: ${s.status}, body: ${s.body}`;return JSON.parse(s.body)},this.logger={error:a=>{log("error",this.name,a)},info:a=>{log("info",this.name,a)},warn:a=>{log("warning",this.name,a)}}}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(l,a,r){const t=String(l==null?"":l).trim()||a;return r?t.replace(/^\/+|\/+$/g,""):t}function resolvePluginUpdateUrl(l){const a=__veneraGetRuntimeGlobal(),r=a.__VENERA_RELEASE_AUTHORITY__&&typeof a.__VENERA_RELEASE_AUTHORITY__=="object"?a.__VENERA_RELEASE_AUTHORITY__:{},t=__veneraNormalizeAuthorityPart(r.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),n=__veneraNormalizeAuthorityPart(r.providerPath,"gh",!0),o=__veneraNormalizeAuthorityPart(r.repository,"mythic3011/venera-configs",!0),s=__veneraNormalizeAuthorityPart(r.releaseRef,"main",!1),c=__veneraNormalizeAuthorityPart(r.artifactPathPrefix,"dist/plugins",!0),i=String(l||"").replace(/^\/+/,"");if(!i)return`${t}/${n}/${o}@${s}`;const p=c?`${c}/${i}`:i,e=i.startsWith(`${c}/`)?i:p;return`${t}/${n}/${o}@${s}/${e}`}function __publicField(l,a,r){return a=typeof a!="symbol"?a+"":a,a in l?Object.defineProperty(l,a,{enumerable:!0,configurable:!0,writable:!0,value:r}):l[a]=r}
+class ManWaBa extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // Note: The fields which are marked as [Optional] should be removed if not used
+    // name of the source
+    __publicField(this, "name", "漫蛙吧");
+    // unique id of the source
+    __publicField(this, "key", "manwaba");
+    __publicField(this, "version", "1.0.2");
+    __publicField(this, "minAppVersion", "1.4.0");
+    // update url
+    __publicField(this, "url", resolvePluginUpdateUrl("manwaba.js"));
+    //api = "https://www.manwaba.com/api"; //重定向之前的地址无法使用分类
+    __publicField(this, "api", "https://www.mhtmh.org/api");
+    // explore page list
+    __publicField(this, "explore", [
+      {
+        // title of the page.
+        // title is used to identify the page, it should be unique
+        title: this.name,
+        /// multiPartPage or multiPageComicList or mixed
+        type: "singlePageWithMultiPart",
+        /**
+         * load function
+         * @param page {number | null} - page number, null for `singlePageWithMultiPart` type
+         * @returns {{}}
+         * - for `multiPartPage` type, return [{title: string, comics: Comic[], viewMore: PageJumpTarget}]
+         * - for `multiPageComicList` type, for each page(1-based), return {comics: Comic[], maxPage: number}
+         * - for `mixed` type, use param `page` as index. for each index(0-based), return {data: [], maxPage: number?}, data is an array contains Comic[] or {title: string, comics: Comic[], viewMore: string?}
+         */
+        load: async (page) => {
+          let params = {
+            page: 1,
+            pageSize: 6,
+            type: "",
+            flag: false
+          };
+          const url = `${this.api}/home`;
+          const data = await this.fetchJson(url, { params }).then(
+            (res) => res.data
+          );
+          let magnaList = {
+            热门: data.comicList,
+            最新完整版: data.gufengList,
+            最新更新: data.xuanhuanList,
+            热门收藏: data.xiaoyuanList
+          };
+          function parseComic(comic) {
+            return new Comic({
+              id: comic.id.toString(),
+              title: comic.title,
+              subTitle: comic.author,
+              cover: comic.pic,
+              tags: comic.tags.split(",")
+            });
+          }
+          let result = {};
+          for (let key in magnaList) {
+            result[key] = magnaList[key].map(parseComic);
+          }
+          return result;
+        }
+      }
+    ]);
+    // categories
+    __publicField(this, "category", {
+      /// title of the category page, used to identify the page, it should be unique
+      title: this.name,
+      parts: [
+        {
+          // title of the part
+          name: "类型",
+          // fixed or random or dynamic
+          // if random, need to provide `randomNumber` field, which indicates the number of comics to display at the same time
+          // if dynamic, need to provide `loader` field, which indicates the function to load comics
+          type: "fixed",
+          // Remove this if type is dynamic
+          categories: [
+            "全部",
+            "热血",
+            "玄幻",
+            "恋爱",
+            "冒险",
+            "古风",
+            "都市",
+            "穿越",
+            "奇幻",
+            "其他",
+            "搞笑",
+            "少男",
+            "战斗",
+            "重生",
+            "逆袭",
+            "爆笑",
+            "少年",
+            "后宫",
+            "系统",
+            "BL",
+            "韩漫",
+            "完整版",
+            "19r",
+            "台版"
+          ],
+          itemType: "category",
+          categoryParams: [
+            "",
+            "热血",
+            "玄幻",
+            "恋爱",
+            "冒险",
+            "古风",
+            "都市",
+            "穿越",
+            "奇幻",
+            "其他",
+            "搞笑",
+            "少男",
+            "战斗",
+            "重生",
+            "逆袭",
+            "爆笑",
+            "少年",
+            "后宫",
+            "系统",
+            "BL",
+            "韩漫",
+            "完整版",
+            "19r",
+            "台版"
+          ]
+        }
+      ],
+      // enable ranking page
+      enableRankingPage: false
+    });
+    /// category comic loading related
+    __publicField(this, "categoryComics", {
+      /**
+       * load comics of a category
+       * @param category {string} - category name
+       * @param param {string?} - category param
+       * @param options {string[]} - options from optionList
+       * @param page {number} - page number
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (category, param, options, page) => {
+        let pathMap = {
+          "": "/cate",
+          热血: "/cate/hotblooded",
+          玄幻: "/cate/xuanhuan",
+          恋爱: "/cate/romance",
+          冒险: "/cate/adventure",
+          古风: "/cate/historical",
+          都市: "/cate/urban",
+          穿越: "/cate/transmigration",
+          奇幻: "/cate/fantasy",
+          搞笑: "/cate/comedy",
+          少男: "/cate/shounen",
+          战斗: "/cate/action",
+          重生: "/cate/rebirth",
+          逆袭: "/cate/counterattack",
+          爆笑: "/cate/hilarious",
+          少年: "/cate/youth",
+          系统: "/cate/system",
+          BL: "/cate/bl",
+          韩漫: "/cate/manhwa",
+          完整版: "/cate/fullversion",
+          "19r": "/cate/19plus",
+          台版: "/cate/taiwanver"
+        };
+        let url = this.api + pathMap[param] || "/cate";
+        let payload = JSON.stringify({
+          page: {
+            page,
+            pageSize: 10
+          },
+          category: "comic",
+          sort: parseInt(options[2]),
+          comic: {
+            status: parseInt(options[0] == "2" ? -1 : options[0]),
+            day: parseInt(options[1]),
+            tag: param
+          },
+          video: {
+            year: 0,
+            typeId: 0,
+            typeId1: 0,
+            area: "",
+            lang: "",
+            status: -1,
+            day: 0
+          },
+          novel: {
+            status: -1,
+            day: 0,
+            sortId: 0
+          }
+        });
+        let data = await this.fetchJson(url, {
+          method: "POST",
+          payload
+        }).then((res) => res.data.list);
+        function parseComic(comic) {
+          return new Comic({
+            id: comic.url.split("/").pop(),
+            title: comic.title,
+            subTitle: comic.author,
+            cover: comic.pic,
+            tags: comic.tags.split(","),
+            description: comic.intro,
+            status: comic.status == 0 ? "连载中" : "已完结"
+          });
+        }
+        return {
+          comics: data.map(parseComic),
+          maxPage: 100
+        };
+      },
+      // provide options for category comic loading
+      optionList: [
+        {
+          options: ["2-全部", "0-连载中", "1-已完结"]
+        },
+        {
+          options: [
+            "0-全部",
+            "1-周一",
+            "2-周二",
+            "3-周三",
+            "4-周四",
+            "5-周五",
+            "6-周六",
+            "7-周日"
+          ]
+        },
+        {
+          options: ["0-更新", "1-新作", "2-畅销", "3-热门", "4-收藏"]
+        }
+      ]
+    });
+    /// search related
+    __publicField(this, "search", {
+      /**
+       * load search result
+       * @param keyword {string}
+       * @param options {string[]} - options from optionList
+       * @param page {number}
+       * @returns {Promise<{comics: Comic[], maxPage: number}>}
+       */
+      load: async (keyword, options, page) => {
+        const pageSize = 20;
+        let url = `${this.api}/search`;
+        let params = {
+          keyword,
+          type: "mh",
+          page,
+          pageSize
+        };
+        let data = await this.fetchJson(url, { params }).then((res) => res.data);
+        let total = data.total;
+        let comics = data.list.map((item) => {
+          return new Comic({
+            id: item.id.toString(),
+            title: item.title,
+            subTitle: item.author,
+            cover: item.cover,
+            tags: item.tags.split(","),
+            description: item.description,
+            status: item.status == 0 ? "连载中" : "已完结"
+          });
+        });
+        let maxPage = Math.ceil(total / pageSize);
+        return {
+          comics,
+          maxPage
+        };
+      }
+    });
+    /// single comic related
+    __publicField(this, "comic", {
+      /**
+       * load comic info
+       * @param id {string}
+       * @returns {Promise<ComicDetails>}s
+       */
+      loadInfo: async (id) => {
+        let url = `${this.api}/comic/${id}`;
+        let data = await this.fetchJson(url, { payload: void 0 }).then(
+          (res) => res.data
+        );
+        this.logger.warn(`loadInfo: ${data}`);
+        let chapterId = data.id;
+        let chapterApi = `${this.api}/comic/chapter`;
+        let params = {
+          comicId: chapterId,
+          page: 1,
+          pageSize: 1
+        };
+        let pageRes = await this.fetchJson(chapterApi, { params });
+        let total = pageRes.pagination.total;
+        let chapterRes = await this.fetchJson(chapterApi, {
+          params: {
+            ...params,
+            pageSize: total
+          }
+        });
+        let chapterList = chapterRes.data;
+        let chapters = /* @__PURE__ */ new Map();
+        chapterList.forEach((item) => {
+          chapters.set(item.id.toString(), item.title.toString());
+        });
+        return new ComicDetails({
+          title: data.title.toString(),
+          subTitle: data.author.toString(),
+          cover: data.cover,
+          tags: {
+            类型: data.tags.split(","),
+            状态: data.status == 0 ? "连载中" : "已完结"
+          },
+          chapters,
+          description: data.intro,
+          updateTime: new Date(data.editTime * 1e3).toLocaleDateString()
+        });
+      },
+      /**
+       * load images of a chapter
+       * @param comicId {string}
+       * @param epId {string?}
+       * @returns {Promise<{images: string[]}>}
+       */
+      loadEp: async (comicId, epId) => {
+        let imgApi = `${this.api}/comic/image/${epId}`;
+        let params = {
+          page: 1,
+          pageSize: 1,
+          imageSource: "https://tu.mhttu.cc"
+        };
+        let pageNum = await this.fetchJson(imgApi, {
+          params
+        }).then((res) => res.data.pagination.total);
+        let imageRes = await this.fetchJson(imgApi, {
+          params: {
+            ...params,
+            page_size: pageNum
+          }
+        }).then((res) => res.data.images);
+        let images = imageRes.map((item) => item.url);
+        return {
+          images
+        };
+      }
+    });
+  }
+  init() {
+    this.fetchJson = async (url, { method = "GET", params, headers, payload }) => {
+      if (params) {
+        let params_str = Object.keys(params).map((key) => `${key}=${params[key]}`).join("&");
+        url += `?${params_str}`;
+      }
+      let res = await Network.sendRequest(method, url, headers, payload);
+      if (res.status !== 200) {
+        throw `Invalid status code: ${res.status}, body: ${res.body}`;
+      }
+      let json = JSON.parse(res.body);
+      return json;
+    };
+    this.logger = {
+      error: (msg) => {
+        log("error", this.name, msg);
+      },
+      info: (msg) => {
+        log("info", this.name, msg);
+      },
+      warn: (msg) => {
+        log("warning", this.name, msg);
+      }
+    };
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

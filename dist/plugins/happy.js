@@ -1,4 +1,695 @@
-class Happy extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","嗨皮漫画"),__publicField(this,"key","happy"),__publicField(this,"version","1.0.0"),__publicField(this,"minAppVersion","1.6.0"),__publicField(this,"url",resolvePluginUpdateUrl("happy.js")),__publicField(this,"baseUrl","https://m.happymh.com"),__publicField(this,"categoryParamMap",{全部:"",热血:"rexue",格斗:"gedou",武侠:"wuxia",魔幻:"mohuan",魔法:"mofa",冒险:"maoxian",爱情:"aiqing",搞笑:"gaoxiao",校园:"xiaoyuan",科幻:"kehuan",后宫:"hougong",励志:"lizhi",职场:"zhichang",美食:"meishi",社会:"shehui",黑道:"heidao",战争:"zhanzheng",历史:"lishi",悬疑:"xuanyi",竞技:"jingji",体育:"tiyu",恐怖:"kongbu",推理:"tuili",生活:"shenghuo",伪娘:"weiniang",治愈:"zhiyu",神鬼:"shengui",四格:"sige",百合:"baihe",耽美:"danmei",舞蹈:"wudao",侦探:"zhentan",宅男:"zhainan",音乐:"yinyue",萌系:"mengxi",古风:"gufeng",恋爱:"lianai",都市:"dushi",性转:"xingzhuan",穿越:"chuanyue",游戏:"youxi",其他:"qita",爱妻:"aiqi",日常:"richang",腹黑:"fuhei",古装:"guzhuang",仙侠:"xianxia",生化:"shenghua",修仙:"xiuxian",情感:"qinggan",改编:"gaibian",纯爱:"chunai",唯美:"weimei",蔷薇:"qiangwei",明星:"mingxing",猎奇:"lieqi",青春:"qingchun",幻想:"huanxiang",惊奇:"jingqi",彩虹:"caihong",奇闻:"qiwen",权谋:"quanmou",宅斗:"zhaidou",限制级:"xianzhiji",装逼:"zhuangbi",浪漫:"langman",偶像:"ouxiang",大女主:"danvzhu",复仇:"fuchou",虐心:"nuexin",恶搞:"egao",灵异:"lingyi",惊险:"jingxian",宠爱:"chongai",逆袭:"nixi",妖怪:"yaoguai",暧昧:"aimei",同人:"tongren",架空:"jiakong",真人:"zhenren",动作:"dongzuo",橘味:"juwei",宫斗:"gongdou",脑洞:"naodong",漫改:"mangai",战斗:"zhandou",丧尸:"sangshi",美少女:"meishaonv",怪物:"guaiwu",系统:"xitong",智斗:"zhidou",机甲:"jijia",高甜:"gaotian",僵尸:"jiangshi",致郁:"zhiyu",电竞:"dianjing",神魔:"shenmo",异能:"yineng",末日:"mori",乙女:"yinv",豪快:"haokuai",奇幻:"qihuan",绅士:"shenshi",正能量:"zhengnengliang",宫廷:"gongting",亲情:"qinqing",养成:"yangcheng",剧情:"juqing",轻小说:"qingxiaoshuo",暗黑:"anhei",长条:"changtiao",玄幻:"xuanhuan",霸总:"bazong",欧皇:"ouhuang",生存:"shengcun",异世界:"yishijie",其它:"qita",C99:"C99",节操:"jiecao",AA:"AA",影视化:"yingshihua",欧风:"oufeng",女神:"nvshen",爽感:"shuanggan",转生:"zhuansheng",异形:"yixing",反套路:"fantaolu",双男主:"shuangnanzhu",无敌流:"wudiliu",重生:"zhongsheng",血腥:"xuexing",奇遇:"qiyu",泛爱:"fanai",软萌:"ruanmeng",邪恶:"xiee",资讯:"zixun",女频:"nvpin",现言:"xianyan",诡异:"guiyi"}),__publicField(this,"avatarMap",{0:`${this.baseUrl}/next/bookcase/dist/28c0c017f0c3c6d665ee6b9a71ebc461.png`,1:`${this.baseUrl}/next/bookcase/dist/ebd700fe1b9ee6ac7793786b7e6b2910.png`,2:`${this.baseUrl}/next/bookcase/dist/0a2843f0aa4e0c3e62594670d3c48548.png`,3:`${this.baseUrl}/next/bookcase/dist/bec3031d5dad900b868993510ea623c2.png`,4:`${this.baseUrl}/next/bookcase/dist/c6799b805ca268e73f73eb1e6642905b.png`,5:`${this.baseUrl}/next/bookcase/dist/64dbbd1a81e716b6cd0d227a3cf96ce8.png`,6:`${this.baseUrl}/next/bookcase/dist/9ea59ec786a70bb3f13549ab721e7604.png`,7:`${this.baseUrl}/next/bookcase/dist/0c40a05f21b93364457d221f8f09b975.png`,8:`${this.baseUrl}/next/bookcase/dist/28c0c017f0c3c6d665ee6b9a71ebc461.png`,9:`${this.baseUrl}/next/bookcase/dist/fa323f06704f537c396c7fc2269fe31c.png`,10:`${this.baseUrl}/next/bookcase/dist/9a80d1d72cb1e1e6e7e8178524cc29bd.png`,11:`${this.baseUrl}/next/bookcase/dist/845be1af432b6df590aef786ba692739.png`,12:`${this.baseUrl}/next/bookcase/dist/57336e9f3b941f7f501b353e128cd764.png`,13:`${this.baseUrl}/next/bookcase/dist/02d9fe624cbee696e77b5e8a16bb8980.png`,14:`${this.baseUrl}/next/bookcase/dist/e10824d3bf7a1ef4e1996c053420eeea.png`,15:`${this.baseUrl}/next/bookcase/dist/b3ffe4351a7e6f1e5a5e48932eadf17f.png`,16:`${this.baseUrl}/next/bookcase/dist/cea88102f3bc609f9910851ff15a5105.png`}),__publicField(this,"formatAuthor",e=>{const t=e==null?void 0:e.replace(/[+/?·]/g,",").replace(/,（/g,"(").replace(/：|:,/g,":").replace(/（/g,"(").replace(/）/g,")");return t==null?void 0:t.split(",").map(a=>a.trim()).filter(a=>a)}),__publicField(this,"formatUpdateTime",e=>/^\d{2}-\d{2}$/.test(e)?`${new Date().getFullYear()}-${e}`:e),__publicField(this,"parseHtmlComic",e=>{var t,a,i,s,n,o;const r=e.querySelector("a").attributes.href.split("/").pop(),c=(t=e.querySelector(".manga-title"))==null?void 0:t.text.trim(),d=e.querySelector("mip-img").attributes.src,u=(a=e.querySelector(".manga-chapter"))==null?void 0:a.text.replace("更新至：","").trim(),b=(i=e.querySelector(".rank-number-small"))==null?void 0:i.text.trim(),l=e.querySelectorAll(".manga-category"),y=(s=l[0])==null?void 0:s.text.split(/[|、]/).map(p=>p.trim()).filter(p=>p),h=(n=l[1])==null?void 0:n.text.trim(),m=(o=this.formatAuthor(h))==null?void 0:o.join(" | "),$=l.slice(2).map(p=>p.text.trim()).filter(p=>p).join(" | ");return{id:r,title:b?`${b}. ${c}`:c,subTitle:m,cover:d,tags:y,description:u||$||m}}),__publicField(this,"parseJsonComic",e=>{var t,a;const i=(t=this.formatAuthor(e.author))==null?void 0:t.join(" | ");return{id:e.manga_code,title:e.name,subTitle:i,cover:e.cover,tags:(a=e.genre_ids)==null?void 0:a.split("、").map(s=>s.trim()).filter(s=>s),description:e.last_chapter||i}}),__publicField(this,"parseComment",e=>{let t=e.content;return e.reply_to_comment&&e.reply_to_comment.user&&(t=`回复 <b><a>@${e.reply_to_comment.user.username}</a></b>：${t}`),{userName:e.user.username,avatar:this.avatarMap[e.user.cover],content:t,time:e.reply_to_comment?e.create_time:`章节：${e.ch_name}
-${e.create_time}`,replyCount:e.reply_to_comment?null:e.sub_comments_count,id:e.id}}),__publicField(this,"loadCommentsCommon",async(e,t,a,i,s)=>{if(i){const n=`${this.baseUrl}/v2.0/apis/comment/subComments?root_id=${i}&pn=${a}&ps=10`,o=await this._getCommentData(n);return{comments:o.data.items.map(this.parseComment),maxPage:o.data.is_end?a:null}}else{const n=this.loadSetting("commentOrder"),o=t?`&ch_id=${t}`:"",r=`${this.baseUrl}/v2.0/apis/comment?code=${e}${o}&pn=${a}&order=${n}&from=${s}`,c=await this._getCommentData(r);return{comments:c.data.items.map(this.parseComment),maxPage:c.data.isEnd?a:null}}}),__publicField(this,"loadChaptersWithCache",async e=>{const t=async l=>{const y=`${this.baseUrl}/v2.0/apis/manga/chapterByPage?code=${e}&page=${l}&lang=cn&order=asc`,h=await Network.get(y);if(h.status!==200)throw`第${l}页章节接口请求失败: ${h.status}`;return JSON.parse(h.body).data},a=await t(1),i=a.total,s=`chapters_${e}`,n=this.loadData(s);if(n&&n.total===i)return n.chapters;const o=a.items,r=o.length,c=Math.ceil(i/r);let d=1,u={};if(n&&n.total>r&&n.total<i)d=Math.floor(n.total/r),u={...n.chapters};else for(const l of o)u[l.id]=l.chapterName;const b=c-d;if(b>0){const l=Array.from({length:b},(h,m)=>d+m+1),y=await Promise.all(l.map(h=>t(h)));for(const h of y)for(const m of h.items)u[m.id]=m.chapterName}return this.saveCache(s,{time:Date.now(),total:Object.keys(u).length,chapters:u}),u}),__publicField(this,"saveCache",(e,t)=>{this.saveData(e,t);const a=this.loadData("cache_keys")||[];a.includes(e)||(a.push(e),this.saveData("cache_keys",a))}),__publicField(this,"cleanCache",e=>{const t=this.loadData("cache_keys")||[],a=[];for(const i of t)Date.now()-this.loadData(i).time<e?a.push(i):this.deleteData(i);this.saveData("cache_keys",a)}),__publicField(this,"explore",[{title:"嗨皮漫画",type:"singlePageWithMultiPart",load:async()=>{const e=await Network.get(this.baseUrl);if(e.status!==200)throw`主页请求失败: ${e.status}`;const t=new HtmlDocument(e.body),a=t.querySelectorAll(".manga-area"),i={};for(const s of a){const n=s.querySelector("h3").text.trim(),o=s.querySelectorAll(".manga-cover").map(this.parseHtmlComic);o.length>0&&(i[n]=o)}return t.dispose(),i}}]),__publicField(this,"category",{title:"嗨皮漫画",parts:[{name:"最近更新",type:"fixed",categories:Object.keys(this.categoryParamMap),categoryParams:Object.values(this.categoryParamMap),itemType:"category"}],enableRankingPage:!0}),__publicField(this,"categoryComics",{load:async(e,t,a,i)=>{const s=`${this.baseUrl}/apis/c/index?genre=${t}&area=${a[0]}&audience=${a[1]}&series_status=${a[2]}&pn=${i}`,n=await Network.get(s,{Referer:`${this.baseUrl}/latest`});if(n.status!==200)throw`分类接口请求失败: ${n.status}`;const o=JSON.parse(n.body);return{comics:o.data.items.map(this.parseJsonComic),maxPage:o.data.isEnd?i:null}},optionList:[{label:"地区",options:["-全部","china-内地","japan-日本","hongkong-港台","europe-欧美","korea-韩国","other-其他"]},{label:"受众",options:["-全部","shaonian-少年","shaonv-少女","qingnian-青年","BL-BL","GL-GL"]},{label:"状态",options:["-全部","0-连载中","1-完结"]}],ranking:{options:["day-日阅读","dayBookcasesOne-日收藏","week-周阅读","weekBookcase-周收藏","month-月阅读","monthBookcases-月收藏","voteRank-总评分","voteNumMonthRank-月投票"],load:async(e,t)=>{const a=`${this.baseUrl}/rank/${e}`,i=await Network.get(a);if(i.status!==200)throw`排行榜页面请求失败: ${i.status}`;const s=new HtmlDocument(i.body),n=s.querySelectorAll(".manga-rank").map(this.parseHtmlComic);return s.dispose(),{comics:n,maxPage:1}}}}),__publicField(this,"search",{load:async(e,t,a)=>{const i=`${this.baseUrl}/v2.0/apis/manga/ssearch`,s=await Network.post(i,{Referer:`${this.baseUrl}/sssearch`,"Content-Type":"application/x-www-form-urlencoded"},`searchkey=${encodeURIComponent(e)}&v=v2.13`);if(s.status!==200)throw`搜索接口请求失败: ${s.status}`;return{comics:JSON.parse(s.body).data.items.map(this.parseJsonComic),maxPage:1}}}),__publicField(this,"comic",{loadInfo:async e=>{var t,a,i,s,n;const o=`${this.baseUrl}/manga/${e}`,r=await Network.get(o);if(r.status!==200)throw`漫画详情页请求失败: ${r.status}`;const c=new HtmlDocument(r.body),d=(t=r.body.match(/<mip-data>\s*<script type="application\/json">\s*([\s\S]*?)<\/script>\s*<\/mip-data>/i))==null?void 0:t[1],u=JSON.parse(d),b=(a=c.querySelector(".mg-title"))==null?void 0:a.text.trim(),l=(i=c.querySelector(".mg-sub-title"))==null?void 0:i.text.replace(/,/g,"／").trim(),y=c.querySelector("mip-img").attributes.src,h=c.querySelectorAll(".mg-sub-title a").map(f=>f.text.trim()).join(","),m=this.formatAuthor(h),$=m.join(" | "),p=c.querySelectorAll(".mg-cate a").map(f=>f.text.trim()).filter(f=>f),x=(s=c.querySelector("mip-showmore"))==null?void 0:s.text.trim(),_=l?[x,`别名：${l}`].filter(f=>f).join(`
+class Happy extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // 漫画源基本信息
+    __publicField(this, "name", "嗨皮漫画");
+    __publicField(this, "key", "happy");
+    __publicField(this, "version", "1.0.0");
+    __publicField(this, "minAppVersion", "1.6.0");
+    __publicField(this, "url", resolvePluginUpdateUrl("happy.js"));
+    // 基础URL
+    __publicField(this, "baseUrl", "https://m.happymh.com");
+    // 分类参数映射
+    __publicField(this, "categoryParamMap", {
+      全部: "",
+      热血: "rexue",
+      格斗: "gedou",
+      武侠: "wuxia",
+      魔幻: "mohuan",
+      魔法: "mofa",
+      冒险: "maoxian",
+      爱情: "aiqing",
+      搞笑: "gaoxiao",
+      校园: "xiaoyuan",
+      科幻: "kehuan",
+      后宫: "hougong",
+      励志: "lizhi",
+      职场: "zhichang",
+      美食: "meishi",
+      社会: "shehui",
+      黑道: "heidao",
+      战争: "zhanzheng",
+      历史: "lishi",
+      悬疑: "xuanyi",
+      竞技: "jingji",
+      体育: "tiyu",
+      恐怖: "kongbu",
+      推理: "tuili",
+      生活: "shenghuo",
+      伪娘: "weiniang",
+      治愈: "zhiyu",
+      神鬼: "shengui",
+      四格: "sige",
+      百合: "baihe",
+      耽美: "danmei",
+      舞蹈: "wudao",
+      侦探: "zhentan",
+      宅男: "zhainan",
+      音乐: "yinyue",
+      萌系: "mengxi",
+      古风: "gufeng",
+      恋爱: "lianai",
+      都市: "dushi",
+      性转: "xingzhuan",
+      穿越: "chuanyue",
+      游戏: "youxi",
+      其他: "qita",
+      爱妻: "aiqi",
+      日常: "richang",
+      腹黑: "fuhei",
+      古装: "guzhuang",
+      仙侠: "xianxia",
+      生化: "shenghua",
+      修仙: "xiuxian",
+      情感: "qinggan",
+      改编: "gaibian",
+      纯爱: "chunai",
+      唯美: "weimei",
+      蔷薇: "qiangwei",
+      明星: "mingxing",
+      猎奇: "lieqi",
+      青春: "qingchun",
+      幻想: "huanxiang",
+      惊奇: "jingqi",
+      彩虹: "caihong",
+      奇闻: "qiwen",
+      权谋: "quanmou",
+      宅斗: "zhaidou",
+      限制级: "xianzhiji",
+      装逼: "zhuangbi",
+      浪漫: "langman",
+      偶像: "ouxiang",
+      大女主: "danvzhu",
+      复仇: "fuchou",
+      虐心: "nuexin",
+      恶搞: "egao",
+      灵异: "lingyi",
+      惊险: "jingxian",
+      宠爱: "chongai",
+      逆袭: "nixi",
+      妖怪: "yaoguai",
+      暧昧: "aimei",
+      同人: "tongren",
+      架空: "jiakong",
+      真人: "zhenren",
+      动作: "dongzuo",
+      橘味: "juwei",
+      宫斗: "gongdou",
+      脑洞: "naodong",
+      漫改: "mangai",
+      战斗: "zhandou",
+      丧尸: "sangshi",
+      美少女: "meishaonv",
+      怪物: "guaiwu",
+      系统: "xitong",
+      智斗: "zhidou",
+      机甲: "jijia",
+      高甜: "gaotian",
+      僵尸: "jiangshi",
+      致郁: "zhiyu",
+      电竞: "dianjing",
+      神魔: "shenmo",
+      异能: "yineng",
+      末日: "mori",
+      乙女: "yinv",
+      豪快: "haokuai",
+      奇幻: "qihuan",
+      绅士: "shenshi",
+      正能量: "zhengnengliang",
+      宫廷: "gongting",
+      亲情: "qinqing",
+      养成: "yangcheng",
+      剧情: "juqing",
+      轻小说: "qingxiaoshuo",
+      暗黑: "anhei",
+      长条: "changtiao",
+      玄幻: "xuanhuan",
+      霸总: "bazong",
+      欧皇: "ouhuang",
+      生存: "shengcun",
+      异世界: "yishijie",
+      其它: "qita",
+      C99: "C99",
+      节操: "jiecao",
+      AA: "AA",
+      影视化: "yingshihua",
+      欧风: "oufeng",
+      女神: "nvshen",
+      爽感: "shuanggan",
+      转生: "zhuansheng",
+      异形: "yixing",
+      反套路: "fantaolu",
+      双男主: "shuangnanzhu",
+      无敌流: "wudiliu",
+      重生: "zhongsheng",
+      血腥: "xuexing",
+      奇遇: "qiyu",
+      泛爱: "fanai",
+      软萌: "ruanmeng",
+      邪恶: "xiee",
+      资讯: "zixun",
+      女频: "nvpin",
+      现言: "xianyan",
+      诡异: "guiyi"
+    });
+    // 头像ID映射
+    __publicField(this, "avatarMap", {
+      0: `${this.baseUrl}/next/bookcase/dist/28c0c017f0c3c6d665ee6b9a71ebc461.png`,
+      1: `${this.baseUrl}/next/bookcase/dist/ebd700fe1b9ee6ac7793786b7e6b2910.png`,
+      2: `${this.baseUrl}/next/bookcase/dist/0a2843f0aa4e0c3e62594670d3c48548.png`,
+      3: `${this.baseUrl}/next/bookcase/dist/bec3031d5dad900b868993510ea623c2.png`,
+      4: `${this.baseUrl}/next/bookcase/dist/c6799b805ca268e73f73eb1e6642905b.png`,
+      5: `${this.baseUrl}/next/bookcase/dist/64dbbd1a81e716b6cd0d227a3cf96ce8.png`,
+      6: `${this.baseUrl}/next/bookcase/dist/9ea59ec786a70bb3f13549ab721e7604.png`,
+      7: `${this.baseUrl}/next/bookcase/dist/0c40a05f21b93364457d221f8f09b975.png`,
+      8: `${this.baseUrl}/next/bookcase/dist/28c0c017f0c3c6d665ee6b9a71ebc461.png`,
+      9: `${this.baseUrl}/next/bookcase/dist/fa323f06704f537c396c7fc2269fe31c.png`,
+      10: `${this.baseUrl}/next/bookcase/dist/9a80d1d72cb1e1e6e7e8178524cc29bd.png`,
+      11: `${this.baseUrl}/next/bookcase/dist/845be1af432b6df590aef786ba692739.png`,
+      12: `${this.baseUrl}/next/bookcase/dist/57336e9f3b941f7f501b353e128cd764.png`,
+      13: `${this.baseUrl}/next/bookcase/dist/02d9fe624cbee696e77b5e8a16bb8980.png`,
+      14: `${this.baseUrl}/next/bookcase/dist/e10824d3bf7a1ef4e1996c053420eeea.png`,
+      15: `${this.baseUrl}/next/bookcase/dist/b3ffe4351a7e6f1e5a5e48932eadf17f.png`,
+      16: `${this.baseUrl}/next/bookcase/dist/cea88102f3bc609f9910851ff15a5105.png`
+    });
+    // 格式化作者信息
+    __publicField(this, "formatAuthor", (authorRaw) => {
+      const authorStr = authorRaw == null ? void 0 : authorRaw.replace(/[+/?·]/g, ",").replace(/,（/g, "(").replace(/：|:,/g, ":").replace(/（/g, "(").replace(/）/g, ")");
+      const authors = authorStr == null ? void 0 : authorStr.split(",").map((a) => a.trim()).filter((a) => a);
+      return authors;
+    });
+    // 格式化更新时间
+    __publicField(this, "formatUpdateTime", (timeRaw) => {
+      if (/^\d{2}-\d{2}$/.test(timeRaw)) {
+        return `${(/* @__PURE__ */ new Date()).getFullYear()}-${timeRaw}`;
+      }
+      return timeRaw;
+    });
+    // 从HTML元素解析漫画信息
+    __publicField(this, "parseHtmlComic", (item) => {
+      var _a, _b, _c, _d, _e, _f;
+      const id = item.querySelector("a").attributes.href.split("/").pop();
+      const title = (_a = item.querySelector(".manga-title")) == null ? void 0 : _a.text.trim();
+      const cover = item.querySelector("mip-img").attributes.src;
+      const lastChapter = (_b = item.querySelector(".manga-chapter")) == null ? void 0 : _b.text.replace("更新至：", "").trim();
+      const rank = (_c = item.querySelector(".rank-number-small")) == null ? void 0 : _c.text.trim();
+      const categoryElems = item.querySelectorAll(".manga-category");
+      const tags = (_d = categoryElems[0]) == null ? void 0 : _d.text.split(/[|、]/).map((a) => a.trim()).filter((a) => a);
+      const authorElem = (_e = categoryElems[1]) == null ? void 0 : _e.text.trim();
+      const author = (_f = this.formatAuthor(authorElem)) == null ? void 0 : _f.join(" | ");
+      const score = categoryElems.slice(2).map((a) => a.text.trim()).filter((a) => a).join(" | ");
+      return {
+        id,
+        title: rank ? `${rank}. ${title}` : title,
+        subTitle: author,
+        cover,
+        tags,
+        description: lastChapter || score || author
+      };
+    });
+    // 从JSON数据解析漫画信息
+    __publicField(this, "parseJsonComic", (item) => {
+      var _a, _b;
+      const author = (_a = this.formatAuthor(item.author)) == null ? void 0 : _a.join(" | ");
+      return {
+        id: item.manga_code,
+        title: item.name,
+        subTitle: author,
+        cover: item.cover,
+        tags: (_b = item.genre_ids) == null ? void 0 : _b.split("、").map((a) => a.trim()).filter((a) => a),
+        description: item.last_chapter || author
+      };
+    });
+    // 解析评论数据
+    __publicField(this, "parseComment", (item) => {
+      let content = item.content;
+      if (item.reply_to_comment && item.reply_to_comment.user) {
+        content = `回复 <b><a>@${item.reply_to_comment.user.username}</a></b>：${content}`;
+      }
+      return {
+        userName: item.user.username,
+        avatar: this.avatarMap[item.user.cover],
+        content,
+        time: item.reply_to_comment ? item.create_time : `章节：${item.ch_name}
+${item.create_time}`,
+        replyCount: item.reply_to_comment ? null : item.sub_comments_count,
+        id: item.id
+      };
+    });
+    __publicField(this, "loadCommentsCommon", async (comicId, epId, page, replyTo, from) => {
+      if (replyTo) {
+        const api = `${this.baseUrl}/v2.0/apis/comment/subComments?root_id=${replyTo}&pn=${page}&ps=10`;
+        const data = await this._getCommentData(api);
+        return {
+          comments: data.data.items.map(this.parseComment),
+          maxPage: data.data.is_end ? page : null
+        };
+      } else {
+        const order = this.loadSetting("commentOrder");
+        const ch_id = epId ? `&ch_id=${epId}` : "";
+        const api = `${this.baseUrl}/v2.0/apis/comment?code=${comicId}${ch_id}&pn=${page}&order=${order}&from=${from}`;
+        const data = await this._getCommentData(api);
+        return {
+          comments: data.data.items.map(this.parseComment),
+          maxPage: data.data.isEnd ? page : null
+        };
+      }
+    });
+    // 带缓存的章节列表加载功能
+    __publicField(this, "loadChaptersWithCache", async (comicId) => {
+      const fetchData = async (page) => {
+        const api = `${this.baseUrl}/v2.0/apis/manga/chapterByPage?code=${comicId}&page=${page}&lang=cn&order=asc`;
+        const res = await Network.get(api);
+        if (res.status !== 200) {
+          throw `第${page}页章节接口请求失败: ${res.status}`;
+        }
+        return JSON.parse(res.body).data;
+      };
+      const firstData = await fetchData(1);
+      const total = firstData.total;
+      const cacheKey = `chapters_${comicId}`;
+      const cacheData = this.loadData(cacheKey);
+      if (cacheData && cacheData.total === total) {
+        return cacheData.chapters;
+      }
+      const firstItems = firstData.items;
+      const pageSize = firstItems.length;
+      const totalPage = Math.ceil(total / pageSize);
+      let cachePage = 1;
+      let chapters = {};
+      if (cacheData && cacheData.total > pageSize && cacheData.total < total) {
+        cachePage = Math.floor(cacheData.total / pageSize);
+        chapters = { ...cacheData.chapters };
+      } else {
+        for (const item of firstItems) {
+          chapters[item.id] = item.chapterName;
+        }
+      }
+      const addPage = totalPage - cachePage;
+      if (addPage > 0) {
+        const pages = Array.from(
+          { length: addPage },
+          (_, i) => cachePage + i + 1
+        );
+        const addData = await Promise.all(pages.map((page) => fetchData(page)));
+        for (const data of addData) {
+          for (const item of data.items) {
+            chapters[item.id] = item.chapterName;
+          }
+        }
+      }
+      this.saveCache(cacheKey, {
+        time: Date.now(),
+        total: Object.keys(chapters).length,
+        chapters
+      });
+      return chapters;
+    });
+    // 保存缓存数据，同时管理缓存键列表
+    __publicField(this, "saveCache", (key, data) => {
+      this.saveData(key, data);
+      const keys = this.loadData("cache_keys") || [];
+      if (!keys.includes(key)) {
+        keys.push(key);
+        this.saveData("cache_keys", keys);
+      }
+    });
+    // 清理过期缓存
+    __publicField(this, "cleanCache", (cacheTTL) => {
+      const allKeys = this.loadData("cache_keys") || [];
+      const validKeys = [];
+      for (const key of allKeys) {
+        if (Date.now() - this.loadData(key).time < cacheTTL) {
+          validKeys.push(key);
+        } else {
+          this.deleteData(key);
+        }
+      }
+      this.saveData("cache_keys", validKeys);
+    });
+    // 发现页配置
+    __publicField(this, "explore", [
+      {
+        title: "嗨皮漫画",
+        type: "singlePageWithMultiPart",
+        load: async () => {
+          const res = await Network.get(this.baseUrl);
+          if (res.status !== 200) {
+            throw `主页请求失败: ${res.status}`;
+          }
+          const doc = new HtmlDocument(res.body);
+          const parts = doc.querySelectorAll(".manga-area");
+          const result = {};
+          for (const part of parts) {
+            const title = part.querySelector("h3").text.trim();
+            const comics = part.querySelectorAll(".manga-cover").map(this.parseHtmlComic);
+            if (comics.length > 0) {
+              result[title] = comics;
+            }
+          }
+          doc.dispose();
+          return result;
+        }
+      }
+    ]);
+    // 分类页配置
+    __publicField(this, "category", {
+      title: "嗨皮漫画",
+      parts: [
+        {
+          name: "最近更新",
+          type: "fixed",
+          categories: Object.keys(this.categoryParamMap),
+          categoryParams: Object.values(this.categoryParamMap),
+          itemType: "category"
+        }
+      ],
+      // 启用排行榜
+      enableRankingPage: true
+    });
+    // 分类漫画加载功能配置
+    __publicField(this, "categoryComics", {
+      // 加载分类漫画
+      load: async (category, param, options, page) => {
+        const api = `${this.baseUrl}/apis/c/index?genre=${param}&area=${options[0]}&audience=${options[1]}&series_status=${options[2]}&pn=${page}`;
+        const res = await Network.get(api, {
+          Referer: `${this.baseUrl}/latest`
+        });
+        if (res.status !== 200) {
+          throw `分类接口请求失败: ${res.status}`;
+        }
+        const data = JSON.parse(res.body);
+        return {
+          comics: data.data.items.map(this.parseJsonComic),
+          maxPage: data.data.isEnd ? page : null
+        };
+      },
+      // 分类筛选选项
+      optionList: [
+        {
+          label: "地区",
+          options: [
+            "-全部",
+            "china-内地",
+            "japan-日本",
+            "hongkong-港台",
+            "europe-欧美",
+            "korea-韩国",
+            "other-其他"
+          ]
+        },
+        {
+          label: "受众",
+          options: [
+            "-全部",
+            "shaonian-少年",
+            "shaonv-少女",
+            "qingnian-青年",
+            "BL-BL",
+            "GL-GL"
+          ]
+        },
+        {
+          label: "状态",
+          options: ["-全部", "0-连载中", "1-完结"]
+        }
+      ],
+      // 排行榜页面配置
+      ranking: {
+        // 排行榜选项
+        options: [
+          "day-日阅读",
+          "dayBookcasesOne-日收藏",
+          "week-周阅读",
+          "weekBookcase-周收藏",
+          "month-月阅读",
+          "monthBookcases-月收藏",
+          "voteRank-总评分",
+          "voteNumMonthRank-月投票"
+        ],
+        // 加载排行榜漫画
+        load: async (option, page) => {
+          const url = `${this.baseUrl}/rank/${option}`;
+          const res = await Network.get(url);
+          if (res.status !== 200) {
+            throw `排行榜页面请求失败: ${res.status}`;
+          }
+          const doc = new HtmlDocument(res.body);
+          const comics = doc.querySelectorAll(".manga-rank").map(this.parseHtmlComic);
+          doc.dispose();
+          return {
+            comics,
+            maxPage: 1
+          };
+        }
+      }
+    });
+    // 搜索功能配置
+    __publicField(this, "search", {
+      // 加载搜索漫画
+      load: async (keyword, options, page) => {
+        const api = `${this.baseUrl}/v2.0/apis/manga/ssearch`;
+        const res = await Network.post(
+          api,
+          {
+            Referer: `${this.baseUrl}/sssearch`,
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          `searchkey=${encodeURIComponent(keyword)}&v=v2.13`
+        );
+        if (res.status !== 200) {
+          throw `搜索接口请求失败: ${res.status}`;
+        }
+        const data = JSON.parse(res.body);
+        return {
+          comics: data.data.items.map(this.parseJsonComic),
+          maxPage: 1
+        };
+      }
+    });
+    // 漫画详情页配置
+    __publicField(this, "comic", {
+      // 加载漫画详细信息
+      loadInfo: async (id) => {
+        var _a, _b, _c, _d, _e;
+        const url = `${this.baseUrl}/manga/${id}`;
+        const res = await Network.get(url);
+        if (res.status !== 200) {
+          throw `漫画详情页请求失败: ${res.status}`;
+        }
+        const doc = new HtmlDocument(res.body);
+        const jsonInHtml = (_a = res.body.match(
+          /<mip-data>\s*<script type="application\/json">\s*([\s\S]*?)<\/script>\s*<\/mip-data>/i
+        )) == null ? void 0 : _a[1];
+        const comicData = JSON.parse(jsonInHtml);
+        const title = (_b = doc.querySelector(".mg-title")) == null ? void 0 : _b.text.trim();
+        const subTitle = (_c = doc.querySelector(".mg-sub-title")) == null ? void 0 : _c.text.replace(/,/g, "／").trim();
+        const cover = doc.querySelector("mip-img").attributes.src;
+        const authorRaw = doc.querySelectorAll(".mg-sub-title a").map((a) => a.text.trim()).join(",");
+        const authors = this.formatAuthor(authorRaw);
+        const author = authors.join(" | ");
+        const genres = doc.querySelectorAll(".mg-cate a").map((a) => a.text.trim()).filter((a) => a);
+        const descRaw = (_d = doc.querySelector("mip-showmore")) == null ? void 0 : _d.text.trim();
+        const description = subTitle ? [descRaw, `别名：${subTitle}`].filter((a) => a).join("\n\n") : descRaw;
+        const updateTimeRaw = (_e = doc.querySelector(".update-time .time")) == null ? void 0 : _e.text.trim();
+        const updateTime = this.formatUpdateTime(updateTimeRaw);
+        const recommend = doc.querySelectorAll(".manga-cover").map(this.parseHtmlComic);
+        const stars = parseFloat(comicData.score) || null;
+        const status = comicData.serie_status ? "完结" : "连载中";
+        const chapters = await this.loadChaptersWithCache(id);
+        doc.dispose();
+        return new ComicDetails({
+          title,
+          subTitle: author,
+          cover,
+          description,
+          tags: {
+            作者: authors,
+            题材: genres,
+            状态: [status]
+          },
+          chapters,
+          recommend,
+          updateTime,
+          url,
+          stars
+        });
+      },
+      // 加载章节图片
+      loadEp: async (comicId, epId) => {
+        const api = `${this.baseUrl}/v2.0/apis/manga/reading?code=${comicId}&cid=${epId}&v=v3.1919111`;
+        const res = await Network.get(api, {
+          Referer: this.baseUrl,
+          "X-Requested-With": "XMLHttpRequest"
+        });
+        if (res.status !== 200) {
+          throw `章节图片接口请求失败: ${res.status}`;
+        }
+        const data = JSON.parse(res.body);
+        const original = this.loadSetting("originalImage");
+        const images = data.data.scans.filter((item) => item.n === 0).map((item) => original ? item.url.replace(/\?.*$/, "") : item.url);
+        if (images.length === 0) {
+          throw "本章未找到任何图片，请确认网页来源是否正常";
+        }
+        return {
+          images
+        };
+      },
+      // 加载漫画评论
+      loadComments: async (comicId, subId, page, replyTo) => {
+        return await this.loadCommentsCommon(
+          comicId,
+          null,
+          page,
+          replyTo,
+          "detail"
+        );
+      },
+      // 加载章节评论
+      loadChapterComments: async (comicId, epId, page, replyTo) => {
+        return await this.loadCommentsCommon(
+          comicId,
+          epId,
+          page,
+          replyTo,
+          "read"
+        );
+      },
+      // 标签点击事件：作者跳转搜索，题材跳转分类
+      onClickTag: (namespace, tag) => {
+        if (namespace === "作者") {
+          return {
+            page: "search",
+            attributes: {
+              keyword: tag
+            }
+          };
+        } else if (namespace === "题材") {
+          return {
+            page: "category",
+            attributes: {
+              category: tag,
+              param: this.categoryParamMap[tag]
+            }
+          };
+        }
+      },
+      // 禁用标签翻译
+      enableTagsTranslate: false
+    });
+    // 设置功能配置
+    __publicField(this, "settings", {
+      // 显示原图开关
+      originalImage: {
+        title: "阅读显示原图",
+        type: "switch",
+        default: false
+      },
+      // 评论排序选项
+      commentOrder: {
+        title: "评论排序方式",
+        type: "select",
+        options: [
+          { value: "hot", text: "最热" },
+          { value: "time", text: "最新" }
+        ],
+        default: "hot"
+      },
+      // 缓存有效时长选项
+      cacheTTL: {
+        title: "缓存有效时长",
+        type: "select",
+        options: [
+          { value: 0, text: "当次" },
+          { value: 6048e5, text: "一周" },
+          { value: 2592e6, text: "一月" },
+          { value: 7776e6, text: "三月" },
+          { value: 15552e6, text: "半年" },
+          { value: 31104e6, text: "一年" }
+        ],
+        default: 2592e6
+      },
+      // 清除缓存按钮
+      wipeCache: {
+        title: "清除全部缓存",
+        type: "callback",
+        buttonText: "清除",
+        callback: () => {
+          this.cleanCache(0);
+          this.deleteData("cache_keys");
+          UI.showMessage("已清除全部缓存");
+        }
+      }
+    });
+  }
+  // 通用评论加载功能
+  async _getCommentData(api) {
+    const res = await Network.get(api);
+    if (res.status !== 200) {
+      throw `评论接口请求失败: ${res.status}`;
+    }
+    return JSON.parse(res.body);
+  }
+  // 初始化函数：启动时清理过期缓存
+  init() {
+    this.cleanCache(this.loadSetting("cacheTTL"));
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
 
-`):x,v=(n=c.querySelector(".update-time .time"))==null?void 0:n.text.trim(),w=this.formatUpdateTime(v),k=c.querySelectorAll(".manga-cover").map(this.parseHtmlComic),C=parseFloat(u.score)||null,U=u.serie_status?"完结":"连载中",q=await this.loadChaptersWithCache(e);return c.dispose(),new ComicDetails({title:b,subTitle:$,cover:y,description:_,tags:{作者:m,题材:p,状态:[U]},chapters:q,recommend:k,updateTime:w,url:o,stars:C})},loadEp:async(e,t)=>{const a=`${this.baseUrl}/v2.0/apis/manga/reading?code=${e}&cid=${t}&v=v3.1919111`,i=await Network.get(a,{Referer:this.baseUrl,"X-Requested-With":"XMLHttpRequest"});if(i.status!==200)throw`章节图片接口请求失败: ${i.status}`;const s=JSON.parse(i.body),n=this.loadSetting("originalImage"),o=s.data.scans.filter(r=>r.n===0).map(r=>n?r.url.replace(/\?.*$/,""):r.url);if(o.length===0)throw"本章未找到任何图片，请确认网页来源是否正常";return{images:o}},loadComments:async(e,t,a,i)=>await this.loadCommentsCommon(e,null,a,i,"detail"),loadChapterComments:async(e,t,a,i)=>await this.loadCommentsCommon(e,t,a,i,"read"),onClickTag:(e,t)=>{if(e==="作者")return{page:"search",attributes:{keyword:t}};if(e==="题材")return{page:"category",attributes:{category:t,param:this.categoryParamMap[t]}}},enableTagsTranslate:!1}),__publicField(this,"settings",{originalImage:{title:"阅读显示原图",type:"switch",default:!1},commentOrder:{title:"评论排序方式",type:"select",options:[{value:"hot",text:"最热"},{value:"time",text:"最新"}],default:"hot"},cacheTTL:{title:"缓存有效时长",type:"select",options:[{value:0,text:"当次"},{value:6048e5,text:"一周"},{value:2592e6,text:"一月"},{value:7776e6,text:"三月"},{value:15552e6,text:"半年"},{value:31104e6,text:"一年"}],default:2592e6},wipeCache:{title:"清除全部缓存",type:"callback",buttonText:"清除",callback:()=>{this.cleanCache(0),this.deleteData("cache_keys"),UI.showMessage("已清除全部缓存")}}})}async _getCommentData(e){const t=await Network.get(e);if(t.status!==200)throw`评论接口请求失败: ${t.status}`;return JSON.parse(t.body)}init(){this.cleanCache(this.loadSetting("cacheTTL"))}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(g,e,t){const a=String(g==null?"":g).trim()||e;return t?a.replace(/^\/+|\/+$/g,""):a}function resolvePluginUpdateUrl(g){const e=__veneraGetRuntimeGlobal(),t=e.__VENERA_RELEASE_AUTHORITY__&&typeof e.__VENERA_RELEASE_AUTHORITY__=="object"?e.__VENERA_RELEASE_AUTHORITY__:{},a=__veneraNormalizeAuthorityPart(t.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),i=__veneraNormalizeAuthorityPart(t.providerPath,"gh",!0),s=__veneraNormalizeAuthorityPart(t.repository,"mythic3011/venera-configs",!0),n=__veneraNormalizeAuthorityPart(t.releaseRef,"main",!1),o=__veneraNormalizeAuthorityPart(t.artifactPathPrefix,"dist/plugins",!0),r=String(g||"").replace(/^\/+/,"");if(!r)return`${a}/${i}/${s}@${n}`;const c=o?`${o}/${r}`:r,d=r.startsWith(`${o}/`)?r:c;return`${a}/${i}/${s}@${n}/${d}`}function __publicField(g,e,t){return e=typeof e!="symbol"?e+"":e,e in g?Object.defineProperty(g,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):g[e]=t}
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

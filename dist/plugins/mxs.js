@@ -1,1 +1,538 @@
-class MXS extends ComicSource{constructor(){super(...arguments),__publicField(this,"name","漫小肆"),__publicField(this,"key","mxs"),__publicField(this,"version","1.0.0"),__publicField(this,"minAppVersion","1.5.0"),__publicField(this,"url",resolvePluginUpdateUrl("mxs.js")),__publicField(this,"settings",{domains:{title:"选择域名",type:"select",options:[{value:"https://www.mxshm.top",text:"mxshm.top"},{value:"https://www.jjmhw1.top",text:"jjmhw1.top"},{value:"https://www.jjmh.top",text:"jjmh.top"},{value:"https://www.jjmh.cc",text:"jjmh.cc"},{value:"https://www.wzd1.cc",text:"wzd1.cc"},{value:"https://www.wzdhm1.cc",text:"wzdhm1.cc"},{value:"https://www.ikanwzd.cc",text:"ikanwzd.cc"}],default:"https://www.mxshm.top"},domainCheck:{title:"检测当前域名",type:"callback",buttonText:"检测",callback:()=>{const e=this.loadSetting("domains"),t=Date.now();let i=!1;const r=UI.showLoading(()=>{UI.showMessage("检测已取消"),i=!0});setTimeout(()=>{i||(UI.cancelLoading(r),UI.showMessage("❌ 连接超时，可能需要 🚀"),i=!0)},1e4),Network.get(e).then(o=>{if(i)return;const l=Date.now()-t;UI.cancelLoading(r),UI.showMessage(`✅ 连接正常，延迟: ${l}ms`),i=!0}).catch(()=>{i||(UI.cancelLoading(r),UI.showMessage("❌ 连接失败，可能需要 🚀"),i=!0)})}}}),__publicField(this,"explore",[{title:"漫小肆",type:"multiPartPage",load:async e=>{const t=await this.fetchDocument(this.baseUrl),i={title:"最近更新",comics:this.parseComicList(t.querySelectorAll(".index-manga .mh-item")),viewMore:{page:"category",attributes:{category:"最近更新"}}},r={title:"热门漫画",comics:this.parseHotComicList(t.querySelectorAll(".index-original .index-original-list li")),viewMore:{page:"category",attributes:{category:"排行榜"}}},o={title:"完结优选",comics:this.parseComicList(t.querySelectorAll(".box-body .mh-item")),viewMore:{page:"category",attributes:{category:"全部漫画"}}};return t.dispose(),[i,r,o]}}]),__publicField(this,"category",{title:"漫小肆",parts:[{name:"推荐",type:"fixed",categories:["最近更新","排行榜","全部漫画"],itemType:"category"},{name:"题材",type:"fixed",categories:["都市","校园","青春","性感","长腿","多人","御姐","巨乳","新婚","媳妇","暧昧","清纯","调教","少妇","风骚","同居","淫乱","好友","女神","诱惑","偷情","出轨","正妹","家教"],itemType:"category"}],enableRankingPage:!1}),__publicField(this,"categoryComics",{load:async(e,t,i,r)=>{let o;if(e==="最近更新")o=`${this.baseUrl}/update?page=${r}`;else if(e==="排行榜")o=`${this.baseUrl}/rank`;else{const s=e!=="全部漫画"?e:"全部",u=i[0]||"-1",m=i[1]||"-1";o=`${this.baseUrl}/booklist?tag=${encodeURIComponent(s)}&area=${u}&end=${m}&page=${r}`}const l=await this.fetchDocument(o);let a=[];if(e==="排行榜"){const s=i[0]||"new",u={new:"新书榜",popular:"人气榜",end:"完结榜",recommend:"推荐榜"},m=l.querySelectorAll(".mh-list.col3.top-cat li");let d=null;for(let p of m){const c=p.querySelector(".title");if(c&&c.text.trim()===u[s]){d=p;break}}if(!d)throw l.dispose(),"未找到对应的排行榜";a=this.parseComicList(d.querySelectorAll(".mh-item.horizontal, .mh-itme-top"))}else a=this.parseComicList(l.querySelectorAll(".mh-list.col7 .mh-item"));let n=1;if(e!=="排行榜"){const s=l.querySelectorAll(".pagination a[href*='page=']");for(let u of s){const m=u.attributes.href.match(/page=(\d+)/);if(m){const d=parseInt(m[1]);!isNaN(d)&&d>n&&(n=d)}}}return l.dispose(),{comics:a,maxPage:n}},optionLoader:async(e,t)=>e==="最近更新"?[]:e==="排行榜"?[{options:["new-新书榜","popular-人气榜","end-完结榜","recommend-推荐榜"]}]:[{label:"地区",options:["-全部","1-韩国","2-日本","3-台湾"]},{label:"状态",options:["-全部","0-连载","1-完结"]}]}),__publicField(this,"search",{load:async(e,t,i)=>{const r=`${this.baseUrl}/search?keyword=${encodeURIComponent(e)}`,o=await this.fetchDocument(r),l=this.parseComicList(o.querySelectorAll(".mh-item"));return o.dispose(),{comics:l,maxPage:1}},enableTagsSuggestions:!1}),__publicField(this,"comic",{loadInfo:async e=>{var t,i,r,o,l,a,n,s,u,m,d;const p=`${this.baseUrl}/book/${e}`,c=await this.fetchDocument(p),y=(i=(t=c.querySelector(".info h1"))==null?void 0:t.text)==null?void 0:i.trim();let f="",b="";const T=c.querySelectorAll(".info .subtitle");for(let h of T){const g=h.text;g.includes("别名：")&&(b=g.replace("别名：","").trim()),g.includes("作者：")&&(f=g.replace("作者：","").trim())}const k=f?f.split("&").map(h=>h.trim()).filter(h=>h):[];let w="",_="",x="",S="";const L=c.querySelectorAll(".info .tip span");for(let h of L){const g=h.text;g.includes("状态：")&&(w=(o=(r=h.querySelector("span"))==null?void 0:r.text)==null?void 0:o.trim()),g.includes("地区：")&&(_=(a=(l=h.querySelector("a"))==null?void 0:l.text)==null?void 0:a.trim()),g.includes("更新时间：")&&(x=h.text.replace("更新时间：","").trim()),g.includes("点击：")&&(S=h.text.replace("点击：","").trim())}const E=(s=(n=c.querySelector(".info .content"))==null?void 0:n.text)==null?void 0:s.trim(),$=[],j=c.querySelectorAll(".info .tip a[href*='tag=']");for(let h of j){const g=(u=h.text)==null?void 0:u.trim();g&&$.push(g)}const q={},I=c.querySelectorAll("#detail-list-select li a");for(let h of I){const g=(m=h.attributes)==null?void 0:m.href,U=(d=h.text)==null?void 0:d.trim();if(g&&U){const C=g.split("/").pop();C&&(q[C]=U)}}const A=this.parseCommentList(c.querySelectorAll(".view-comment-main .postlist li.dashed")),P=this.parseComicList(c.querySelectorAll(".index-manga .mh-item"));return c.dispose(),new ComicDetails({title:y,subTitle:b,cover:`${this.baseUrl}/static/upload/book/${e}/cover.jpg`,description:E,tags:{作者:k,题材:$,地区:[_],状态:[w],热度:[`🔥${S}`]},chapters:q,recommend:P,commentCount:A.length,updateTime:x,url:p,comments:A})},loadEp:async(e,t)=>{var i;const r=`${this.baseUrl}/chapter/${t}`,o=await this.fetchDocument(r),l=[],a=o.querySelectorAll("img.lazy");for(let n of a){const s=((i=n.attributes)==null?void 0:i["data-original"]).replace(/https?:\/\/[^\/]+/,this.baseUrl);s&&l.push(s)}if(l.length===0)throw o.dispose(),"本章中未找到图片";return o.dispose(),{images:l}},loadComments:async(e,t,i,r)=>{const o=`${this.baseUrl}/book/${e}`,l=await this.fetchDocument(o),a=this.parseCommentList(l.querySelectorAll(".view-comment-main .postlist li.dashed"));return l.dispose(),{comments:a,maxPage:1}},onClickTag:(e,t)=>{if(e==="作者")return{page:"search",attributes:{keyword:t}};if(e==="题材")return{page:"category",attributes:{category:t}}},enableTagsTranslate:!1})}get baseUrl(){return this.loadSetting("domains")}parseComicList(e){var t,i,r,o,l,a,n,s,u,m;const d=[];for(let p of e){const c=p.querySelector("a[href^='/book/']").attributes.href.split("/").pop(),y=(i=(t=p.querySelector(".title a"))==null?void 0:t.text)==null?void 0:i.trim(),f=(o=(r=p.querySelector("span a"))==null?void 0:r.text)==null?void 0:o.trim(),b=((s=(n=(a=(l=p.querySelector(".chapter"))==null?void 0:l.text)==null?void 0:a.replace(/^更新/,""))==null?void 0:n.replace(/\s+/g," "))==null?void 0:s.trim())||((m=(u=p.querySelector(".zl"))==null?void 0:u.text)==null?void 0:m.trim());c&&y&&d.push(new Comic({id:c,title:y,subTitle:f,cover:`${this.baseUrl}/static/upload/book/${c}/cover.jpg`,description:b}))}return d}parseHotComicList(e){var t,i,r,o,l,a;const n=[];for(let s of e){const u=s.querySelector(".cover a[href^='/book/']").attributes.href.split("/").pop(),m=(i=(t=s.querySelector(".info .title a"))==null?void 0:t.text)==null?void 0:i.trim(),d=(o=(r=s.querySelector(".info .desc"))==null?void 0:r.text)==null?void 0:o.trim(),p=(a=(l=s.querySelector(".info .subtitle span a"))==null?void 0:l.text)==null?void 0:a.trim(),c=[],y=s.querySelectorAll(".info .tag a");for(let f of y)f.text&&c.push(f.text.trim());u&&m&&n.push(new Comic({id:u,title:m,subTitle:d,cover:`${this.baseUrl}/static/upload/book/${u}/cover.jpg`,tags:c,description:`热度: 🔥${p}`}))}return n}parseCommentList(e){var t,i,r,o,l,a,n,s,u,m;const d=[];for(let p of e){const c=(i=(t=p.querySelector(".title"))==null?void 0:t.text)==null?void 0:i.trim(),y=(o=(r=p.querySelector(".content"))==null?void 0:r.text)==null?void 0:o.trim(),f=(s=(n=(a=(l=p.querySelector(".bottom"))==null?void 0:l.text)==null?void 0:a.match(/\d{4}-\d{2}-\d{2}/))==null?void 0:n[0])==null?void 0:s.trim(),b=(m=(u=p.querySelector(".cover img"))==null?void 0:u.attributes)==null?void 0:m.src;c&&y&&d.push(new Comment({userName:c,avatar:`${this.baseUrl}${b}`,content:y,time:f}))}return d}async fetchDocument(e){const t=await Network.get(e,{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"});if(t.status!==200)throw`请求失败: ${t.status}`;return new HtmlDocument(t.body)}}function __veneraGetRuntimeGlobal(){return typeof globalThis=="object"&&globalThis!==null?globalThis:{}}function __veneraNormalizeAuthorityPart(v,e,t){const i=String(v==null?"":v).trim()||e;return t?i.replace(/^\/+|\/+$/g,""):i}function resolvePluginUpdateUrl(v){const e=__veneraGetRuntimeGlobal(),t=e.__VENERA_RELEASE_AUTHORITY__&&typeof e.__VENERA_RELEASE_AUTHORITY__=="object"?e.__VENERA_RELEASE_AUTHORITY__:{},i=__veneraNormalizeAuthorityPart(t.cdnOrigin,"https://cdn.jsdelivr.net",!1).replace(/\/+$/,""),r=__veneraNormalizeAuthorityPart(t.providerPath,"gh",!0),o=__veneraNormalizeAuthorityPart(t.repository,"mythic3011/venera-configs",!0),l=__veneraNormalizeAuthorityPart(t.releaseRef,"main",!1),a=__veneraNormalizeAuthorityPart(t.artifactPathPrefix,"dist/plugins",!0),n=String(v||"").replace(/^\/+/,"");if(!n)return`${i}/${r}/${o}@${l}`;const s=a?`${a}/${n}`:n,u=n.startsWith(`${a}/`)?n:s;return`${i}/${r}/${o}@${l}/${u}`}function __publicField(v,e,t){return e=typeof e!="symbol"?e+"":e,e in v?Object.defineProperty(v,e,{enumerable:!0,configurable:!0,writable:!0,value:t}):v[e]=t}
+class MXS extends ComicSource {
+  constructor() {
+    super(...arguments);
+    // 漫画源基本信息
+    __publicField(this, "name", "漫小肆");
+    __publicField(this, "key", "mxs");
+    __publicField(this, "version", "1.0.0");
+    __publicField(this, "minAppVersion", "1.5.0");
+    __publicField(this, "url", resolvePluginUpdateUrl("mxs.js"));
+    // 漫画源设置项
+    __publicField(this, "settings", {
+      // 域名选择功能
+      domains: {
+        title: "选择域名",
+        type: "select",
+        options: [
+          { value: "https://www.mxshm.top", text: "mxshm.top" },
+          { value: "https://www.jjmhw1.top", text: "jjmhw1.top" },
+          { value: "https://www.jjmh.top", text: "jjmh.top" },
+          { value: "https://www.jjmh.cc", text: "jjmh.cc" },
+          { value: "https://www.wzd1.cc", text: "wzd1.cc" },
+          { value: "https://www.wzdhm1.cc", text: "wzdhm1.cc" },
+          { value: "https://www.ikanwzd.cc", text: "ikanwzd.cc" }
+        ],
+        default: "https://www.mxshm.top"
+      },
+      // 域名检测功能
+      domainCheck: {
+        title: "检测当前域名",
+        type: "callback",
+        buttonText: "检测",
+        callback: () => {
+          const currentDomain = this.loadSetting("domains");
+          const startTime = Date.now();
+          let isCompleted = false;
+          const loadingId = UI.showLoading(() => {
+            UI.showMessage("检测已取消");
+            isCompleted = true;
+          });
+          setTimeout(() => {
+            if (!isCompleted) {
+              UI.cancelLoading(loadingId);
+              UI.showMessage("❌ 连接超时，可能需要 🚀");
+              isCompleted = true;
+            }
+          }, 1e4);
+          Network.get(currentDomain).then((res) => {
+            if (isCompleted) return;
+            const delay = Date.now() - startTime;
+            UI.cancelLoading(loadingId);
+            UI.showMessage(`✅ 连接正常，延迟: ${delay}ms`);
+            isCompleted = true;
+          }).catch(() => {
+            if (isCompleted) return;
+            UI.cancelLoading(loadingId);
+            UI.showMessage("❌ 连接失败，可能需要 🚀");
+            isCompleted = true;
+          });
+        }
+      }
+    });
+    // === 探索页面配置 ===
+    __publicField(this, "explore", [
+      {
+        title: "漫小肆",
+        type: "multiPartPage",
+        load: async (page) => {
+          const doc = await this.fetchDocument(this.baseUrl);
+          const updateSection = {
+            title: "最近更新",
+            comics: this.parseComicList(
+              doc.querySelectorAll(".index-manga .mh-item")
+            ),
+            viewMore: {
+              page: "category",
+              attributes: { category: "最近更新" }
+            }
+          };
+          const hotSection = {
+            title: "热门漫画",
+            comics: this.parseHotComicList(
+              doc.querySelectorAll(".index-original .index-original-list li")
+            ),
+            viewMore: {
+              page: "category",
+              attributes: { category: "排行榜" }
+            }
+          };
+          const endSection = {
+            title: "完结优选",
+            comics: this.parseComicList(
+              doc.querySelectorAll(".box-body .mh-item")
+            ),
+            viewMore: {
+              page: "category",
+              attributes: { category: "全部漫画" }
+            }
+          };
+          doc.dispose();
+          return [updateSection, hotSection, endSection];
+        }
+      }
+    ]);
+    // === 分类页面配置 ===
+    __publicField(this, "category", {
+      title: "漫小肆",
+      parts: [
+        {
+          name: "推荐",
+          type: "fixed",
+          categories: ["最近更新", "排行榜", "全部漫画"],
+          itemType: "category"
+        },
+        {
+          name: "题材",
+          type: "fixed",
+          categories: [
+            "都市",
+            "校园",
+            "青春",
+            "性感",
+            "长腿",
+            "多人",
+            "御姐",
+            "巨乳",
+            "新婚",
+            "媳妇",
+            "暧昧",
+            "清纯",
+            "调教",
+            "少妇",
+            "风骚",
+            "同居",
+            "淫乱",
+            "好友",
+            "女神",
+            "诱惑",
+            "偷情",
+            "出轨",
+            "正妹",
+            "家教"
+          ],
+          itemType: "category"
+        }
+      ],
+      enableRankingPage: false
+    });
+    // === 分类漫画加载配置 ===
+    __publicField(this, "categoryComics", {
+      // 加载分类漫画
+      load: async (category, param, options, page) => {
+        let url;
+        if (category === "最近更新") {
+          url = `${this.baseUrl}/update?page=${page}`;
+        } else if (category === "排行榜") {
+          url = `${this.baseUrl}/rank`;
+        } else {
+          const tag = category !== "全部漫画" ? category : "全部";
+          const area = options[0] || "-1";
+          const end = options[1] || "-1";
+          url = `${this.baseUrl}/booklist?tag=${encodeURIComponent(tag)}&area=${area}&end=${end}&page=${page}`;
+        }
+        const doc = await this.fetchDocument(url);
+        let comics = [];
+        if (category === "排行榜") {
+          const selectedRank = options[0] || "new";
+          const rankMapping = {
+            new: "新书榜",
+            popular: "人气榜",
+            end: "完结榜",
+            recommend: "推荐榜"
+          };
+          const rankLists = doc.querySelectorAll(".mh-list.col3.top-cat li");
+          let targetList = null;
+          for (let list of rankLists) {
+            const titleElem = list.querySelector(".title");
+            if (titleElem) {
+              const title = titleElem.text.trim();
+              if (title === rankMapping[selectedRank]) {
+                targetList = list;
+                break;
+              }
+            }
+          }
+          if (!targetList) {
+            doc.dispose();
+            throw "未找到对应的排行榜";
+          }
+          comics = this.parseComicList(
+            targetList.querySelectorAll(".mh-item.horizontal, .mh-itme-top")
+          );
+        } else {
+          comics = this.parseComicList(
+            doc.querySelectorAll(".mh-list.col7 .mh-item")
+          );
+        }
+        let maxPage = 1;
+        if (category !== "排行榜") {
+          const pageLinks = doc.querySelectorAll(".pagination a[href*='page=']");
+          for (let link of pageLinks) {
+            const match = link.attributes.href.match(/page=(\d+)/);
+            if (match) {
+              const pageNum = parseInt(match[1]);
+              if (!isNaN(pageNum) && pageNum > maxPage) {
+                maxPage = pageNum;
+              }
+            }
+          }
+        }
+        doc.dispose();
+        return { comics, maxPage };
+      },
+      // 动态加载分类选项
+      optionLoader: async (category, param) => {
+        if (category === "最近更新") {
+          return [];
+        } else if (category === "排行榜") {
+          return [
+            {
+              options: [
+                "new-新书榜",
+                "popular-人气榜",
+                "end-完结榜",
+                "recommend-推荐榜"
+              ]
+            }
+          ];
+        } else {
+          return [
+            {
+              label: "地区",
+              options: ["-全部", "1-韩国", "2-日本", "3-台湾"]
+            },
+            {
+              label: "状态",
+              options: ["-全部", "0-连载", "1-完结"]
+            }
+          ];
+        }
+      }
+    });
+    // === 搜索功能配置 ===
+    __publicField(this, "search", {
+      // 搜索漫画
+      load: async (keyword, options, page) => {
+        const url = `${this.baseUrl}/search?keyword=${encodeURIComponent(keyword)}`;
+        const doc = await this.fetchDocument(url);
+        const comics = this.parseComicList(doc.querySelectorAll(".mh-item"));
+        doc.dispose();
+        return {
+          comics,
+          maxPage: 1
+        };
+      },
+      enableTagsSuggestions: false
+    });
+    // === 漫画详情和阅读功能配置 ===
+    __publicField(this, "comic", {
+      // 加载漫画详情
+      loadInfo: async (id) => {
+        var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
+        const url = `${this.baseUrl}/book/${id}`;
+        const doc = await this.fetchDocument(url);
+        const title = (_b = (_a = doc.querySelector(".info h1")) == null ? void 0 : _a.text) == null ? void 0 : _b.trim();
+        let author = "";
+        let subTitle = "";
+        const subTitleElems = doc.querySelectorAll(".info .subtitle");
+        for (let elem of subTitleElems) {
+          const text = elem.text;
+          if (text.includes("别名："))
+            subTitle = text.replace("别名：", "").trim();
+          if (text.includes("作者：")) author = text.replace("作者：", "").trim();
+        }
+        const authors = author ? author.split("&").map((a) => a.trim()).filter((a) => a) : [];
+        let status = "";
+        let area = "";
+        let updateTime = "";
+        let clickCount = "";
+        const tipElems = doc.querySelectorAll(".info .tip span");
+        for (let elem of tipElems) {
+          const text = elem.text;
+          if (text.includes("状态："))
+            status = (_d = (_c = elem.querySelector("span")) == null ? void 0 : _c.text) == null ? void 0 : _d.trim();
+          if (text.includes("地区："))
+            area = (_f = (_e = elem.querySelector("a")) == null ? void 0 : _e.text) == null ? void 0 : _f.trim();
+          if (text.includes("更新时间："))
+            updateTime = elem.text.replace("更新时间：", "").trim();
+          if (text.includes("点击："))
+            clickCount = elem.text.replace("点击：", "").trim();
+        }
+        const description = (_h = (_g = doc.querySelector(".info .content")) == null ? void 0 : _g.text) == null ? void 0 : _h.trim();
+        const tagList = [];
+        const tagElems = doc.querySelectorAll(".info .tip a[href*='tag=']");
+        for (let elem of tagElems) {
+          const tagName = (_i = elem.text) == null ? void 0 : _i.trim();
+          if (tagName) tagList.push(tagName);
+        }
+        const chapters = {};
+        const chapterElems = doc.querySelectorAll("#detail-list-select li a");
+        for (let elem of chapterElems) {
+          const chapterUrl = (_j = elem.attributes) == null ? void 0 : _j.href;
+          const chapterTitle = (_k = elem.text) == null ? void 0 : _k.trim();
+          if (chapterUrl && chapterTitle) {
+            const chapterId = chapterUrl.split("/").pop();
+            if (chapterId) chapters[chapterId] = chapterTitle;
+          }
+        }
+        const comments = this.parseCommentList(
+          doc.querySelectorAll(".view-comment-main .postlist li.dashed")
+        );
+        const recommend = this.parseComicList(
+          doc.querySelectorAll(".index-manga .mh-item")
+        );
+        doc.dispose();
+        return new ComicDetails({
+          title,
+          subTitle,
+          cover: `${this.baseUrl}/static/upload/book/${id}/cover.jpg`,
+          description,
+          tags: {
+            作者: authors,
+            题材: tagList,
+            地区: [area],
+            状态: [status],
+            热度: [`🔥${clickCount}`]
+          },
+          chapters,
+          recommend,
+          commentCount: comments.length,
+          updateTime,
+          url,
+          comments
+        });
+      },
+      // 加载章节图片
+      loadEp: async (comicId, epId) => {
+        var _a;
+        const url = `${this.baseUrl}/chapter/${epId}`;
+        const doc = await this.fetchDocument(url);
+        const images = [];
+        const imageElems = doc.querySelectorAll("img.lazy");
+        for (let img of imageElems) {
+          const src = (_a = img.attributes) == null ? void 0 : _a["data-original"];
+          const image = src.replace(/https?:\/\/[^\/]+/, this.baseUrl);
+          if (image) images.push(image);
+        }
+        if (images.length === 0) {
+          doc.dispose();
+          throw "本章中未找到图片";
+        }
+        doc.dispose();
+        return {
+          images
+        };
+      },
+      // 加载评论列表
+      loadComments: async (comicId, subId, page, replyTo) => {
+        const url = `${this.baseUrl}/book/${comicId}`;
+        const doc = await this.fetchDocument(url);
+        const comments = this.parseCommentList(
+          doc.querySelectorAll(".view-comment-main .postlist li.dashed")
+        );
+        doc.dispose();
+        return {
+          comments,
+          maxPage: 1
+        };
+      },
+      // 处理标签点击事件
+      onClickTag: (namespace, tag) => {
+        if (namespace === "作者") {
+          return {
+            page: "search",
+            attributes: {
+              keyword: tag
+            }
+          };
+        } else if (namespace === "题材") {
+          return {
+            page: "category",
+            attributes: {
+              category: tag
+            }
+          };
+        }
+      },
+      enableTagsTranslate: false
+    });
+  }
+  // 获取基础URL
+  get baseUrl() {
+    return this.loadSetting("domains");
+  }
+  // 解析普通漫画列表
+  parseComicList(items) {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+    const comics = [];
+    for (let item of items) {
+      const linkElem = item.querySelector("a[href^='/book/']");
+      const id = linkElem.attributes.href.split("/").pop();
+      const title = (_b = (_a = item.querySelector(".title a")) == null ? void 0 : _a.text) == null ? void 0 : _b.trim();
+      const author = (_d = (_c = item.querySelector("span a")) == null ? void 0 : _c.text) == null ? void 0 : _d.trim();
+      const description = ((_h = (_g = (_f = (_e = item.querySelector(".chapter")) == null ? void 0 : _e.text) == null ? void 0 : _f.replace(/^更新/, "")) == null ? void 0 : _g.replace(/\s+/g, " ")) == null ? void 0 : _h.trim()) || ((_j = (_i = item.querySelector(".zl")) == null ? void 0 : _i.text) == null ? void 0 : _j.trim());
+      if (id && title) {
+        comics.push(
+          new Comic({
+            id,
+            title,
+            subTitle: author,
+            cover: `${this.baseUrl}/static/upload/book/${id}/cover.jpg`,
+            description
+          })
+        );
+      }
+    }
+    return comics;
+  }
+  // 解析热门漫画列表
+  parseHotComicList(items) {
+    var _a, _b, _c, _d, _e, _f;
+    const comics = [];
+    for (let item of items) {
+      const linkElem = item.querySelector(".cover a[href^='/book/']");
+      const id = linkElem.attributes.href.split("/").pop();
+      const title = (_b = (_a = item.querySelector(".info .title a")) == null ? void 0 : _a.text) == null ? void 0 : _b.trim();
+      const author = (_d = (_c = item.querySelector(".info .desc")) == null ? void 0 : _c.text) == null ? void 0 : _d.trim();
+      const clickCount = (_f = (_e = item.querySelector(".info .subtitle span a")) == null ? void 0 : _e.text) == null ? void 0 : _f.trim();
+      const tags = [];
+      const tagElems = item.querySelectorAll(".info .tag a");
+      for (let tagElem of tagElems) {
+        if (tagElem.text) tags.push(tagElem.text.trim());
+      }
+      if (id && title) {
+        comics.push(
+          new Comic({
+            id,
+            title,
+            subTitle: author,
+            cover: `${this.baseUrl}/static/upload/book/${id}/cover.jpg`,
+            tags,
+            description: `热度: 🔥${clickCount}`
+          })
+        );
+      }
+    }
+    return comics;
+  }
+  // 解析评论列表
+  parseCommentList(items) {
+    var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+    const comments = [];
+    for (let item of items) {
+      const userName = (_b = (_a = item.querySelector(".title")) == null ? void 0 : _a.text) == null ? void 0 : _b.trim();
+      const content = (_d = (_c = item.querySelector(".content")) == null ? void 0 : _c.text) == null ? void 0 : _d.trim();
+      const time = (_h = (_g = (_f = (_e = item.querySelector(".bottom")) == null ? void 0 : _e.text) == null ? void 0 : _f.match(/\d{4}-\d{2}-\d{2}/)) == null ? void 0 : _g[0]) == null ? void 0 : _h.trim();
+      const avatar = (_j = (_i = item.querySelector(".cover img")) == null ? void 0 : _i.attributes) == null ? void 0 : _j.src;
+      if (userName && content) {
+        comments.push(
+          new Comment({
+            userName,
+            avatar: `${this.baseUrl}${avatar}`,
+            content,
+            time
+          })
+        );
+      }
+    }
+    return comments;
+  }
+  // 执行网络请求并返回HTML文档对象
+  async fetchDocument(url) {
+    const res = await Network.get(url, {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    });
+    if (res.status !== 200) {
+      throw `请求失败: ${res.status}`;
+    }
+    return new HtmlDocument(res.body);
+  }
+}
+function __veneraGetRuntimeGlobal() {
+  if (typeof globalThis === "object" && globalThis !== null) {
+    return globalThis;
+  }
+  return {};
+}
+function __veneraNormalizeAuthorityPart(value, fallback, trimSlashes) {
+  const raw = String(value == null ? "" : value).trim();
+  const next = raw || fallback;
+  if (!trimSlashes) {
+    return next;
+  }
+  return next.replace(/^\/+|\/+$/g, "");
+}
+function resolvePluginUpdateUrl(fileName) {
+  const runtimeGlobal = __veneraGetRuntimeGlobal();
+  const overrides = runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ && typeof runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ === "object" ? runtimeGlobal.__VENERA_RELEASE_AUTHORITY__ : {};
+  const cdnOrigin = __veneraNormalizeAuthorityPart(
+    overrides.cdnOrigin,
+    "https://cdn.jsdelivr.net",
+    false
+  ).replace(/\/+$/, "");
+  const providerPath = __veneraNormalizeAuthorityPart(
+    overrides.providerPath,
+    "gh",
+    true
+  );
+  const repository = __veneraNormalizeAuthorityPart(
+    overrides.repository,
+    "mythic3011/venera-configs",
+    true
+  );
+  const releaseRef = __veneraNormalizeAuthorityPart(
+    overrides.releaseRef,
+    "main",
+    false
+  );
+  const artifactPathPrefix = __veneraNormalizeAuthorityPart(
+    overrides.artifactPathPrefix,
+    "dist/plugins",
+    true
+  );
+  const normalizedFileName = String(fileName || "").replace(/^\/+/, "");
+  if (!normalizedFileName) {
+    return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}`;
+  }
+  const normalizedArtifactPath = artifactPathPrefix ? `${artifactPathPrefix}/${normalizedFileName}` : normalizedFileName;
+  const artifactPath = normalizedFileName.startsWith(`${artifactPathPrefix}/`) ? normalizedFileName : normalizedArtifactPath;
+  return `${cdnOrigin}/${providerPath}/${repository}@${releaseRef}/${artifactPath}`;
+}
+
+function __publicField(obj, key, value) {
+  if (typeof key !== "symbol") key += "";
+  if (key in obj) {
+    return Object.defineProperty(obj, key, { enumerable: true, configurable: true, writable: true, value });
+  }
+  return obj[key] = value;
+}

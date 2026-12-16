@@ -132,7 +132,7 @@ Generated artifacts are automatically:
 
 1. Transpiled to ES2018-compatible syntax for `flutter_qjs`
 2. Kept parser-friendly for Venera `ComicSourceParser`
-3. Left unminified enough that the file still starts with `class <Source> extends ComicSource`
+3. Written without minification, starting with `class <Source> extends ComicSource`
 
 Do not hand-edit generated files under `dist/plugins`; commit generated outputs
 with source changes.
@@ -312,7 +312,8 @@ artifacts。`index.json` 由 plugin config 生成，`.generated/build-manifest.j
 
 1. ES2018-compatible syntax，方便 `flutter_qjs` 使用
 2. Parser-friendly，檔案開頭必須是 `class <Source> extends ComicSource`
-3. 不要手動編輯 `dist/plugins` 下的生成檔
+3. 保留縮排及變數名稱，不進行程式碼壓縮
+4. 不要手動編輯 `dist/plugins` 下的生成檔
 
 `source.type: "concat"` 的 plugins 只可以匯入 `support/<domain>/index.js`
 或以 `.js` 結尾的相對路徑；不支援 deep support import、`support/testing`、`shared/...`、
