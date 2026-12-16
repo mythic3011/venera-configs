@@ -23,7 +23,7 @@ class ManHuaRen extends ComicSource {
       content: item.PostContent,
       time: item.PostTime,
       avatar: item.HeadUrl,
-      likeCount: item.PraiseCount,
+      score: Number(item.PraiseCount) || 0,
       isLiked: item.IsPraise,
       replyCount: isReply
         ? 0
@@ -47,11 +47,7 @@ class ManHuaRen extends ComicSource {
       }
     } else {
       comments = data.map((item) => this._mapComment(item, page, false));
-      if (comments == []) {
-        maxPage = page;
-      } else {
-        maxPage = null;
-      }
+      maxPage = comments.length === 0 ? page : null;
     }
     return { comments, maxPage: replyTo ? 1 : maxPage };
   }

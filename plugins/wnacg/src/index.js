@@ -642,7 +642,7 @@ class Wnacg extends ComicSource {
           title: name,
           subtitle: time,
           cover: cover,
-          pages: pages,
+          maxPage: pages,
           favoriteId: favoriteId,
         });
       });
@@ -703,7 +703,7 @@ class Wnacg extends ComicSource {
         id: id,
         title: title,
         cover: cover,
-        pages: pages,
+        maxPage: parseInt(pages, 10) || undefined,
         tags: tags,
         description: description,
         uploader: uploader,

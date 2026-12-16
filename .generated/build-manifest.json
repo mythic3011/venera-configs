@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T20:02:57.795Z",
+  "generatedAt": "2026-12-16T20:55:31.371Z",
   "releaseAuthorityPath": "scripts/config/release-authority.json",
   "releaseAuthority": {
     "provider": "jsdelivr",
@@ -992,8 +992,8 @@
       "outputPath": "dist/plugins/manhuaren.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/manhuaren.js",
       "checksums": {
-        "sha256": "630302e4a7367a2d5d48401b508de0b9b84701f3bab3400ba14ce1a565dfe418",
-        "bytes": 15980
+        "sha256": "ddd866ddf5ee7d3135e7ce07f140f03281b81d176352469a7173c116a1de4ccc",
+        "bytes": 15992
       }
     },
     {
@@ -1187,8 +1187,8 @@
       "outputPath": "dist/plugins/nhentai.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/nhentai.js",
       "checksums": {
-        "sha256": "a490c8143dfed5a93eb2b1fef3bf323fc324a7b731c8734bd0fb84c119c210a9",
-        "bytes": 33429
+        "sha256": "c437e2c01021d6c64dd54884324447ab734ed52d2fb669db6f69d1daee827c33",
+        "bytes": 33433
       }
     },
     {
@@ -1288,8 +1288,8 @@
       "outputPath": "dist/plugins/wnacg.js",
       "publicUrl": "https://cdn.jsdelivr.net/gh/mythic3011/venera-configs@main/dist/plugins/wnacg.js",
       "checksums": {
-        "sha256": "d992277c1db2d8bb5522c40c88cce60efea5e1f793849c0e1214cdf887d9ac2a",
-        "bytes": 12255
+        "sha256": "817bf67c4a0062b2543b7cf461c78b976cc3e8f77248565be5449688a1e65108",
+        "bytes": 12280
       }
     },
     {

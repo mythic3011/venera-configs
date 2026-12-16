@@ -157,7 +157,7 @@ function parseNhentaiApiDetails(source, id, data) {
     uploadTime: source.formatTimestamp(data?.upload_date),
     isFavorite: !!data?.is_favorited,
     thumbnails: [],
-    related: (data.related || []).map((item) => source.parseComicFromApi(item)),
+    recommend: (data.related || []).map((item) => source.parseComicFromApi(item)),
     url: buildNhentaiGalleryUrl(source, id),
   });
   comic.csrfToken = "";
@@ -190,7 +190,7 @@ function parseNhentaiHtmlDetails(source, id, document) {
       .querySelectorAll("a.gallerythumb > img")
       .map((node) => node.attributes?.["data-src"] || node.attributes?.["src"] || "")
       .filter(Boolean),
-    related: document.querySelectorAll("div.gallery").map((element) => {
+    recommend: document.querySelectorAll("div.gallery").map((element) => {
       return source.parseComic(element);
     }),
     url: buildNhentaiGalleryUrl(source, id),
