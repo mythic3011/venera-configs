@@ -15,7 +15,7 @@ const BUILD = [
   ["Write legacy catalog", "scripts/build/generate-legacy-index.js"],
 ];
 const TEST = [
-  ["Run tests", null, ["--test", "tests", "scripts"]],
+  ["Run tests", "scripts/runtime/run-all-tests.js"],
   ["Run runtime tests", "scripts/runtime/run-runtime-tests.js"],
   ["Check unsafe runtime code", "scripts/audit/unsafe-runtime-code.js"],
 ];

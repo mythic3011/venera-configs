@@ -17,7 +17,7 @@
     "sync-index": "npm run sync-manifest",
     "check:index": "npm run check:manifest",
     "validate:release-authority": "node scripts/build/validate-release-authority.js",
-    "test": "node --test tests scripts",
+    "test": "node scripts/runtime/run-all-tests.js",
     "test:runtime": "node scripts/runtime/run-runtime-tests.js",
     "audit:support-boundaries": "node scripts/audit/support-boundaries.js",
     "audit:unsafe-runtime-code": "node scripts/audit/unsafe-runtime-code.js",
